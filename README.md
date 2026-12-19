@@ -13,25 +13,25 @@ Runs free and offline with **Ollama**, protected by an always-ask safety gate.
 
 [![Download Windows Installer](https://img.shields.io/badge/Download-Windows%2011%20Installer%20(.exe)-C05800?style=for-the-badge&logo=windows&logoColor=FDFBD4)](https://github.com/Priya-Ranjan-0201/MJ/releases/latest/download/MJ-2.0.0-win-x64-Setup.exe)
 [![Download Portable ZIP](https://img.shields.io/badge/Download-Windows%20Portable%20(.zip)-713600?style=for-the-badge&logo=windows&logoColor=FDFBD4)](https://github.com/Priya-Ranjan-0201/MJ/releases/latest/download/MJ-2.0.0-win-x64.zip)
-[![License: MIT](https://img.shields.io/badge/License-MIT-38240D?style=for-the-badge)](LICENSE)
+[![macOS Releases](https://img.shields.io/badge/macOS-Build%20from%20source-38240D?style=for-the-badge&logo=apple&logoColor=FDFBD4)](#build-from-source)
+[![Linux Releases](https://img.shields.io/badge/Linux-Build%20from%20source-38240D?style=for-the-badge&logo=linux&logoColor=FDFBD4)](#build-from-source)
+[![License: MIT](https://img.shields.io/badge/License-MIT-713600?style=for-the-badge)](LICENSE)
 
 [![Release v2.0.0](https://img.shields.io/badge/Release-v2.0.0-C05800?style=flat-square)](https://github.com/Priya-Ranjan-0201/MJ/releases/tag/v2.0.0)
 [![Ollama live check](https://img.shields.io/badge/Ollama%20Live%20Check-8%2F8%20PASS-713600?style=flat-square)](docs/reports/OLLAMA_CHECK.md)
 [![Tests](https://img.shields.io/badge/Tests-896%2F909%20pass-C05800?style=flat-square)](docs/QA_MATRIX.md)
 [![Security Audit](https://img.shields.io/badge/npm%20audit-0%20vulns-713600?style=flat-square)](docs/reports/POLISH_PHASE_2_REPORT.md)
-[![Hindi README](https://img.shields.io/badge/%E0%A4%B9%E0%A4%BF%E0%A4%A8%E0%A5%8D%E0%A4%A6%E0%A5%80-README-FDFBD4?style=flat-square&labelColor=38240D)](README.hi.md)
+[![Hindi README](https://img.shields.io/badge/Hindi-README-FDFBD4?style=flat-square&labelColor=38240D)](README.hi.md)
 
 <br />
 
 <img src="media/hero.png" width="100%" alt="MJ Voice Agent — Speak. MJ handles it. Dual Chocolate truffle logos, local-first Ollama 254 ms warm TTFT, 8/8 live check pass, 0 cloud calls in local mode" />
 
-<sub>v2.0.0 · Chocolate truffle Edition · <a href="GUIDE.md">User Guide</a> · <a href="README.hi.md">हिन्दी में पढ़ें</a> · <a href="docs/reports/OLLAMA_CHECK.md">Live Check</a> · <a href="https://github.com/Priya-Ranjan-0201/MJ/releases">All Releases</a></sub>
+<sub>v2.0.0 · Chocolate truffle Edition · <a href="GUIDE.md">User Guide</a> · <a href="README.hi.md">Hindi README</a> · <a href="docs/reports/OLLAMA_CHECK.md">Live Check</a> · <a href="https://github.com/Priya-Ranjan-0201/MJ/releases">All Releases</a></sub>
 
 </div>
 
 <br />
-
-> **Credits:** MJ is built on [Jiwa](https://github.com/AryaBandhu/jiwa) by Aryabandhu and Yashu Developer (MIT), which is based on Opensky by Saad Kamal and contributors (MIT), and includes routing/safety ideas inspired by Freefall (MIT). All original notices stay intact in [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Maintained by Priya Ranjan.
 
 ---
 
@@ -42,9 +42,9 @@ Runs free and offline with **Ollama**, protected by an always-ask safety gate.
 | **Windows 11** (64-bit) | [**MJ-2.0.0-win-x64-Setup.exe**](https://github.com/Priya-Ranjan-0201/MJ/releases/latest/download/MJ-2.0.0-win-x64-Setup.exe) | **Tested** ([QA](docs/QA_MATRIX.md)) | 122.33 MB | One-click installer · adds Desktop & Start Menu shortcuts |
 | **Windows 11** (Portable) | [**MJ-2.0.0-win-x64.zip**](https://github.com/Priya-Ranjan-0201/MJ/releases/latest/download/MJ-2.0.0-win-x64.zip) | **Ready** | 153.54 MB | Unzip anywhere & run `MJ.exe` (no install) |
 | **Checksums** | [**SHA256SUMS.txt**](https://github.com/Priya-Ranjan-0201/MJ/releases/latest/download/SHA256SUMS.txt) | **Verified** | 184 B | Verify download integrity before running |
-| **Windows 10** (64-bit) | Build from source below | Untested | — | Not yet tested on Windows 10 hardware |
-| **macOS** | Build from source below | Experimental (**untested**) | — | Pending real Mac hardware test ([PLATFORMS.md](docs/PLATFORMS.md)) |
-| **Linux** (x64) | Build from source below | Experimental (**untested**) | — | Pending real Linux desktop test ([PLATFORMS.md](docs/PLATFORMS.md)) |
+| **Windows 10** (64-bit) | [Build from source](#build-from-source) | Untested | — | Not yet tested on Windows 10 hardware |
+| **macOS** (Apple Silicon / Intel) | [Build from source](#build-from-source) · [Releases](https://github.com/Priya-Ranjan-0201/MJ/releases) | Experimental (**untested**) | — | Pending macOS build & real Mac test ([PLATFORMS.md](docs/PLATFORMS.md)) |
+| **Linux** (x64) | [Build from source](#build-from-source) · [Releases](https://github.com/Priya-Ranjan-0201/MJ/releases) | Experimental (**untested**) | — | Pending Linux build & desktop test ([PLATFORMS.md](docs/PLATFORMS.md)) |
 
 <details>
 <summary><strong>SHA-256 verification &amp; SmartScreen note (unsigned Windows build)</strong></summary>
@@ -135,7 +135,7 @@ Full guide: [**GUIDE.md**](GUIDE.md)
 | Dependency audit (`npm audit`) | **`0` vulnerabilities** | [POLISH_PHASE_2_REPORT.md](docs/reports/POLISH_PHASE_2_REPORT.md) |
 | Secret scan (`gitleaks v8.30.1`) | **`0` real secrets** (1 upstream test fixture) | [PUBLISH_REPORT.md](docs/reports/PUBLISH_REPORT.md) |
 
-*\*9 fails are upstream Jiwa baseline tests expecting absent upstream doc files; 2 fails assert weak auto-send/auto-delete in hands-free mode, which MJ intentionally keeps blocked. Real-speech WER (30 clips) is marked **OPEN** in [QA_MATRIX.md](docs/QA_MATRIX.md).*
+*\*9 fails are upstream baseline tests expecting absent doc files; 2 fails assert weak auto-send/auto-delete in hands-free mode, which MJ intentionally keeps blocked. Real-speech WER (30 clips) is marked **OPEN** in [QA_MATRIX.md](docs/QA_MATRIX.md).*
 
 ---
 
@@ -208,10 +208,8 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for adding commands, language packs, or m
 
 <div align="center">
 
-**Independent open-source project — not affiliated with OpenAI, Google, Anthropic, or Apple.**
+**Built with ❤️ by Priya Ranjan**
 
 MIT License · [LICENSE](LICENSE) · [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) · [CLAIMS_CHECK.md](docs/CLAIMS_CHECK.md)
-
-Maintained by **Priya Ranjan** · Built on **[Jiwa](https://github.com/AryaBandhu/jiwa)** (Aryabandhu &amp; Yashu Developer, MIT) and **Opensky** (Saad Kamal &amp; contributors, MIT).
 
 </div>

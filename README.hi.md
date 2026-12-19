@@ -15,7 +15,7 @@
   <a href="docs/QA_MATRIX.md">QA मैट्रिक्स</a>
 </p>
 
-> **श्रेय (Credits):** MJ को [Jiwa](https://github.com/AryaBandhu/jiwa) (Aryabandhu और Yashu Developer, MIT) के ऊपर बनाया गया है, जो Opensky (Saad Kamal और सहयोगी, MIT) पर आधारित है। MJ में नया Chocolate truffle डिज़ाइन, पूरा डैशबोर्ड **Settings** टैब, लोकल **Ollama** UI व स्मार्ट मॉडल राउटर, Hindi/Hinglish सुधार, इको-रोकथाम, और सख़्त सुरक्षा नियम जोड़े गए हैं। मेंटेनर: Priya Ranjan।
+> **नोट:** MIT License · [LICENSE](LICENSE) · [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) · मेंटेनर: Priya Ranjan।
 
 ---
 
@@ -58,4 +58,6 @@
 
 ## लाइसेंस और श्रेय
 
-MIT License ([LICENSE](LICENSE) · [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md))। Jiwa (Aryabandhu & Yashu Developer) और Opensky (Saad Kamal & contributors) के सभी कॉपीराइट नोटिस सुरक्षित रखे गए हैं।
+MIT License ([LICENSE](LICENSE) · [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md))।
+
+**Built with ❤️ by Priya Ranjan**
