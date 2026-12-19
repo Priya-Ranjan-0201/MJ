@@ -64,7 +64,7 @@ public sealed class ActiveWindow {
   readonly CacheRequest cache = new CacheRequest();
   readonly TreeWalker walker = TreeWalker.ControlViewWalker;
   readonly Stopwatch timer = Stopwatch.StartNew();
-  int remaining = 512;
+  int remaining = 1600;
   AutomationElement target;
 
   static string Identity(AutomationElement element, string prefix) {
@@ -133,7 +133,7 @@ public sealed class ActiveWindow {
     if (hwnd == IntPtr.Zero || GetAncestor(hwnd, 2 /* GA_ROOT */) != handle) return null;
     var element = AutomationElement.FromPoint(new Point(x, y));
     // A button's caption or icon can be the deepest element at its center.
-    for (int i = 0; i < 4 && element != null; i++) {
+    for (int i = 0; i < 6 && element != null; i++) {
       var type = element.Current.ControlType;
       if (type != ControlType.Text && type != ControlType.Image) return element;
       element = walker.GetParent(element);
@@ -207,7 +207,7 @@ public sealed class ActiveWindow {
   }
 
   bool Done() {
-    return remaining <= 0 || timer.ElapsedMilliseconds >= 600 || controls.Count >= 96;
+    return remaining <= 0 || timer.ElapsedMilliseconds >= 1100 || controls.Count >= 260;
   }
 
   public void Walk() { Visit(root, 0); }

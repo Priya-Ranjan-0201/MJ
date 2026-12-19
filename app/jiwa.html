@@ -228,85 +228,76 @@
       </section>
       <section hidden id="models">
         <h1>Connections</h1>
-        <article id="desktopCard">
-          <label
-            ><input type="checkbox" id="shareDesktop" /> Share desktop context
-            with AI</label
-          >
-          <p>
-            Include open window titles and up to 30 minutes of MJ actions with
-            supported AI requests. Titles can contain private information.
-            Switching this off clears recent desktop actions and stops sharing
-            conversation memory.
-          </p>
-        </article>
-        <article id="memoryCard">
-          <h3>Conversation memory</h3>
-          <label
-            ><input type="checkbox" id="rememberChats" /> Remember after
-            restart</label
-          >
-          <p>
-            MJ keeps up to 16 recent requests, short replies and app names for
-            30 minutes in this session. Turn this on to start a new encrypted
-            history on this device for up to seven days. Switching it off clears
-            that history.
-          </p>
-          <p>
-            If desktop sharing and saved memory are both on, supported AI
-            requests can include up to three previous exchanges. Avoid sharing
-            sensitive information.
-          </p>
-          <p id="memoryInfo"></p>
-          <button id="forgetMemory">Clear memory</button>
-        </article>
-        <article id="taskControls">
-          <h3>Permission Mode (2 Modes — Single Click)</h3>
-          <label
-            ><input type="checkbox" id="routine" /> Full Permission (allow
-            routine actions, opening, typing, browsing &amp; closing tabs/windows
-            without asking)</label
-          >
-          <p id="routineInfo">
-            Half Permission is ON (safe default): routine actions run, while
-            closing windows/tabs, sending, deleting, paying, and security
-            changes ask first. Press Esc to stop.
-          </p>
-          <div class="fileRow">
-            <button id="chooseFile">Choose file</button>
-            <button id="showFile" hidden>Show in folder</button>
-            <button id="forgetFile" hidden>Clear</button>
+        <article class="mj-card-main">
+          <div class="mj-row-between">
+            <div>
+              <small>Active AI</small>
+              <h3 id="provider">Local commands</h3>
+              <p id="detail" class="mj-sub"></p>
+            </div>
+            <button class="primary" data-op="key">Add API key</button>
           </div>
-          <small id="taskFile" role="status"></small>
+          <div class="mj-btn-row">
+            <button data-op="ai">Choose model</button>
+            <button id="review" data-op="ask">Approvals</button>
+          </div>
         </article>
-        <p>Choose how MJ understands your screen.</p>
-        <article>
-          <small>Current connection</small>
-          <h3 id="provider">Local commands</h3>
-          <p id="detail"></p>
-          <button data-op="ai">Choose model</button>
-          <button id="review" data-op="ask">Approvals</button>
+
+        <article id="taskControls">
+          <label class="mj-toggle-row">
+            <span class="mj-toggle-copy">
+              <b>Full Permission</b>
+              <small id="routineInfo">Half Permission is ON (safe default). Turn ON to allow closing tabs/windows &amp; routine actions in 1 click.</small>
+            </span>
+            <input type="checkbox" class="mj-switch" id="routine" />
+          </label>
         </article>
-        <article>
-          <h3>Provider API key</h3>
-          <p>
-            OpenAI, Google Gemini, OpenRouter and more. Paste your key in the
-            secure setup window and select a Live model for streaming.
-          </p>
-          <button class="primary" data-op="key">Add API key</button>
+
+        <article id="memoryCard">
+          <label class="mj-toggle-row" id="desktopCard">
+            <span class="mj-toggle-copy">
+              <b>Share screen context</b>
+              <small>Send active window titles &amp; recent actions with AI requests.</small>
+            </span>
+            <input type="checkbox" class="mj-switch" id="shareDesktop" />
+          </label>
+          <hr class="mj-sep" />
+          <label class="mj-toggle-row">
+            <span class="mj-toggle-copy">
+              <b>Remember chats (7 days)</b>
+              <small id="memoryInfo">Encrypted locally on this device.</small>
+            </span>
+            <input type="checkbox" class="mj-switch" id="rememberChats" />
+          </label>
+          <div class="mj-btn-row">
+            <button id="forgetMemory">Clear memory</button>
+          </div>
         </article>
-        <article>
-          <h3>Custom API</h3>
-          <p>
-            Use an OpenAI-compatible vision server with /models and
-            /chat/completions. MJ tests a sample picture first.
-          </p>
-          <button data-op="server">Connect server</button>
-          <button id="copy">Copy Ollama URL</button>
-        </article>
-        <p>
-          AI requests may share the primary display, voice and text with your
-          provider. Check pricing and close sensitive windows first.
+
+        <details class="mj-more">
+          <summary>More options (Ollama, Custom API &amp; Attach file)</summary>
+          <div class="mj-more-body">
+            <div class="mj-sub-block">
+              <h4>Local or Custom Server</h4>
+              <div class="mj-btn-row">
+                <button data-op="server">Connect server</button>
+                <button id="copy">Copy Ollama URL</button>
+              </div>
+            </div>
+            <hr class="mj-sep" />
+            <div class="mj-sub-block">
+              <h4>Attach a file (optional)</h4>
+              <div class="fileRow">
+                <button id="chooseFile">Choose file</button>
+                <button id="showFile" hidden>Show in folder</button>
+                <button id="forgetFile" hidden>Clear</button>
+              </div>
+              <small id="taskFile" role="status"></small>
+            </div>
+          </div>
+        </details>
+        <p class="mj-footnote">
+          AI requests send screen/voice only to your chosen provider. Check pricing and close sensitive windows first.
         </p>
       </section>
       <section hidden id="history">
