@@ -22,7 +22,7 @@ test("Chocolate truffle tokens pass all WCAG contrast thresholds", () => {
 
 test("every MJ HTML window loads mj-palette.css", () => {
   const htmlFiles = [
-    "app/jiwa.html",
+    "app/mj.html",
     "app/bar.html",
     "app/setup.html",
     "app/island.html",

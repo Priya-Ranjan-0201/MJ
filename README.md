@@ -6,7 +6,7 @@
 
 **Speak. MJ handles it.**
 
-A local-first voice & screen agent for **English, Hindi, and Hinglish**.<br />
+An open-source, local-first **Skydive alternative with Windows 11 support** — voice &amp; screen control for **English, Hindi, and Hinglish**.<br />
 Runs free and offline with **Ollama**, protected by an always-ask safety gate.
 
 <br />

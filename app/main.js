@@ -190,7 +190,7 @@ const { language, translate } = require("./i18n");
 let locale = "en";
 const tr = (text, values) =>
   translate(locale, text, values).replaceAll("Opensky", "MJ");
-const jiwa = require("./jiwa");
+const jiwa = require("./mj");
 let hub;
 let visibility;
 const provider = () =>

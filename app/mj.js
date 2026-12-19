@@ -9,7 +9,7 @@ const {
   search,
   splitCommand,
   followUp,
-} = require("./jiwa-commands");
+} = require("./mj-commands");
 function chrome() {
   for (const key of ["ProgramFiles", "ProgramFiles(x86)", "LOCALAPPDATA"]) {
     const root = process.env[key];
@@ -60,17 +60,17 @@ const script = (name) =>
     .replace("app.asar" + path.sep, "app.asar.unpacked" + path.sep);
 const windows = process.platform === "win32";
 // The offline Freefall test needs the developer's Python environment.
-const labPython = path.resolve(__dirname, "../../.jiwa-env/Scripts/python.exe");
+const labPython = path.resolve(__dirname, "../../.mj-env/Scripts/python.exe");
 function start(adapter) {
   const { nativeTheme } = require("electron");
-  const themePath = path.join(app.getPath("userData"), "jiwa-theme.txt");
+  const themePath = path.join(app.getPath("userData"), "mj-theme.txt");
   const themes = ["system", "dark", "light"];
   try {
     const t = fs.readFileSync(themePath, "utf8");
     if (themes.includes(t)) nativeTheme.themeSource = t;
   } catch {}
   // A soft chime tells the person MJ heard them, like a smart speaker.
-  const soundPath = path.join(app.getPath("userData"), "jiwa-sound.txt");
+  const soundPath = path.join(app.getPath("userData"), "mj-sound.txt");
   let sound = true;
   try {
     sound = fs.readFileSync(soundPath, "utf8") !== "off";
@@ -254,9 +254,9 @@ function start(adapter) {
     backgroundColor: "#38240D",
     autoHideMenuBar: true,
     title: "MJ",
-    icon: path.join(__dirname, "../assets/jiwa.png"),
+    icon: path.join(__dirname, "../assets/mj-dark.png"),
     webPreferences: {
-      preload: path.join(__dirname, "jiwa-preload.js"),
+      preload: path.join(__dirname, "mj-preload.js"),
       sandbox: true,
       contextIsolation: true,
       nodeIntegration: false,
@@ -740,7 +740,7 @@ function start(adapter) {
     else if (windows && !adapter.trayOnly) w.minimize();
     notify("ready", "Windows controller ready");
   });
-  w.loadFile(path.join(__dirname, "jiwa.html"));
+  w.loadFile(path.join(__dirname, "mj.html"));
   const occupied = () =>
     !!(openingPage || lab || dictation || pending || speaker);
   return {
