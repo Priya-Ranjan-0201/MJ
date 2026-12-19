@@ -1,0 +1,92 @@
+/* Chocolate truffle brand theme — dark default & light mode, generated from branding/tokens.json */
+:root {
+  color-scheme: dark;
+  --color-surface-top: var(--mj-cocoa-elevated, #4A3219);
+  --color-surface-bottom: var(--mj-cocoa, #38240D);
+  --color-surface-solid: var(--mj-cocoa, #38240D);
+  --color-text: var(--mj-cream, #FDFBD4);
+  --color-text-2: var(--mj-muted-dark, #CCC5A2);
+  --color-text-3: var(--mj-orange-text-dark, #DA9C59);
+  --color-accent: var(--mj-orange, #C05800);
+  --color-sky: var(--mj-orange-text-dark, #DA9C59);
+  --color-ice: var(--mj-cream, #FDFBD4);
+  --color-well: var(--mj-cocoa-deep, #281A09);
+  --color-fill: var(--mj-cocoa-surface, #43280A);
+  --color-fill-hover: var(--mj-cocoa-elevated, #4A3219);
+  --color-line: var(--mj-cocoa-border, #635339);
+  --color-on-light: var(--mj-cocoa, #38240D);
+  --color-primary: var(--mj-cream, #FDFBD4);
+  --color-ok: var(--mj-ok-dark, #A5B173);
+  --color-warn: var(--mj-orange-text-dark, #DA9C59);
+  --color-stop: var(--mj-error-dark, #CE7F60);
+  --color-outline: var(--mj-orange, #C05800);
+  --surface: var(--color-surface-solid);
+}
+#bar {
+  background: var(--mj-cocoa, #38240D);
+  color: var(--mj-cream, #FDFBD4);
+  box-shadow: inset 0 0 0 1px var(--mj-orange, #C05800);
+}
+#command img,
+header img {
+  border-radius: 6px;
+  filter: none;
+}
+#go.mic,
+.btn.pri,
+.btn.pri:hover {
+  background: var(--mj-brown, #713600);
+  color: var(--mj-cream, #FDFBD4);
+  border-color: var(--mj-orange, #C05800);
+}
+#win {
+  background: var(--surface);
+  color: var(--color-text);
+}
+#sky,
+#scrim {
+  opacity: 0;
+}
+.mj-logo-light { display: none !important; }
+.mj-logo-dark { display: block !important; }
+
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+    --color-surface-solid: var(--mj-cream, #FDFBD4);
+    --color-surface-top: var(--mj-cream, #FDFBD4);
+    --color-surface-bottom: var(--mj-cream-surface, #F3F0CA);
+    --color-text: var(--mj-cocoa, #38240D);
+    --color-text-2: var(--mj-muted-light, #6F6045);
+    --color-text-3: var(--mj-brown, #713600);
+    --color-well: var(--mj-cream-surface, #F3F0CA);
+    --color-fill: var(--mj-cream-surface, #F3F0CA);
+    --color-fill-hover: var(--mj-cream-hover, #E9E5BF);
+    --color-line: var(--mj-cream-border, #CEC7A4);
+    --color-on-light: var(--mj-cream, #FDFBD4);
+    --color-primary: var(--mj-brown, #713600);
+    --color-ok: var(--mj-ok-light, #444D19);
+    --color-ice: var(--mj-brown, #713600);
+    --color-sky: var(--mj-orange-text-light, #9A4904);
+    --color-stop: var(--mj-error-light, #8C2A13);
+    --color-warn: var(--mj-orange-text-light, #9A4904);
+    --color-outline: var(--mj-orange, #C05800);
+    --surface: var(--mj-cream, #FDFBD4);
+  }
+  #bar {
+    background: var(--mj-cream, #FDFBD4);
+    color: var(--mj-cocoa, #38240D);
+    box-shadow: inset 0 0 0 1px var(--mj-orange, #C05800);
+  }
+  #command img,
+  header img {
+    filter: none;
+  }
+  .btn.pri,
+  .btn.pri:hover {
+    background: var(--mj-brown, #713600);
+    color: var(--mj-cream, #FDFBD4);
+  }
+  .mj-logo-dark { display: none !important; }
+  .mj-logo-light { display: block !important; }
+}
