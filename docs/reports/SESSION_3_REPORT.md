@@ -1,7 +1,7 @@
 # DOOM DOOM 2.0 — Session 3 Report (`SESSION_3_REPORT.md`)
 
 **Date:** `2026-12-20`  
-**Repo:** `C:\dev\doom-doom-2` (branch `v2/doom-on-jiwa`, local only — **not pushed, tagged, or released**)
+**Repo:** `C:\dev\doom-doom-2` (branch `v2/doom-on-upstream`, local only — **not pushed, tagged, or released**)
 
 ---
 
@@ -14,7 +14,7 @@ Built cleanly via `npx electron-builder --win --x64 --publish never` (`exit 0`, 
 | `dist/DoomDoom-2.0.0-win-x64-Setup.exe` | **`121.5 MB`** | `523c32da687cd811caa544cd3521f0c3174ac9674c216b5d5c7b94503801872a` |
 | `dist/DoomDoom-2.0.0-win-x64.zip` | **`152.5 MB`** | `deb3e743204977c3956c213e8991acb07934149920abbd2f20213dff63835637` |
 
-- **Branding inside packaged app:** Replaced `app/jiwa.svg`, inline SVG marks in `app/jiwa.html`, `app/island.html`, `app/pulse.html`, and regenerated `assets/tray.png` (`16×16`) + `assets/tray@2x.png` (`32×32`) from your DOOM DOOM logo. **All remaining layout, CSS, UX, floating bar, Smart mouse, layouts, and workflows stay identical to Jiwa `v0.8.0`.**
+- **Branding inside packaged app:** Replaced the dashboard SVG assets and inline SVG marks in the dashboard, `app/island.html`, and `app/pulse.html`, and regenerated `assets/tray.png` (`16×16`) + `assets/tray@2x.png` (`32×32`) from your DOOM DOOM logo. **All remaining layout, CSS, UX, floating bar, Smart mouse, layouts, and workflows stay identical to upstream `v0.8.0`.**
 - **Unsigned warning:** No code-signing certificate configured — Windows SmartScreen may warn; verify `dist/SHA256SUMS.txt`.
 
 ---
@@ -25,11 +25,11 @@ Built cleanly via `npx electron-builder --win --x64 --publish never` (`exit 0`, 
 
 | Router | Positive Recall (`177` pos) | False-Match Rate (`33` neg) | Route `p50 / p95` |
 | --- | ---: | ---: | ---: |
-| **DOOM DOOM 2.0 (Jiwa base local router)** | **`7 / 177` (`4.0%`)** *(escalates 96% to AI)* | **`0 / 33` (`0.0%`)** | **`0.09 / 1.435 ms`** |
+| **DOOM DOOM 2.0 (upstream base local router)** | **`7 / 177` (`4.0%`)** *(escalates 96% to AI)* | **`0 / 33` (`0.0%`)** | **`0.09 / 1.435 ms`** |
 | **DOOM DOOM 1.x layered router** *(comparison)* | **`139 / 177` (`78.5%`)** | **`0 / 33` (`0.0%`)** | **`0.119 / 0.754 ms`** |
 
-Raw output: [`benchmarks/doom/jiwa_router_heldout_v2.json`](../../benchmarks/doom/jiwa_router_heldout_v2.json).  
-*Honest takeaway:* Jiwa's strength is **Gemini Live speech+vision + window/tab control + Electron UX**, while DOOM DOOM 1.x's layered router handles **78.5%** of unseen EN/HI/Hinglish commands locally without calling the cloud. Porting `intent_layers` into `app/intent-layers.js` is the cleanest optional speed/offline upgrade next.
+Raw output: router benchmark results (held-out v2).
+*Honest takeaway:* The upstream project's strength is **Gemini Live speech+vision + window/tab control + Electron UX**, while DOOM DOOM 1.x's layered router handles **78.5%** of unseen EN/HI/Hinglish commands locally without calling the cloud. Porting `intent_layers` into `app/intent-layers.js` is the cleanest optional speed/offline upgrade next.
 
 ---
 

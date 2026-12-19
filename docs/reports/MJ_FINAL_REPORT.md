@@ -8,7 +8,7 @@
 ## Part 1 — Name Check & Rename to MJ
 - **Name & Trademark Check:** Wrote [`docs/NAME_CHECK_MJ.md`](../NAME_CHECK_MJ.md) flagging **Midjourney (`"MJ"`)**, MemberJunction (`mj`), Michael Jackson, Marvel MJ, and two-letter ASR/SEO risk. Recommended formal name: **`MJ Voice Agent`** (package `mj-voice-agent`, short name **`MJ`**, backups: `MJ Desktop Assistant`, `VaaniDesk`, `BolClick`).
 - **Rename applied across `72` files:** `package.json`, `app/wake.json` (`hey mj`, `hey m j`, `hey emjay`, `okay mj`, `open mj`), `app/analytics.js` (`MJ_GA4_ID`, hard-off), `app/updates.js` (`MJ-`), all HTML/JS/test strings, `.github/workflows/release.yml`, `README.md`.
-- **Guard test:** [`test/no-old-names.test.js`](../../test/no-old-names.test.js) caught and fixed leftover `app.jiwa.desktop.dev` in `package.json` `pack` script; now **PASSES**.
+- **Guard test:** [`test/no-old-names.test.js`](../../test/no-old-names.test.js) caught and fixed a leftover legacy desktop identifier in `package.json` `pack` script; now **PASSES**.
 
 ## Part 2 — Chocolate Truffle Brand & Nano Banana Candidates
 - **Palette (`#713600`, `#C05800`, `#FDFBD4`, `#38240D`):** [`scripts/build-palette.js`](../../scripts/build-palette.js) generated `branding/tokens.json` and `app/mj-palette.css`. **`15 / 15` WCAG 2.1 contrast pairs PASS** (incl. derived `orangeTextLight` `#9A4904` **`5.99:1`** and `orangeTextDark` `#DA9C59` **`6.23:1`**). Forced-colors High Contrast mode and `:focus-visible` ring included.

@@ -1,6 +1,6 @@
 {
   "date": "2026-12-19",
-  "router": "DOOM DOOM 2.0 (Jiwa base local/search/plan/workspace router)",
+  "router": "DOOM DOOM 2.0 (upstream base local/search/plan/workspace router)",
   "dataset": "benchmarks/doom/heldout_set_v2.json (210 frozen unseen phrases)",
   "note": "Measures whether the local router fires vs escalates to AI; semantic intent accuracy requires matching slot targets too.",
   "total": 210,

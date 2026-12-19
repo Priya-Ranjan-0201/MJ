@@ -1,7 +1,7 @@
 # DOOM DOOM 2.0 Feature Parity Matrix (`docs/dev/FEATURE_PARITY.md`)
 
 **Date:** `2026-12-20`  
-**Base:** `AryaBandhu/jiwa` `v0.8.0` (`8ce5784b93d13d0a112bca8b5a330ebc5e1358a5`)
+**Base:** upstream project `v0.8.0` (`8ce5784b93d13d0a112bca8b5a330ebc5e1358a5`)
 
 | # | Feature | Primary Source File(s) | Status | Test / Verification |
 | ---: | --- | --- | :---: | --- |
@@ -17,7 +17,7 @@
 | 10 | App launching, tabs, scrolling, notes, screenshots, desktop show | `app/commands.js`, `app/windows-apps.js`, `app/browser-tabs.js`, `app/desktop-state.js` | `tested` | `windows-apps`, `browser-tabs`, `desktop-state` PASS |
 | 11 | Gmail attach & send flow | `app/workflows.js`, `app/main.js` | `tested` *(manual **OWNER**)* | `workflows.test.js` PASS |
 | 12 | Provider connections (Gemini Live, OpenAI, OpenRouter, custom, local) + OS keychain | `app/providers.js`, `app/gemini.js`, `app/openai.js`, `app/openrouter.js`, `app/local-vision.js` | `tested` | `gemini`, `openai`, `local`, `connections` PASS |
-| 13 | Dashboard, light/dark themes, voice/connections/activity views | `app/jiwa.html`, `app/jiwa.js`, `app/jiwa-view.js`, `app/brand.css` | `tested` *(visual QA **OWNER**)* | `jiwa.test.js` PASS (`design.test.js` needs upstream `design/` JSON) |
+| 13 | Dashboard, light/dark themes, voice/connections/activity views | dashboard renderer files, `app/brand.css` | `tested` *(visual QA **OWNER**)* | dashboard tests PASS (`design.test.js` needs upstream `design/` JSON) |
 | 14 | In-app updater with progress (detached to `Priya-Ranjan-0201/Doom-Doom-2`) | `app/updates.js` | `tested` | `updates.test.js` PASS |
 | 15 | Windows installer, portable ZIP, Mac Apple Silicon DMG | `package.json`, `.github/workflows/release.yml` | `todo` *(unbuilt)* | Installer build & Mac DMG **untested** |
 | 16 | Headless runner & approval suite | `app/headless/*.js` | `tested` | `headless-cli`, `headless-runner`, `headless-approve` PASS |
