@@ -75,12 +75,12 @@ async function until(fn) {
       theme === "dark",
     );
     fs.writeFileSync(
-      "DoomDoom-" + theme + ".png",
+      "MJ-" + theme + ".png",
       (await hub.webContents.capturePage()).toPNG(),
     );
   }
   await js("pilot.send('wake','local')");
-  mock.stdout.write("READY\nHEARD Hey DOOM DOOM\nHEARD open notepad\n");
+  mock.stdout.write("READY\nHEARD Hey MJ\nHEARD open notepad\n");
   await until(() => routed.length === 1);
   mock.stdout.write("HEARD open calculator\n");
   await until(() => routed.length === 2);
@@ -106,7 +106,7 @@ async function until(fn) {
   const bar = find("bar.html");
   const native = require("../app/native");
   assert.equal(typeof native.active, "function");
-  await js("pilot.send('send','label DOOM DOOM test')");
+  await js("pilot.send('send','label MJ test')");
   await delay(550);
   assert(
     await js(
@@ -193,6 +193,6 @@ async function until(fn) {
   console.log(
     "Local endpoint discovery, synthetic image probe and selection passed",
   );
-  console.log("DOOM DOOM DESKTOP PASS");
+  console.log("MJ DESKTOP PASS");
   app.exit(0);
 })().catch(fail);

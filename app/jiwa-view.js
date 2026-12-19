@@ -44,8 +44,8 @@ function toast(msg) {
 function mode() {
   const live = $("mode").value === "live";
   $("modeInfo").textContent = live
-    ? "Say “Hey DOOM DOOM, open Chrome” for a shortcut. For AI, say “Hey DOOM DOOM” and wait for Listening. Your provider can receive audio and primary screen images. Charges may apply."
-    : "Only the listed commands run. No cloud audio. After 30 seconds of silence, say Hey DOOM DOOM again.";
+    ? "Say “Hey MJ, open Chrome” for a shortcut. For AI, say “Hey MJ” and wait for Listening. Your provider can receive audio and primary screen images. Charges may apply."
+    : "Only the listed commands run. No cloud audio. After 30 seconds of silence, say Hey MJ again.";
 }
 function paintUpdate(d) {
   const { phase, version, percent } = d.update || {};
@@ -75,15 +75,15 @@ function paintUpdate(d) {
     available: "Update available",
     manual: "Manual update",
     checking: "Checking for updates…",
-    installing: "Restarting DOOM DOOM…",
+    installing: "Restarting MJ…",
     downloading: "Downloading update",
   };
   const hints = {
-    available: "Click to install and restart DOOM DOOM.",
+    available: "Click to install and restart MJ.",
     current: "Click to check again.",
     waiting: "End your session, then click to restart.",
     downloading:
-      "DOOM DOOM will restart after the download unless a session is active.",
+      "MJ will restart after the download unless a session is active.",
     offline: "Check your connection and click to retry.",
     retry: "Click to retry the installation.",
     manual: "Click to open the release page.",
@@ -93,7 +93,7 @@ function paintUpdate(d) {
   $("updateBar").hidden = !downloading;
   $("updateBar").value = percent || 0;
   $("updateHint").textContent =
-    "DOOM DOOM " +
+    "MJ " +
     (version || d.version) +
     (hints[phase] ? " · " + hints[phase] : "");
   $("daily").checked = d.daily && d.packaged;
@@ -130,7 +130,7 @@ function paint(d) {
   if (d.macBarShortcut !== undefined)
     $("macBarHint").textContent = d.macBarShortcut
       ? "Control + Space (⌃ Space) shows or hides the floating bar. Double Space works separately."
-      : "Control + Space is busy. Check Keyboard Shortcuts → Input Sources in macOS, then restart DOOM DOOM. " +
+      : "Control + Space is busy. Check Keyboard Shortcuts → Input Sources in macOS, then restart MJ. " +
         (d.shortcut
           ? "Current shortcut · " + d.shortcut
           : "Use Floating bar in the sidebar.");
@@ -161,7 +161,7 @@ function paint(d) {
   $("routineInfo").textContent =
     d.review === "never"
       ? "Hands-free is on. Screenshot-only matches still require confirmation. Press Esc to stop."
-      : "DOOM DOOM asks before some actions. Press Esc to stop.";
+      : "MJ asks before some actions. Press Esc to stop.";
   $("analyticsCard").hidden = !d.analyticsSupported;
   $("analytics").checked = !!d.analyticsEnabled;
   current = d;
@@ -198,12 +198,12 @@ function paint(d) {
       matters: "Sensitive actions",
     }[d.review] || "Settings");
   $("hands").hidden = d.review !== "never";
-  // Hey DOOM DOOM and local dictation use Windows speech; the Freefall test needs
+  // Hey MJ and local dictation use Windows speech; the Freefall test needs
   // the developer's Python environment.
   for (const el of all("[data-windows]")) el.hidden = d.windows === false;
   $("demo").hidden = !d.lab;
   if (typeof d.sound === "boolean") $("sound").checked = d.sound;
-  // With a live voice model, Hey DOOM DOOM should start the AI by default.
+  // With a live voice model, Hey MJ should start the AI by default.
   if (
     !modeChosen &&
     d.direct &&
@@ -236,7 +236,7 @@ function paint(d) {
     d.voiceEnabled === false
       ? "Enable Voice in Settings first."
       : d.chatAudio
-        ? "Voice requests send audio and screen images to ChatGPT. DOOM DOOM selects an audio-capable model for the mic."
+        ? "Voice requests send audio and screen images to ChatGPT. MJ selects an audio-capable model for the mic."
         : "Direct audio is off. Turning it on sends microphone audio to ChatGPT during voice requests." +
           (d.packagedSpeech
             ? ""
@@ -248,7 +248,7 @@ function paint(d) {
       : listening
         ? "Mic on · Listening"
         : wake
-          ? "Mic on · Hey DOOM DOOM"
+          ? "Mic on · Hey MJ"
           : "Mic off";
   $("privacy").classList.toggle("on", wake || listening);
   $("state").textContent = d.startingMic
@@ -262,7 +262,7 @@ function paint(d) {
           : d.active
             ? "Working…"
             : wake
-              ? "Say “Hey DOOM DOOM”"
+              ? "Say “Hey MJ”"
               : "What can I do for you?";
   // Parking the bar to capture a frame triggers a visibility sync. Keep the
   // live transcript through that repaint, and clear it with the turn.
@@ -297,7 +297,7 @@ function paint(d) {
               : wake
                 ? d.wake === "armed"
                   ? "Wake to start AI voice and screen sharing."
-                  : "Follow up within 30 seconds without repeating Hey DOOM DOOM."
+                  : "Follow up within 30 seconds without repeating Hey MJ."
                 : "Type a command or use the microphone.";
   $("wave").classList.toggle("active", !!(listening || d.active || lab));
   const micModel =
@@ -312,7 +312,7 @@ function paint(d) {
   if (micModel && micModel !== d.model)
     $("detail").textContent = "Text: " + d.model + " · Voice: " + micModel;
   for (const b of all("[data-start]"))
-    b.textContent = wake ? "Turn off Hey DOOM DOOM" : "Enable “Hey DOOM DOOM”";
+    b.textContent = wake ? "Turn off Hey MJ" : "Enable “Hey MJ”";
   $("mode").disabled = wake;
   $("liveReplies").checked = d.liveReplies !== false;
   if (heard) $("hint").textContent = "Heard · " + heard;
@@ -393,8 +393,8 @@ for (const b of all("[data-start]"))
     }
     $("consent").textContent =
       $("mode").value === "live"
-        ? "Windows listens locally. Hey DOOM DOOM followed by a listed shortcut runs it automatically. Nearby voices can trigger actions. Hey DOOM DOOM alone starts sharing microphone audio and the primary display with your AI provider. Usage may cost money."
-        : "Your mic stays on locally until Stop. After “Hey DOOM DOOM”, recognized app and navigation commands run automatically. Nearby voices can trigger actions. Say “go to sleep” for standby.";
+        ? "Windows listens locally. Hey MJ followed by a listed shortcut runs it automatically. Nearby voices can trigger actions. Hey MJ alone starts sharing microphone audio and the primary display with your AI provider. Usage may cost money."
+        : "Your mic stays on locally until Stop. After “Hey MJ”, recognized app and navigation commands run automatically. Nearby voices can trigger actions. Say “go to sleep” for standby.";
     dialog.showModal();
   };
 $("cancel").onclick = () => dialog.close();

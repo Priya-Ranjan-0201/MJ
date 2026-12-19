@@ -1,4 +1,4 @@
-// Windows integration check. Use an isolated DOOM DOOM profile, no microphone,
+// Windows integration check. Use an isolated MJ profile, no microphone,
 // updates or external browser. Exercise the actual Electron shutdown path.
 const { app, BrowserWindow, dialog, shell } = require("electron");
 const assert = require("node:assert/strict");
@@ -53,10 +53,10 @@ app.on("will-quit", () => {
 });
 app.on("quit", () => {
   if (!quitting || !requested || windows().length) process.exitCode = 1;
-  else console.log("Normal DOOM DOOM shutdown verified");
+  else console.log("Normal MJ shutdown verified");
 });
 setTimeout(
-  () => fail("DOOM DOOM failed to exit after closing the dashboard"),
+  () => fail("MJ failed to exit after closing the dashboard"),
   12000,
 ).unref();
 require("../app/main");
@@ -76,7 +76,7 @@ require("../app/main");
   await wait(250);
   const checkWindows = () => {
     const names = windows().map((w) => page(w) || "(empty)");
-    console.log("DOOM DOOM windows", names);
+    console.log("MJ windows", names);
     assert.equal(names.filter((n) => n === "jiwa.html").length, 1);
     assert.ok(
       names.every((n) =>
@@ -144,7 +144,7 @@ require("../app/main");
       );
       checkWindows();
     }
-    // Reopening DOOM DOOM uses the existing window.
+    // Reopening MJ uses the existing window.
     dashboard.minimize();
     await wait(180);
     app.emit("second-instance", {}, [], "", { waylandOnly: false });

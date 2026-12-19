@@ -408,7 +408,7 @@ const pages = {
             value: "never",
             title: tr("Hands-free"),
             detail: tr(
-              "DOOM DOOM never asks. Everything you request runs automatically, and it fixes its own mistakes.",
+              "MJ never asks. Everything you request runs automatically, and it fixes its own mistakes.",
             ),
           },
         ],
@@ -559,7 +559,7 @@ const pages = {
   },
   updates() {
     return [
-      row("DOOM DOOM " + prefs.version, "Beta", ""),
+      row("MJ " + prefs.version, "Beta", ""),
       tip("Updates are manual in this beta."),
     ];
   },

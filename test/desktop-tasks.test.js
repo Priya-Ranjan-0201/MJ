@@ -99,7 +99,7 @@ test("a target-only click binds to exactly one visible control", async () => {
 });
 
 test("compose opens one Gmail address, rejecting parameters, paths and extra recipients", () => {
-  const email = "tester+doomdoom@example.org";
+  const email = "tester+mj@example.org";
   const url = new URL(gmailURL(email));
   assert.equal(url.origin, "https://mail.google.com");
   assert.deepEqual(Object.fromEntries(url.searchParams), {
@@ -147,7 +147,7 @@ test("send asks in every review mode, and never in hands-free", () => {
   }
 });
 
-test("hands-free never asks, for any action DOOM DOOM can take", () => {
+test("hands-free never asks, for any action MJ can take", () => {
   const guard = new Guard({
     access: { close() {} },
     reviewMode: () => "never",
@@ -170,7 +170,7 @@ test("Win+D phrases show the desktop on Windows only", () => {
     "window d press karo",
     "win+d dabao",
     "desktop dikhao",
-    "Hey DOOM DOOM, desktop pe jao",
+    "Hey MJ, desktop pe jao",
     "sab minimize kar do",
     "show desktop",
     "minimize all windows",
@@ -200,7 +200,7 @@ test("save remembers the exact PNG, rejects stale files and clears failed saves"
   const name = await files.save(png, undefined, signal);
   const original = files.current;
   const file = await files.verified(original);
-  assert.equal(file, path.join(dir, "pictures", "DOOM DOOM", name));
+  assert.equal(file, path.join(dir, "pictures", "MJ", name));
   await fs.appendFile(file, "edited");
   await assert.rejects(files.verified(original), /changed/);
   const chosen = await files.save(png, "choose", signal, dir);

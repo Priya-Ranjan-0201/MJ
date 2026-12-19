@@ -1,5 +1,5 @@
 /**
- * DOOM DOOM 2.0 per-stage latency tracker (Phase 6).
+ * MJ per-stage latency tracker (Phase 6).
  * Tracks wake, endpoint, stt, route, modelFirstToken, action, and firstSound
  * for the debug overlay and benchmark reports.
  */

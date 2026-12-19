@@ -69,7 +69,7 @@ function start(adapter) {
     const t = fs.readFileSync(themePath, "utf8");
     if (themes.includes(t)) nativeTheme.themeSource = t;
   } catch {}
-  // A soft chime tells the person DOOM DOOM heard them, like a smart speaker.
+  // A soft chime tells the person MJ heard them, like a smart speaker.
   const soundPath = path.join(app.getPath("userData"), "jiwa-sound.txt");
   let sound = true;
   try {
@@ -77,7 +77,7 @@ function start(adapter) {
   } catch {}
   let listener,
     wakeState = "off",
-    // "live" or "local" while the person wants Hey DOOM DOOM. An AI voice session
+    // "live" or "local" while the person wants Hey MJ. An AI voice session
     // pauses the listener; it comes back when that session ends.
     wakeMode = null,
     idle,
@@ -87,7 +87,7 @@ function start(adapter) {
     theme: nativeTheme.themeSource,
     wake: wakeState,
     sound,
-    // Hey DOOM DOOM, dictation and spoken replies use Windows speech.
+    // Hey MJ, dictation and spoken replies use Windows speech.
     windows,
     lab: windows && fs.existsSync(labPython),
   });
@@ -95,10 +95,10 @@ function start(adapter) {
   function chime(kind = "on") {
     if (!sound || pulse.isDestroyed()) return;
     const now = Date.now();
-    // Hey DOOM DOOM followed by the voice session starting is one moment, one sound.
+    // Hey MJ followed by the voice session starting is one moment, one sound.
     if (kind === "on" && now - chimed < 1500) return;
     chimed = now;
-    pulse.webContents.send("DOOM DOOM:chime", kind);
+    pulse.webContents.send("MJ:chime", kind);
   }
   function disableWake() {
     clearTimeout(idle);
@@ -144,7 +144,7 @@ function start(adapter) {
           wakeState = cloud ? "armed" : "standby";
           notify(
             "wake",
-            cloud ? "Say Hey DOOM DOOM to start AI voice" : "Say Hey DOOM DOOM to wake",
+            cloud ? "Say Hey MJ to start AI voice" : "Say Hey MJ to wake",
           );
         };
         if (line === "READY") {
@@ -253,7 +253,7 @@ function start(adapter) {
     skipTaskbar: !!adapter.trayOnly,
     backgroundColor: "#090c16",
     autoHideMenuBar: true,
-    title: "DOOM DOOM",
+    title: "MJ",
     icon: path.join(__dirname, "../assets/jiwa.png"),
     webPreferences: {
       preload: path.join(__dirname, "jiwa-preload.js"),
@@ -328,7 +328,7 @@ function start(adapter) {
     if (kind === "mute" || kind === "unmute") chime(kind);
     if (kind === "ended") {
       chime("off");
-      // Hands-free: listen for Hey DOOM DOOM again once the AI voice session ends.
+      // Hands-free: listen for Hey MJ again once the AI voice session ends.
       if (wakeMode && !listener && !w.isDestroyed())
         setTimeout(() => {
           if (
@@ -341,7 +341,7 @@ function start(adapter) {
         }, 900);
     }
     if (!w.isDestroyed())
-      w.webContents.send("DOOM DOOM:event", { kind, text, ...state() });
+      w.webContents.send("MJ:event", { kind, text, ...state() });
     if (pulse.isDestroyed() || w.isDestroyed()) return;
     if (kind === "stop") {
       pulse.hide();
@@ -368,7 +368,7 @@ function start(adapter) {
       const a = require("electron").screen.getPrimaryDisplay().workArea;
       const [width, height] = pulse.getSize();
       pulse.setPosition(a.x + a.width - width - 8, a.y + a.height - height - 8);
-      pulse.webContents.send("DOOM DOOM:pulse", { kind, text });
+      pulse.webContents.send("MJ:pulse", { kind, text });
       pulse.showInactive();
       clearTimeout(fade);
       // A question or a pause stays until the next event; news fades.
@@ -376,7 +376,7 @@ function start(adapter) {
       fade = setTimeout(
         () => {
           if (pulse.isDestroyed()) return;
-          pulse.webContents.send("DOOM DOOM:pulse", null);
+          pulse.webContents.send("MJ:pulse", null);
           fade = setTimeout(() => pulse.isDestroyed() || pulse.hide(), 260);
         },
         keep ? 9000 : kind === "voice" || kind === "wake" ? 4200 : 3200,
@@ -434,7 +434,7 @@ function start(adapter) {
           enableWake(wakeMode === "live");
         return;
       }
-      if (text) w.webContents.send("DOOM DOOM:transcript", text.slice(0, 5000));
+      if (text) w.webContents.send("MJ:transcript", text.slice(0, 5000));
       notify(
         text ? "dictated" : "error",
         text
@@ -517,7 +517,7 @@ function start(adapter) {
     if (dest === "query") {
       show();
       w.webContents.send(
-        "DOOM DOOM:transcript",
+        "MJ:transcript",
         /google/i.test(text) ? "Google par " : "YouTube par ",
       );
       notify(
@@ -551,7 +551,7 @@ function start(adapter) {
     }
     return "blocked";
   }
-  ipcMain.handle("DOOM DOOM:action", async (e, op, data) => {
+  ipcMain.handle("MJ:action", async (e, op, data) => {
     if (
       w.isDestroyed() ||
       e.sender !== w.webContents ||

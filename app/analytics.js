@@ -1,6 +1,6 @@
 const { randomUUID } = require("node:crypto");
-const id = process.env.DOOM_GA4_ID || "";
-const origin = "https://doom-doom.invalid/";
+const id = process.env.MJ_GA4_ID || "";
+const origin = "https://mj.invalid/";
 const tag = "https://www.googletagmanager.com/gtag/js?id=" + id;
 const events = new Set([
   "desktop_open",
@@ -52,7 +52,7 @@ function allowed(url) {
 // The tag's entire document is static. No preload, app DOM, filesystem or user text.
 function page() {
   return new Response(
-    '<!doctype html><title>DOOM DOOM Desktop</title><script async src="' +
+    '<!doctype html><title>MJ Desktop</title><script async src="' +
       tag +
       '"></script>',
     {
@@ -68,7 +68,7 @@ function page() {
 function createTransport(key, intercept) {
   const { session, BrowserWindow } = require("electron");
   const ses = session.fromPartition(
-    (intercept ? "test-" : "persist:doom-metrics-") + key,
+    (intercept ? "test-" : "persist:mj-metrics-") + key,
     { cache: false },
   );
   ses.setPermissionRequestHandler((_wc, _p, cb) => cb(false));

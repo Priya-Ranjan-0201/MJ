@@ -1,5 +1,5 @@
 /**
- * DOOM DOOM 2.0 hardware tier recommender (Phase 4.3 — offline/free mode).
+ * MJ hardware tier recommender (Phase 4.3 — offline/free mode).
  * Picks safe default local STT & vision model sizes from host RAM and CPU cores.
  */
 

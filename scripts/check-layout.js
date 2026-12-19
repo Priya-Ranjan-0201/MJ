@@ -24,7 +24,7 @@ app
       "winword.exe",
     ].entries()) {
       const w = new BrowserWindow({
-        title: "DOOM DOOM layout test " + (i + 1),
+        title: "MJ layout test " + (i + 1),
         width: 380,
         height: 290,
         x: 30 + 40 * i,
@@ -88,7 +88,7 @@ app
     );
     await run("undo layout");
     console.log("Isolated Win32 layout check passed");
-    // Use a separate observer so these test windows are external to DOOM DOOM.
+    // Use a separate observer so these test windows are external to MJ.
     // The native enumerator receives only this test process's live handles.
     const { stdout } = await require("node:util").promisify(
       require("node:child_process").execFile,

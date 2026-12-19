@@ -1,4 +1,4 @@
-# Builds DOOM DOOM for Windows and macOS and attaches the files to a GitHub release.
+# Builds MJ for Windows and macOS and attaches the files to a GitHub release.
 # Push a tag such as v0.6.0, or select an existing tag from the Actions tab.
 name: Release
 
@@ -32,9 +32,9 @@ jobs:
           if gh release view "$TAG" --json isDraft > "$RUNNER_TEMP/release.json"; then
             jq -e '.isDraft' "$RUNNER_TEMP/release.json"
           elif test -f "releases/$TAG.md"; then
-            gh release create "$TAG" --verify-tag --draft --title "DOOM DOOM $TAG" --notes-file "releases/$TAG.md"
+            gh release create "$TAG" --verify-tag --draft --title "MJ $TAG" --notes-file "releases/$TAG.md"
           else
-            gh release create "$TAG" --verify-tag --draft --title "DOOM DOOM $TAG" --generate-notes
+            gh release create "$TAG" --verify-tag --draft --title "MJ $TAG" --generate-notes
           fi
 
   windows:
@@ -58,11 +58,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cd dist
-          cp DoomDoom-*-win-x64-Setup.exe DoomDoom-Windows-Setup.exe
-          cp DoomDoom-*-win-x64.zip DoomDoom-Windows-Portable.zip
+          cp MJ-*-win-x64-Setup.exe MJ-Windows-Setup.exe
+          cp MJ-*-win-x64.zip MJ-Windows-Portable.zip
           gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber \
-            DoomDoom-*-win-x64-Setup.exe DoomDoom-*-win-x64-Setup.exe.blockmap latest.yml \
-            DoomDoom-*-win-x64.zip DoomDoom-Windows-Setup.exe DoomDoom-Windows-Portable.zip
+            MJ-*-win-x64-Setup.exe MJ-*-win-x64-Setup.exe.blockmap latest.yml \
+            MJ-*-win-x64.zip MJ-Windows-Setup.exe MJ-Windows-Portable.zip
 
   mac:
     needs: release
@@ -89,9 +89,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cd dist
-          cp DoomDoom-*-mac-arm64.dmg DoomDoom-Mac-AppleSilicon.dmg
+          cp MJ-*-mac-arm64.dmg MJ-Mac-AppleSilicon.dmg
           gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber \
-            DoomDoom-*-mac-arm64.dmg DoomDoom-*-mac-arm64.zip latest-mac.yml DoomDoom-Mac-AppleSilicon.dmg
+            MJ-*-mac-arm64.dmg MJ-*-mac-arm64.zip latest-mac.yml MJ-Mac-AppleSilicon.dmg
 
   publish:
     needs: [windows, mac]
@@ -105,8 +105,8 @@ jobs:
             jq -e --arg v "${TAG#v}" '
               .isDraft and
               ([.assets[] | select(.state == "uploaded" and .size > 0) | .name] as $files |
-                (["DoomDoom-\($v)-win-x64-Setup.exe", "DoomDoom-\($v)-win-x64-Setup.exe.blockmap",
-                  "DoomDoom-\($v)-win-x64.zip", "DoomDoom-Windows-Setup.exe", "DoomDoom-Windows-Portable.zip",
-                  "DoomDoom-\($v)-mac-arm64.dmg", "DoomDoom-\($v)-mac-arm64.zip", "DoomDoom-Mac-AppleSilicon.dmg",
+                (["MJ-\($v)-win-x64-Setup.exe", "MJ-\($v)-win-x64-Setup.exe.blockmap",
+                  "MJ-\($v)-win-x64.zip", "MJ-Windows-Setup.exe", "MJ-Windows-Portable.zip",
+                  "MJ-\($v)-mac-arm64.dmg", "MJ-\($v)-mac-arm64.zip", "MJ-Mac-AppleSilicon.dmg",
                   "latest.yml", "latest-mac.yml"] - $files | length == 0))'
           gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false --latest

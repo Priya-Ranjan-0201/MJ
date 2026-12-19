@@ -1,13 +1,13 @@
-// On a MacBook with a notch, DOOM DOOM grows out of the notch while it listens or
+// On a MacBook with a notch, MJ grows out of the notch while it listens or
 // works, the way an iPhone's Dynamic Island does: what it heard or is doing,
 // the voice moving, and a small × that stops everything. A Mac without a
 // notch keeps the floating bar.
 const path = require("node:path");
 
 // In points. The island is as tall as the notch. Its left side, with what
-// DOOM DOOM is doing, fits its words up to LEFT. The right side holds the voice
+// MJ is doing, fits its words up to LEFT. The right side holds the voice
 // moving and ×, no wider than RIGHT, so most of the menu bar's icons beside
-// the notch stay in sight. The row under the notch holds what DOOM DOOM heard or
+// the notch stay in sight. The row under the notch holds what MJ heard or
 // is doing.
 const LEFT = 150;
 const RIGHT = 58;
@@ -17,7 +17,7 @@ const EDGE = 4;
 // Between the island and a question that drops from it.
 const GAP = 6;
 
-// DOOM DOOM asks macOS directly: Electron knows neither where the notch is nor
+// MJ asks macOS directly: Electron knows neither where the notch is nor
 // which app is in front.
 let runtime;
 function objc() {
@@ -48,7 +48,7 @@ function objc() {
     box: send(Box),
   });
 }
-// A light tap from the trackpad when DOOM DOOM starts, stops, mutes or unmutes.
+// A light tap from the trackpad when MJ starts, stops, mutes or unmutes.
 // macOS plays it only while a finger rests on a Force Touch trackpad.
 function haptic() {
   if (process.platform !== "darwin") return false;
@@ -111,7 +111,7 @@ function frontApp() {
     return 0;
   }
 }
-// A click on the island makes DOOM DOOM the active app, even though the island
+// A click on the island makes MJ the active app, even though the island
 // never takes focus. Hand the front back to the app that had it.
 function giveFront(pid) {
   if (!pid || pid === process.pid || frontApp() !== process.pid) return false;
@@ -122,7 +122,7 @@ function giveFront(pid) {
       sel("runningApplicationWithProcessIdentifier:"),
       pid,
     );
-    // Ignoring other apps is a no-op from macOS 14; DOOM DOOM is active anyway.
+    // Ignoring other apps is a no-op from macOS 14; MJ is active anyway.
     return !!app && activate(app, sel("activateWithOptions:"), 2);
   } catch {
     return false;
@@ -181,7 +181,7 @@ function nextMode(mode, name, data) {
     case "answering":
       return text === null
         ? mode
-        : { tone: "reply", label: "DOOM DOOM", detail: text };
+        : { tone: "reply", label: "MJ", detail: text };
     case "status":
       return text === null
         ? mode
@@ -207,7 +207,7 @@ function noteFor(end) {
     const { title, text } = end.notice || {};
     return {
       tone: "warn",
-      label: typeof title === "string" && title ? title : "DOOM DOOM",
+      label: typeof title === "string" && title ? title : "MJ",
       detail: typeof text === "string" ? text : "",
       wait: 8000,
     };
@@ -215,10 +215,10 @@ function noteFor(end) {
   const detail = typeof end?.text === "string" ? end.text : "";
   const [tone, label, wait] = {
     done: ["done", "Done", 3500],
-    reply: ["reply", "DOOM DOOM", 6000],
+    reply: ["reply", "MJ", 6000],
     paused: ["warn", "Paused", 8000],
     missed: ["warn", "Try again", 4000],
-  }[end?.kind] || ["reply", "DOOM DOOM", 5000];
+  }[end?.kind] || ["reply", "MJ", 5000];
   return { tone, label, detail, wait };
 }
 // What the island shows, or null to fold it away. The island and the
@@ -236,7 +236,7 @@ function islandView({ review, note, mode, active, starting, bar, muted }, now) {
     return { tone: "muted", label: "Muted", detail: "", muted };
   return { ...mode, muted };
 }
-// What two quick Spaces do. With a notch DOOM DOOM listens from the island and the
+// What two quick Spaces do. With a notch MJ listens from the island and the
 // floating bar stays away; double Space again stops it. Without one, the bar
 // opens and listens, and double Space again closes it.
 function spaceAction({ island, running, barVisible, islandShown }) {
@@ -266,7 +266,7 @@ function levelOf(bytes) {
 }
 
 class Island {
-  // active: DOOM DOOM is listening, working or asking. barVisible: the floating
+  // active: MJ is listening, working or asking. barVisible: the floating
   // bar is up, or hidden only for a moment to click under it; the island
   // steps aside meanwhile.
   constructor({ active, reviewing, barVisible, close, open, tr = (s) => s }) {
@@ -332,7 +332,7 @@ class Island {
       skipTransformProcessType: true,
     });
     win.setIgnoreMouseEvents(true, { forward: true });
-    // Never in the pictures DOOM DOOM takes of the screen.
+    // Never in the pictures MJ takes of the screen.
     win.setContentProtection(true);
     win.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
     win.webContents.on("will-navigate", (e) => e.preventDefault());
@@ -353,7 +353,7 @@ class Island {
     ipcMain.on("island:close", (e) => {
       if (!mine(e)) return;
       this.close();
-      // The person was working in that app. × only stops DOOM DOOM.
+      // The person was working in that app. × only stops MJ.
       const front = this.front;
       setTimeout(() => giveFront(front), 60);
     });

@@ -1,15 +1,15 @@
 {
-  "name": "doom-doom",
-  "productName": "DOOM DOOM",
+  "name": "mj-voice-agent",
+  "productName": "MJ",
   "version": "2.0.0",
   "private": true,
-  "description": "DOOM DOOM 2.0 — Voice and screen assistant for Windows and macOS (experimental) in Hindi, English, and Hinglish",
+  "description": "MJ Voice Agent — Hindi, English, and Hinglish desktop voice & screen assistant with smart local-and-cloud model routing",
   "author": "Priya Ranjan",
   "main": "app/main.js",
   "scripts": {
     "start": "node scripts/start.js",
     "test": "node --test",
-    "pack": "electron-builder --dir --config.appId=app.jiwa.desktop.dev --publish never",
+    "pack": "electron-builder --dir --config.appId=com.priyaranjan.mj.dev --publish never",
     "dist": "electron-builder --publish never",
     "servers": "node scripts/whisper.js && node scripts/llama.js",
     "whisper": "node scripts/whisper.js",
@@ -35,7 +35,7 @@
     "costs": "node scripts/costs.js"
   },
   "build": {
-    "appId": "com.priyaranjan.doomdoom",
+    "appId": "com.priyaranjan.mj",
     "files": [
       "app/**",
       "assets/**",
@@ -45,7 +45,7 @@
     "publish": {
       "provider": "github",
       "owner": "Priya-Ranjan-0201",
-      "repo": "Doom-Doom-2",
+      "repo": "mj-voice-agent",
       "releaseType": "draft"
     },
     "mac": {
@@ -60,7 +60,7 @@
         "\\.(pak|bin|dat|car|asar|icns)$"
       ],
       "extendInfo": {
-        "NSMicrophoneUsageDescription": "DOOM DOOM listens while voice control is active."
+        "NSMicrophoneUsageDescription": "MJ listens while voice control is active."
       },
       "files": [
         "app/**",
@@ -98,7 +98,7 @@
         "tar.gz"
       ],
       "category": "Utility",
-      "executableName": "doom-doom",
+      "executableName": "mj-voice-agent",
       "files": [
         "app/**",
         "assets/**",
@@ -111,7 +111,7 @@
         "assets/icon.png"
       ]
     },
-    "artifactName": "DoomDoom-${version}-${os}-${arch}.${ext}",
+    "artifactName": "MJ-${version}-${os}-${arch}.${ext}",
     "extraResources": [
       "LICENSE"
     ],
@@ -123,11 +123,11 @@
       "oneClick": true,
       "perMachine": false,
       "packElevateHelper": false,
-      "artifactName": "DoomDoom-${version}-win-${arch}-Setup.exe",
-      "shortcutName": "DOOM DOOM",
-      "uninstallDisplayName": "DOOM DOOM"
+      "artifactName": "MJ-${version}-win-${arch}-Setup.exe",
+      "shortcutName": "MJ",
+      "uninstallDisplayName": "MJ Voice Agent"
     },
-    "productName": "DOOM DOOM"
+    "productName": "MJ"
   },
   "devDependencies": {
     "@electron/asar": "4.3.4",
@@ -148,11 +148,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Priya-Ranjan-0201/Doom-Doom-2.git"
+    "url": "git+https://github.com/Priya-Ranjan-0201/mj-voice-agent.git"
   },
-  "homepage": "https://github.com/Priya-Ranjan-0201/Doom-Doom-2",
+  "homepage": "https://github.com/Priya-Ranjan-0201/mj-voice-agent",
   "bugs": {
-    "url": "https://github.com/Priya-Ranjan-0201/Doom-Doom-2/issues"
+    "url": "https://github.com/Priya-Ranjan-0201/mj-voice-agent/issues"
   },
   "engines": {
     "node": ">=22.13.0"
@@ -162,5 +162,8 @@
     "tar": "8.1.8",
     "minimatch@>=7": "11.0.13",
     "semver@7": "7.8.6"
+  },
+  "bin": {
+    "mj": "scripts/mj-models.js"
   }
 }

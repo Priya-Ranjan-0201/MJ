@@ -14,11 +14,11 @@ app
     const w = new BrowserWindow({
       width: 650,
       height: 450,
-      title: "DOOM DOOM test window",
+      title: "MJ test window",
       webPreferences: { sandbox: true },
     });
     await w.loadURL(
-      "data:text/html,<title>DOOM DOOM window test</title><h1>Test attachment</h1><input type=file>",
+      "data:text/html,<title>MJ window test</title><h1>Test attachment</h1><input type=file>",
     );
     const lib = require("koffi").load("user32.dll");
     const owner = lib.func(
@@ -64,7 +64,7 @@ app
     const selected = dialog.showOpenDialog(w, {
       defaultPath: tmp,
       properties: ["openFile"],
-      title: "DOOM DOOM test picker",
+      title: "MJ test picker",
     });
     await wait(1600);
     await windowsChooser()(file, signal);

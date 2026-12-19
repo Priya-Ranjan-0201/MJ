@@ -8,7 +8,7 @@ const { translate } = require("../app/i18n");
 const release = (version, ...names) => ({
   tag_name: "v" + version,
   assets: names.map((name) => ({
-    name: name.startsWith("latest") ? name : "DoomDoom-" + version + "-" + name,
+    name: name.startsWith("latest") ? name : "MJ-" + version + "-" + name,
     state: "uploaded",
   })),
 });
@@ -17,7 +17,7 @@ const manifest = {
   version: "0.10.1",
   files: [
     {
-      url: "DoomDoom-0.10.1-mac-arm64.zip",
+      url: "MJ-0.10.1-mac-arm64.zip",
       sha512: Buffer.alloc(64).toString("base64"),
     },
   ],

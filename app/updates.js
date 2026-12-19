@@ -53,7 +53,7 @@ function findUpdate(releases, current, platform, arch) {
       ],
     }[platform];
     if (!target) continue;
-    const prefix = "DoomDoom-" + version + "-";
+    const prefix = "MJ-" + version + "-";
     const file = prefix + target[0];
     const manual =
       platform === "linux"

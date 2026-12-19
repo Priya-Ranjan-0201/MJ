@@ -340,7 +340,7 @@ function correctedLaunch(input, language, platform = process.platform) {
     : input;
 }
 function declinedAction(input) {
-  const words = spoken(input).replace(/^(?:DOOM DOOM|bhai|please)[, ]+/, "");
+  const words = spoken(input).replace(/^(?:MJ|bhai|please)[, ]+/, "");
   if (/^(?:type|likho|लिखो|write|dictate)\s/i.test(words)) return false;
   return (
     /^(?:do not|don['’]?t|never) (?:open|launch|start|click|close|send|delete|type|arrange|tile|move|swap|undo|split|scroll|put|snap|restore)\b/i.test(
@@ -480,7 +480,7 @@ const tool = {
               type: "string",
               enum: effects,
               description:
-                "What this step itself causes. pay: buys, books or orders. delete: removes anything. send: sends, posts, publishes or shares. move: moves or renames files. run: runs a command. agree: accepts terms, installs or grants access. Otherwise none. DOOM DOOM handles any approval itself; never ask the user.",
+                "What this step itself causes. pay: buys, books or orders. delete: removes anything. send: sends, posts, publishes or shares. move: moves or renames files. run: runs a command. agree: accepts terms, installs or grants access. Otherwise none. MJ handles any approval itself; never ask the user.",
             },
           },
         },

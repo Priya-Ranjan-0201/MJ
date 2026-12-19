@@ -7,7 +7,7 @@ const { execFileSync } = require("node:child_process");
 const { setTimeout: wait } = require("node:timers/promises");
 const { Gemini } = require("../app/gemini");
 const { readKey, defaults } = require("../app/providers");
-const profile = path.join(app.getPath("appData"), "DOOM DOOM");
+const profile = path.join(app.getPath("appData"), "MJ");
 const saved = process.argv.includes("--use-jiwa-connection");
 if (saved) app.setPath("userData", profile);
 app.disableHardwareAcceleration();

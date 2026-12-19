@@ -72,8 +72,8 @@ module.exports = async ({
       );
     return;
   }
-  // DOOM DOOM ships without the bundled whisper and llama servers: voice goes
-  // straight to the live AI, and Windows speech handles Hey DOOM DOOM.
+  // MJ ships without the bundled whisper and llama servers: voice goes
+  // straight to the live AI, and Windows speech handles Hey MJ.
   const name = "koffi-" + electronPlatformName + "-" + cpu;
   if (
     !existsSync(

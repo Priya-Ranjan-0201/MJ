@@ -1,5 +1,5 @@
 /**
- * DOOM DOOM 2.0 external deterministic Safety Gate (ported from DOOM DOOM 1.x).
+ * MJ external deterministic Safety Gate (ported from DOOM DOOM 1.x).
  *
  * Enforces four action levels outside any model:
  *   safe | careful | dangerous | blocked
