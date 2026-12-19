@@ -190,7 +190,7 @@ const { language, translate } = require("./i18n");
 let locale = "en";
 const tr = (text, values) =>
   translate(locale, text, values).replaceAll("Opensky", "MJ");
-const jiwa = require("./mj");
+const mj = require("./mj");
 let hub;
 let visibility;
 const provider = () =>
@@ -1446,7 +1446,7 @@ function mark(s) {
 async function openProgram(name) {
   if (process.platform === "win32" && name === "chrome") {
     await new Promise((ok, fail) => {
-      const child = require("node:child_process").spawn(jiwa.chrome(), [], {
+      const child = require("node:child_process").spawn(mj.chrome(), [], {
         detached: true,
         stdio: "ignore",
       });
@@ -3390,7 +3390,7 @@ async function continueChain(text, after, id) {
   return run(text, after);
 }
 function queueFollowUp(input) {
-  const later = jiwa.followUp.exec(input.trim());
+  const later = mj.followUp.exec(input.trim());
   if (
     !later ||
     (!busy && !chainTimer) ||
@@ -3406,7 +3406,7 @@ function queueFollowUp(input) {
 function directOpen(text) {
   if (process.platform !== "win32" || isWorkflow(text) || desktopRequest(text))
     return false;
-  return local(jiwa.splitCommand(text)[0], config.language)?.action === "open";
+  return local(mj.splitCommand(text)[0], config.language)?.action === "open";
 }
 async function run(input, after) {
   if (process.platform === "win32") refreshApplications();
@@ -3418,7 +3418,7 @@ async function run(input, after) {
   let desktopIntent = !isWorkflow(input) && desktopRequest(input);
   if (!desktopIntent && !isWorkflow(input)) {
     input = correctedLaunch(input, config.language);
-    const [head, rest] = jiwa.splitCommand(input);
+    const [head, rest] = mj.splitCommand(input);
     const firstTask = rest && desktopRequest(head);
     if (rest && (firstTask || local(head, config.language))) {
       desktopIntent = firstTask;
@@ -3435,7 +3435,7 @@ async function run(input, after) {
   acted = false;
   changedStreak = 0;
   const command = numberCommand(
-    jiwa.translateCommand(input),
+    mj.translateCommand(input),
     numbers.active,
     config.language,
   );
@@ -3683,7 +3683,7 @@ else
       }
     }
     memory.init(
-      path.join(app.getPath("userData"), "jiwa-history.enc"),
+      path.join(app.getPath("userData"), "mj-history.enc"),
       safeStorage,
       config.rememberChats === true,
     );
@@ -3921,7 +3921,7 @@ else
       barReady = true;
       if (startedAtLogin && waylandOnly) return;
       if (!waylandOnly) {
-        hub = jiwa.start({
+        hub = mj.start({
           hidden: startedAtLogin,
           trayOnly: process.platform === "win32" && config.show === "bar",
           toggleBar: () => toggle(true),

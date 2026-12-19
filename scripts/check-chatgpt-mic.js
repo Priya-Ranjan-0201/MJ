@@ -4,7 +4,7 @@ const fs = require("node:fs"),
   path = require("node:path"),
   os = require("node:os");
 const delay = require("node:timers/promises").setTimeout;
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), "jiwa-mic-test-"));
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mj-mic-test-"));
 app.setPath("userData", dir);
 app.commandLine.appendSwitch("use-fake-device-for-media-stream");
 app.commandLine.appendSwitch("use-fake-ui-for-media-stream");
