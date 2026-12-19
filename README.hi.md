@@ -1,23 +1,61 @@
-<div align="center">
+<p align="center">
+  <img src="assets/mj-dark.png" alt="MJ Voice Agent लोगो" width="96" height="96" />
+</p>
 
-<img src="assets/icon.svg" width="96" alt="DOOM DOOM 2.0 logo" />
+<h1 align="center">MJ Voice Agent</h1>
 
-# DOOM DOOM 2.0 (हिन्दी गाइड)
+<p align="center">
+  <strong>English, Hindi या Hinglish में बोलिए — MJ आपका कंप्यूटर तेज़ और सुरक्षित तरीके से चलाता है।</strong>
+</p>
 
-**बोलो। हो जाएगा। — Hindi, English और Hinglish डेस्कटॉप वॉइस और स्क्रीन असिस्टेंट।**
+<p align="center">
+  <a href="README.md">English README</a> ·
+  <a href="GUIDE.md">पूरा गाइड (GUIDE.md)</a> ·
+  <a href="docs/reports/OLLAMA_CHECK.md">Ollama लाइव चेक (8/8 PASS)</a> ·
+  <a href="docs/QA_MATRIX.md">QA मैट्रिक्स</a>
+</p>
 
-</div>
+> **श्रेय (Credits):** MJ को [Jiwa](https://github.com/AryaBandhu/jiwa) (Aryabandhu और Yashu Developer, MIT) के ऊपर बनाया गया है, जो Opensky (Saad Kamal और सहयोगी, MIT) पर आधारित है। MJ में नया Chocolate truffle डिज़ाइन, पूरा डैशबोर्ड **Settings** टैब, लोकल **Ollama** UI व स्मार्ट मॉडल राउटर, Hindi/Hinglish सुधार, इको-रोकथाम, और सख़्त सुरक्षा नियम जोड़े गए हैं। मेंटेनर: Priya Ranjan।
 
-> **क्रेडिट:** **DOOM DOOM 2.0** **Priya Ranjan** द्वारा मेंटेन किया गया है और यह [**Jiwa**](https://github.com/AryaBandhu/jiwa) (**Aryabandhu और Yashu Developer**, MIT) पर आधारित है, जो स्वयं **Opensky** (**Saad Kamal और contributors**, MIT) पर आधारित है। पोर्ट किए गए सुरक्षा/बेंचमार्क विचारों के लिए [**Freefall**](https://github.com/walidboulanouar/freefall) (MIT) को भी क्रेडिट दिया जाता है। [`README.md`](README.md) · [`LICENSE`](LICENSE) · [`SECURITY.md`](SECURITY.md)
+---
 
-## प्रमुख फ़ीचर
-- **पूरा Electron डेस्कटॉप अनुभव:** लाइट/डार्क डैशबोर्ड, **`Ctrl + Space`** फ़्लोटिंग बार, **Smart mouse** (क्लिक प्रीव्यू और पॉइंटर वापसी)।
-- **2–4 विंडो लेआउट:** `"Chrome and Notepad side by side"`, `"swap sides"`, `"undo last layout"`, `"monitor 2"`।
-- **8-स्टेप प्लान व फ़ॉलो-अप:** `"thoda aur"`, `"dono ko side by side laga do"`, `"wahi app kholo"`, `"pichla jawab"`।
-- **सख्त सुरक्षा गेट (डिफ़ॉल्ट ON):** `reviewMode = "matters"` डिफ़ॉल्ट है। `send`, `delete`, `pay`, `install`, `security`, और `close` हाथों-हाथ (hands-free) में भी पूछते हैं। रोमन Hinglish शब्द (`bhejo`, `khareedo`, `hata do`, `mitao`) भी शामिल हैं।
-- **ऑफ़लाइन व मुफ़्त विकल्प:** `app/hw-tier.js` आपकी RAM/CPU देखकर सही लोकल मॉडल बताता है; क्लाउड केवल आपकी अपनी API की से चलता है।
+## डाउनलोड
 
-## प्लेटफ़ॉर्म स्थिति
-- **Windows 11 (`x64`):** बिल्ड और टेस्टेड (असली माइक और क्लीन इंस्टॉल टेस्ट **OWNER** द्वारा बाक़ी)।
-- **Windows 10 / macOS (`arm64`):** **Untested**।
-- **Linux:** समर्थित नहीं।
+अभी केवल **Windows 11 (x64)** असली मशीन पर टेस्ट हुआ है। macOS और Linux अभी **untested / experimental** हैं ([PLATFORMS.md](docs/PLATFORMS.md))।
+
+- **फ़ाइल:** `MJ-2.0.0-win-x64-Setup.exe` (`122.33 MB`)
+- **SHA-256:** `d7b292ed59f75c0a1758efc9dbe4e3125e45692a09da62fa48a0333311b8ede3`
+- यह बिल्ड अभी **unsigned** है, इसलिए Windows SmartScreen चेतावनी दिखा सकता है। चलाने से पहले `Get-FileHash .\MJ-2.0.0-win-x64-Setup.exe -Algorithm SHA256` से हैश मिलाएँ।
+
+## 4 आसान स्टेप्स में शुरू करें
+
+1. **इंस्टॉल करें:** `MJ-2.0.0-win-x64-Setup.exe` चलाएँ।
+2. **मॉडल जोड़ें (मुफ़्त और ऑफ़लाइन):**
+   - [Ollama](https://ollama.com/download) इंस्टॉल करके चालू करें (`ollama serve`)।
+   - अपने लैपटॉप के हिसाब से मॉडल डाउनलोड करें (जैसे `ollama pull qwen2.5vl:7b` या `ollama pull qwen2.5:3b`)।
+   - MJ → **Connections → Local models (Ollama)** में **Test connection** दबाएँ।
+   - चाहें तो **Add API key** से Gemini / OpenAI / OpenRouter की अपनी key भी जोड़ सकते हैं (OS `safeStorage` में सुरक्षित रहती है)।
+3. **अनुमतियाँ जाँचें:** **Settings → Access & Permissions** में माइक अनुमति देखें।
+4. **बोलें या लिखें:** *"Hey MJ"* चालू करें या `Ctrl + Space` से फ़्लोटिंग बार खोलें।
+
+## क्या-क्या कह सकते हैं
+
+| आप बोलें | क्या होगा |
+|---|---|
+| `Notepad kholo` / `नोटपैड खोलो` | Notepad खुल जाएगा |
+| `Niche scroll karo` / `नीचे स्क्रॉल करो` | स्क्रीन नीचे स्क्रॉल होगी |
+| `Number dikhao` / `नंबर दिखाओ` | क्लिक करने लायक नंबर दिखेंगे |
+| `YouTube par AI tutorials search karo` | YouTube पर खोज खुलेगी |
+| `Tab band karo` / `टैब बंद करो` | टैब बंद होगा (Half Permission में पहले पूछेगा) |
+| `Ruko` / `रुको` | चलता काम तुरंत रुक जाएगा |
+
+## सुरक्षा और प्राइवेसी
+
+- **दो मोड:** **Half Permission** (डिफ़ॉल्ट) और **Full Permission**। Full Permission में भी **पेमेंट (`pay`), डिलीट (`delete`), सेंड (`send`), कमांड रन (`run`), और सहमति (`agree`) हमेशा पहले पूछेंगे**।
+- **तुरंत रोकें:** दो बार `Esc` दबाएँ या `"stop"` / `"ruko"` बोलें।
+- **`local-only` मोड:** ऑन करने पर कोई भी डेटा किसी क्लाउड सर्वर पर नहीं जाता ([router.test.js](test/router.test.js))।
+- **मापे गए नतीजे** (HP Victus 15, RTX 3050 6GB, Windows 11, 2026-12-20): Ollama `qwen2.5vl:7b` warm TTFT **`254.4 ms`**, स्टार्टअप **`1,519 ms`**, idle RAM **`457.2 MB`** ([OLLAMA_CHECK.md](docs/reports/OLLAMA_CHECK.md), [POLISH_PHASE_2_REPORT.md](docs/reports/POLISH_PHASE_2_REPORT.md))।
+
+## लाइसेंस और श्रेय
+
+MIT License ([LICENSE](LICENSE) · [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md))। Jiwa (Aryabandhu & Yashu Developer) और Opensky (Saad Kamal & contributors) के सभी कॉपीराइट नोटिस सुरक्षित रखे गए हैं।
