@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="assets/icon.svg" width="96" alt="MJ Voice Agent logo" />
+<img src="assets/icon-dark.png" width="88" alt="MJ dark logo (Pointer Hook)" />&nbsp;&nbsp;<img src="assets/icon-light.png" width="88" alt="MJ light logo (Geometric Wave)" />
 
-# MJ Voice Agent (`MJ`)
+# MJ
 
 **Talk. It clicks. — Hindi, English & Hinglish Desktop Voice & Screen Agent with Smart Local-and-Cloud Model Routing.**
 

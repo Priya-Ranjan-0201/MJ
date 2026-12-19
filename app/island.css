@@ -10,19 +10,19 @@
   --left-max: 150px;
   --right: 30px;
   --row: 26px;
-  --ink: #f4f4f5;
-  --muted: #b4b6bd;
-  --listen: #77dabb;
-  --work: #90bdff;
-  --warn: #f2c063;
-  --done: #77dabb;
-  --reply: #c9dcf8;
-  --mute: #ff8d85;
+  --ink: #FDFBD4;
+  --muted: #CCC5A2;
+  --listen: #A5B173;
+  --work: #DA9C59;
+  --warn: #DA9C59;
+  --done: #A5B173;
+  --reply: #FDFBD4;
+  --mute: #CE7F60;
   --tone: var(--ink);
-  --outline: #ffffffe0;
-  /* The voice ridge from the floating bar, in white on black. */
-  --color-text: #ffffff;
-  --color-ice: #66d7ff;
+  --outline: #C05800;
+  /* The voice ridge from the floating bar, in Chocolate truffle. */
+  --color-text: #FDFBD4;
+  --color-ice: #DA9C59;
   /* Springs, as notch apps on the Mac move. Opening: response 0.42 s with a
      little bounce (3%). Closing: no bounce, quick at first, settling into
      the notch. */

@@ -2,28 +2,28 @@
    dashboard and the floating bar. */
 :root {
   color-scheme: dark;
-  --surface: #222327;
-  --ink: #f4f4f5;
-  --muted: #afb1b9;
-  --line: #ffffff22;
-  --key: #ffffff14;
-  --listen: #77dabb;
-  --work: #90bdff;
-  --warn: #f2c063;
-  --stop: #ff8d85;
+  --surface: #38240D;
+  --ink: #FDFBD4;
+  --muted: #CCC5A2;
+  --line: #635339;
+  --key: #43280A;
+  --listen: #A5B173;
+  --work: #DA9C59;
+  --warn: #DA9C59;
+  --stop: #CE7F60;
 }
 @media (prefers-color-scheme: light) {
   :root {
     color-scheme: light;
-    --surface: #ffffff;
-    --ink: #191a1e;
-    --muted: #64666e;
-    --line: #00000020;
-    --key: #0000000a;
-    --listen: #14805d;
-    --work: #1866c1;
-    --warn: #8d5400;
-    --stop: #b32b27;
+    --surface: #FDFBD4;
+    --ink: #38240D;
+    --muted: #6F6045;
+    --line: #CEC7A4;
+    --key: #F3F0CA;
+    --listen: #444D19;
+    --work: #9A4904;
+    --warn: #9A4904;
+    --stop: #8C2A13;
   }
 }
 html,

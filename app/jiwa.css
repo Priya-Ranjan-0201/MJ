@@ -13,28 +13,28 @@
 
 :root {
   color-scheme: light;
-  --bg: #fff;
-  --rail: #f6f6f7;
-  --ink: #191a1e;
-  --muted: #64666e;
-  --line: #e5e5e7;
-  --hover: #e9e9ec;
-  --accent: #1866c1;
-  --good: #14805d;
-  --shadow: #1c25400e;
+  --bg: #FDFBD4;
+  --rail: #F3F0CA;
+  --ink: #38240D;
+  --muted: #6F6045;
+  --line: #CEC7A4;
+  --hover: #E9E5BF;
+  --accent: #9A4904;
+  --good: #444D19;
+  --shadow: #38240D1A;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --bg: #191a1d;
-    --rail: #121315;
-    --ink: #f4f4f5;
-    --muted: #afb1b9;
-    --line: #33353b;
-    --hover: #2b2d32;
-    --accent: #90bdff;
-    --good: #77dabb;
-    --shadow: #0003;
+    --bg: #38240D;
+    --rail: #281A09;
+    --ink: #FDFBD4;
+    --muted: #CCC5A2;
+    --line: #635339;
+    --hover: #4A3219;
+    --accent: #DA9C59;
+    --good: #A5B173;
+    --shadow: #281A0966;
   }
 }
 [hidden] {
@@ -239,7 +239,7 @@ section {
   font-size: 13px;
 }
 #taskPlan[data-phase="stopped"] {
-  --tone: #bb7710;
+  --tone: #C05800;
 }
 #taskPlan[data-phase="complete"] {
   --tone: var(--good);
@@ -442,7 +442,7 @@ dialog {
   padding: 26px;
 }
 dialog::backdrop {
-  background: #0006;
+  background: #38240D99;
   backdrop-filter: blur(5px);
 }
 h2 {
@@ -458,7 +458,7 @@ time {
   font-size: 12px;
 }
 #feed .error {
-  color: #e35d59;
+  color: var(--mj-error-dark, #CE7F60);
 }
 #toast {
   position: fixed;
@@ -506,12 +506,12 @@ label {
   color: var(--ink);
 }
 #upgrade.new {
-  background: #ffcf54;
-  color: #422d00;
-  box-shadow: 0 0 0 3px #ffbc1926;
+  background: #C05800;
+  color: #FDFBD4;
+  box-shadow: 0 0 0 3px #C0580040;
 }
 #upgrade.new:hover {
-  background: #ffdc80;
+  background: #DA9C59;
 }
 #upgrade:disabled {
   color: var(--accent);
@@ -521,7 +521,7 @@ label {
   color: var(--good);
 }
 #updates[data-phase="offline"] #upgrade {
-  color: #d36a35;
+  color: #DA9C59;
 }
 #upgrade:disabled::after {
   content: "";
@@ -568,8 +568,8 @@ label {
   font-size: 12px;
   line-height: 1.5;
   box-shadow:
-    0 10px 36px #0002,
-    0 2px 5px #0001;
+    0 10px 36px #38240D33,
+    0 2px 5px #38240D1A;
 }
 .updateLine {
   display: flex;

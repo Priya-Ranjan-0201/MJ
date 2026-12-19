@@ -97,3 +97,11 @@
   background: var(--mj-orange);
   color: var(--mj-cream);
 }
+
+.mj-logo-light { display: none !important; }
+.mj-logo-dark { display: block !important; }
+
+@media (prefers-color-scheme: light) {
+  .mj-logo-dark { display: none !important; }
+  .mj-logo-light { display: block !important; }
+}

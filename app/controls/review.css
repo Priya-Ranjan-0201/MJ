@@ -71,32 +71,32 @@ section {
    notch and outlined in white, in light and dark mode alike. */
 :root.island {
   color-scheme: dark;
-  --surface: #000;
-  --color-surface-solid: #000;
-  --color-surface-top: #000;
-  --color-surface-bottom: #000;
-  --color-text: #f4f4f5;
-  --color-text-2: #c9cbd1;
-  --color-text-3: #a4a7b0;
-  --color-well: #17181c;
-  --color-fill: #ffffff1c;
-  --color-fill-hover: #ffffff30;
-  --color-line: #ffffffe0;
-  --color-on-light: #000;
-  --color-primary: #fff;
-  --color-key-face: #e4e4e7;
-  --color-ok: #77dabb;
-  --color-ice: #90bfff;
-  --color-sky: #78afff;
-  --color-stop: #ff8d85;
-  --color-warn: #f2c063;
-  --color-outline: #ffffff80;
+  --surface: #38240D;
+  --color-surface-solid: #38240D;
+  --color-surface-top: #38240D;
+  --color-surface-bottom: #38240D;
+  --color-text: #FDFBD4;
+  --color-text-2: #CCC5A2;
+  --color-text-3: #DA9C59;
+  --color-well: #281A09;
+  --color-fill: #43280A;
+  --color-fill-hover: #4A3219;
+  --color-line: #C05800;
+  --color-on-light: #38240D;
+  --color-primary: #FDFBD4;
+  --color-key-face: #FDFBD4;
+  --color-ok: #A5B173;
+  --color-ice: #FDFBD4;
+  --color-sky: #DA9C59;
+  --color-stop: #CE7F60;
+  --color-warn: #DA9C59;
+  --color-outline: #C05800;
 }
 .island main {
   border-radius: 20px;
 }
 .island header img {
-  filter: grayscale(1) brightness(1.6);
+  filter: none;
 }
 .island .btn.pri {
   background: #fff;
