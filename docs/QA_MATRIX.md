@@ -7,8 +7,8 @@
 
 ## Summary Counts
 - **Automated `npm test`:** `909` tests (`896 pass / 11 fail / 2 skipped`)
-  - 9 fails: upstream Jiwa baseline tests expecting deleted/absent upstream doc files (`costs`, `demo`, `design`, `desktop-demo`, `language-guides`) — **P2**
-  - 2 fails: upstream Jiwa tests asserting weak `reviewMode="never"` auto-send/auto-delete (`desktop-tasks.test.js:135,150`) — **INFO (intentional safety hardening)**
+  - 9 fails: upstream baseline tests expecting deleted/absent documentation files (`costs`, `demo`, `design`, `desktop-demo`, `language-guides`) — **P2**
+  - 2 fails: upstream tests asserting weak `reviewMode="never"` auto-send/auto-delete (`desktop-tasks.test.js:135,150`) — **INFO (intentional safety hardening)**
 - **Open P0 / P1 bugs:** `0` verified open in automated/local checks; human/physical checks listed as `OPEN`.
 
 ## 1. Install and First Run
@@ -22,7 +22,7 @@
 | 1.5 | Upgrade from prior version | Install new Setup.exe over running prior version | Replaces binary cleanly without losing `safeStorage` key | Exit `0`, saved Gemini key retained | PASS | Tested across 4 builds |
 | 1.6 | First-run wizard | Fresh profile: permissions, language, Ollama/key, wake test | Guides user to first command | UI verified via code; full fresh-profile walk needed | OPEN | OWNER manual check |
 | 1.7 | Offline / no internet | Disconnect internet, use local rules + Ollama | Local commands & Ollama still work | Verified via `local-only` router tests + live Ollama | PASS | `test/router.test.js` + `OLLAMA_CHECK.md` |
-| 1.8 | No mic / revoked / muted | Unplug mic or mute in OS settings | Friendly message, no crash | Error paths present in `bar.js` / `jiwa.js` | OPEN | OWNER hardware check |
+| 1.8 | No mic / revoked / muted | Unplug mic or mute in OS settings | Friendly message, no crash | Error paths present in `bar.js` / dashboard controller | OPEN | OWNER hardware check |
 
 ## 2. Voice and Language
 
@@ -38,7 +38,7 @@
 
 | # | Scenario | Steps | Expected | Actual | Status | Notes |
 |---|---|---|---|---|---|---|
-| 3.1 | Apps, tabs, scroll, shortcuts | `test/jiwa.test.js`, `test/windows-controls.test.js`, `test/aim.test.js` | Accurate action dispatch & UIA lookup | All tests pass | PASS | `164/164` targeted suite |
+| 3.1 | Apps, tabs, scroll, shortcuts | dashboard tests, `test/windows-controls.test.js`, `test/aim.test.js` | Accurate action dispatch & UIA lookup | All tests pass | PASS | `164/164` targeted suite |
 | 3.2 | Click text input field (`Message...`) | Click dark input field with only 1-px caret diff | Does not halt with "Did that work?" | Fixed in `b5ba2d7`; regression test passes | PASS | `test/control-guard.test.js` |
 | 3.3 | `Carry on` resume | Click `Carry on` on floating bar | Does not re-pause immediately | Focus relinquished + DPI tolerance fixed (`b5ba2d7`) | PASS (code) / OPEN (live) | `app/main.js` |
 | 3.4 | Fractional DPI (125% / 150%) | Pointer alignment & `putBack()` | No false "pointer moved off target" pause | Fixed in `79a29d3` & `b5ba2d7`; test passes | PASS | `test/input-guard.test.js` |
@@ -55,8 +55,8 @@
 | 4.2 | WCAG contrast thresholds | `node --test test/palette.test.js` | All token contrast checks pass | `3/3` palette tests pass | PASS | `branding/tokens.json` |
 | 4.3 | Full Settings dashboard tab | Click sidebar **Settings** | Opens full tab (not floating popup) | Moved to `<section id="settings">`, `93/93` DOM IDs verified | PASS | `e717901` / `12bafe0` |
 | 4.4 | Connections → Ollama UI | 4 states, 30s refresh, TTFT, pull/cancel, privacy | Works with fake & live Ollama | Mock HTTP server + live `qwen2.5vl:7b` (`8/8 PASS`) | PASS | `OLLAMA_CHECK.md` |
-| 4.5 | Reduced motion support | Check `@media (prefers-reduced-motion: reduce)` | Disables decorative animations | Present in `app/jiwa.css` | PASS | Code verified |
-| 4.6 | Old product names sweep | `node --test test/no-old-names.test.js` | No leaked DOOM DOOM / Hey Jiwa / GA4 ID | `PASS` | PASS | `test/no-old-names.test.js` |
+| 4.5 | Reduced motion support | Check `@media (prefers-reduced-motion: reduce)` | Disables decorative animations | Present in dashboard styles | PASS | Code verified |
+| 4.6 | Old product names sweep | `node --test test/no-old-names.test.js` | No leaked legacy wake phrase / GA4 ID | `PASS` | PASS | `test/no-old-names.test.js` |
 | 4.7 | Light & Dark visual walk + Hindi font | Open every tab in Light & Dark, small & large window | Crisp typography, line wrapping | Needs human visual confirmation | OPEN | OWNER check |
 
 ## 5. Performance and Reliability

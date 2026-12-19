@@ -4,7 +4,7 @@
 - **Branch:** `mj/brand-and-router` (local only — NOT pushed, tagged, or released)
 
 ## Deliverables Created / Updated
-- [README.md](../../README.md) — Centered Chocolate truffle logo, badges backed by real measurements, Windows 11 download table + SHA-256 + SmartScreen note, 4-step setup (with exact Ollama steps), EN/HI/Hinglish commands table, models & privacy modes table, measured speed/accuracy table, safety/privacy summary, sourced comparison table, troubleshooting FAQ, roadmap, build from source, and **credits for Jiwa, Opensky, and Freefall near the top and end**.
+- [README.md](../../README.md) — Centered Chocolate truffle logo, badges backed by real measurements, Windows 11 download table + SHA-256 + SmartScreen note, 4-step setup (with exact Ollama steps), EN/HI/Hinglish commands table, models & privacy modes table, measured speed/accuracy table, safety/privacy summary, sourced comparison table, troubleshooting FAQ, roadmap, build from source, and **credits for the upstream project, Opensky, and Freefall near the top and end**.
 - [README.hi.md](../../README.hi.md) — Natural Hindi README.
 - [GUIDE.md](../../GUIDE.md) — Full user guide covering installation, Ollama setup, privacy modes, Full vs Half permission, dashboard sections, and troubleshooting.
 - [CLAIMS_CHECK.md](../CLAIMS_CHECK.md) — Maps every factual claim in `README.md` / `README.hi.md` to its evidence file.

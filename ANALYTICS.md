@@ -1,6 +1,6 @@
 # Analytics — DOOM DOOM 2.0
 
-Upstream Jiwa's GA4 measurement ID (`G-HTC2XB1M3Q`) has been **completely removed**.
+The upstream project's GA4 measurement ID (`G-HTC2XB1M3Q`) has been **completely removed**.
 
 - `app/analytics.js` reads `process.env.DOOM_GA4_ID || ""`.
 - When empty (default), analytics transport **never opens**, `allowed()` always returns `false`, and zero network requests are made.

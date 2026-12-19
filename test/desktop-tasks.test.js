@@ -187,7 +187,7 @@ test("Win+D phrases show the desktop on Windows only", () => {
 });
 
 test("save remembers the exact PNG, rejects stale files and clears failed saves", async (t) => {
-  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "jiwa-test-"));
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "mj-test-"));
   t.after(() => fs.rm(dir, { force: true, recursive: true }));
   const files = new TaskFiles((name) => path.join(dir, name));
   const signal = new AbortController().signal;
@@ -210,7 +210,7 @@ test("save remembers the exact PNG, rejects stale files and clears failed saves"
 });
 
 test("file selection uses an exact name, defers duplicates to the user and honors cancellation", async (t) => {
-  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "jiwa-test-"));
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "mj-test-"));
   t.after(() => fs.rm(dir, { force: true, recursive: true }));
   const files = new TaskFiles((name) => path.join(dir, name));
   const signal = new AbortController().signal;

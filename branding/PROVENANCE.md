@@ -21,7 +21,7 @@ Generated via the **Nano Banana (`image-generator`)** subagent tool (no API key 
 | `contact-sheet-v2.png` | Batch 2 (`5–8`) | `2×2` contact sheet of ultra-unique concepts for **OWNER** selection |
 | `contact-sheet-all-8.png` | All (`1–8`) | `4×2` side-by-side comparison grid |
 
-**Exact prompt rules used:** Flat vector mark, NO text/letters/words/numbers, strict 4-color hex palette (`#713600`, `#C05800`, `#FDFBD4`, `#38240D`), zero gradients/drop shadows, avoid Midjourney sailboat, Michael Jackson imagery, Marvel/studio marks, DOOM game logo, and Jiwa triangle logo.
+**Exact prompt rules used:** Flat vector mark, NO text/letters/words/numbers, strict 4-color hex palette (`#713600`, `#C05800`, `#FDFBD4`, `#38240D`), zero gradients/drop shadows, avoid Midjourney sailboat, Michael Jackson imagery, Marvel/studio marks, DOOM game logo, and upstream triangle logo.
 
 ## 2. Clean Vector Master (`branding/source/mj-mark.svg`)
 Hand-authored pure SVG vector mark (no gradients, no embedded text, 4 exact Chocolate truffle hexes only) created so `scripts/build-brand.js` can deterministically export:

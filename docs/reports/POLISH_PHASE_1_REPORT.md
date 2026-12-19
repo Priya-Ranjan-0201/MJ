@@ -23,7 +23,7 @@
    - `discoverFromOllama()` stores `family` and `sizeGB`.
    - Enforces `local-only`, `ask-before-cloud`, and `cloud-allowed` privacy modes; strips model-supplied `risk` / `approved` flags; RAM headroom check; circuit breaker + fallback.
 
-4. **Connections → Local models (Ollama) UI ([jiwa.html](../../app/jiwa.html), [jiwa-view.js](../../app/jiwa-view.js), [jiwa.css](../../app/jiwa.css), [jiwa.js](../../app/jiwa.js), [main.js](../../app/main.js))**
+4. **Connections → Local models (Ollama) UI (dashboard renderer files, [main.js](../../app/main.js))**
    - Shows live 4-state badge + next step (`Install Ollama` link / `Start Ollama` hint / `Download` list).
    - Privacy mode selector (`Local-only`, `Ask first`, `Cloud OK`).
    - Installed models list (name, size GB, Vision/Text pill, family, `Loaded` badge).

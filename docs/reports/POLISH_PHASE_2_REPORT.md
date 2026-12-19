@@ -24,7 +24,7 @@
 | `gitleaks` on PATH | Not installed on PATH in this shell (`OPEN` for Phase 4 gate 4) |
 
 ### Honest Breakdown of the 11 Upstream Test Fails
-- **9 fails (P2):** Upstream Jiwa v0.8.0 tests asserting deleted/missing upstream `docs/` files (`costs.test.js`, `demo.test.js`, `design.test.js`, `desktop-demo.test.js`, `language-guides.test.js`).
+- **9 fails (P2):** Upstream v0.8.0 tests asserting deleted/missing upstream `docs/` files (`costs.test.js`, `demo.test.js`, `design.test.js`, `desktop-demo.test.js`, `language-guides.test.js`).
 - **2 fails (INFO — intentional safety hardening):** `test/desktop-tasks.test.js:135,150` assert that `reviewMode="never"` skips confirmation on `send`/`delete`. MJ intentionally keeps `pay`, `delete`, `send`, `run`, and `agree` **always asking** even in Full Permission mode.
 
 ## Open / Untested Items (Owner or Hardware Needed)

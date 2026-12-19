@@ -4,7 +4,7 @@ Every factual claim in `README.md` and `README.hi.md` maps directly to a file in
 
 | Claim | Evidence File | Verified Date |
 |---|---|---|
-| Built on Jiwa (MIT) & Opensky (MIT) | `LICENSE`, `THIRD_PARTY_NOTICES.md`, `docs/UPSTREAM.md` | 2026-12-20 |
+| Built on an upstream project (MIT) & Opensky (MIT) | `LICENSE`, `THIRD_PARTY_NOTICES.md`, `docs/UPSTREAM.md` | 2026-12-20 |
 | Windows 11 installer size `122.33 MB` & SHA-256 `d7b292ed...ede3` | `docs/reports/POLISH_PHASE_2_REPORT.md` | 2026-12-20 |
 | macOS & Linux labeled untested / experimental | `docs/PLATFORMS.md`, `docs/QA_MATRIX.md` | 2026-12-20 |
 | Ollama live check `8/8 PASS` (`v0.40.22`, `qwen2.5vl:7b`) | `docs/reports/OLLAMA_CHECK.md` | 2026-12-20 |

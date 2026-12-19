@@ -1,13 +1,13 @@
 {
   "date": "2026-12-20",
   "base": {
-    "repo": "https://github.com/AryaBandhu/jiwa",
+    "repo": "upstream repository",
     "version": "0.8.0",
     "commit": "8ce5784b93d13d0a112bca8b5a330ebc5e1358a5"
   },
   "version": "2.0.0",
   "tests": {
-    "baseline_jiwa": {
+    "baseline_upstream": {
       "total": 883,
       "pass": 872,
       "fail": 9,
