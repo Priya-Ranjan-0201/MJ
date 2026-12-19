@@ -26,10 +26,10 @@ function renderPng(svgText, width, outPath) {
 const masterSvg = fs.readFileSync(SRC_SVG, "utf8");
 const monoDarkSvg = fs.readFileSync(path.join(ROOT, "branding", "source", "mj-mark-mono-dark.svg"), "utf8");
 
-// Copy master vector into app/ and assets/ (keeping jiwa.svg synced as legacy HTML ref)
+// Copy master vector into app/ and assets/ (keeping mj.svg synced as legacy HTML ref)
 fs.writeFileSync(path.join(ASSETS, "icon.svg"), masterSvg, "utf8");
 fs.writeFileSync(path.join(APP, "mj-mark.svg"), masterSvg, "utf8");
-fs.writeFileSync(path.join(APP, "jiwa.svg"), masterSvg, "utf8");
+fs.writeFileSync(path.join(APP, "mj.svg"), masterSvg, "utf8");
 if (fs.existsSync(path.join(APP, "doom.svg"))) fs.rmSync(path.join(APP, "doom.svg"));
 
 // Master PNGs & tray icons

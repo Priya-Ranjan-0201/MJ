@@ -9,7 +9,7 @@ const wait = require("node:timers/promises").setTimeout;
 const ffi = require("koffi");
 const folder = fs.mkdtempSync(path.join(os.tmpdir(), "jiwa-chain-"));
 app.setPath("userData", folder);
-fs.writeFileSync(path.join(folder, "jiwa-sound.txt"), "off");
+fs.writeFileSync(path.join(folder, "mj-sound.txt"), "off");
 fs.writeFileSync(
   path.join(folder, "preferences.json"),
   JSON.stringify({
@@ -72,7 +72,7 @@ async function mockWindow(name, title) {
 setTimeout(() => app.exit(2), 90000).unref();
 require("../app/main");
 (async () => {
-  const hub = await until(() => find("jiwa.html"), "dashboard");
+  const hub = await until(() => find("mj.html"), "dashboard");
   const js = (s) => hub.webContents.executeJavaScript(s);
   await until(
     () =>

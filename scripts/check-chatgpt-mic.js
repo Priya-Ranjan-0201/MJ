@@ -70,7 +70,7 @@ async function until(fn) {
 }
 require("../app/main");
 (async () => {
-  const hub = await until(() => find("jiwa.html"));
+  const hub = await until(() => find("mj.html"));
   const bar = await until(() => find("bar.html"));
   const js = (s) => hub.webContents.executeJavaScript(s);
   await until(() => threads.length);

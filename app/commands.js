@@ -1,5 +1,5 @@
 const { quickCommand } = require("./languages");
-const { splitCommand } = require("./jiwa-commands");
+const { splitCommand } = require("./mj-commands");
 const { shortcut } = require("./shortcuts");
 const { tabCommand, validateTab } = require("./browser-tabs");
 const { windowsApps, isWindowsApp } = require("./windows-apps");
@@ -234,7 +234,7 @@ function windowsLaunch(text) {
   return text;
 }
 function local(input, language, platform = process.platform) {
-  input = require("./jiwa-commands").translateCommand(input, platform);
+  input = require("./mj-commands").translateCommand(input, platform);
   const typed = /^type ([\s\S]+)$/i.exec(input.trimStart());
   if (typed && typed[1].trim()) return { action: "type", text: typed[1] };
   const label = /^label ([\s\S]+)$/i.exec(input.trim());

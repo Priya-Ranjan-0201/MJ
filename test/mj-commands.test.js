@@ -1,6 +1,6 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { search, translateCommand } = require("../app/jiwa-commands");
+const { search, translateCommand } = require("../app/mj-commands");
 const { local } = require("../app/commands");
 test("Google Chrome commands avoid web search", () => {
   for (const command of ["Google Chrome band kar de", "Google Chrome kholo"])
@@ -119,7 +119,7 @@ test("a channel opens a search for channels, and usme is not searched", () => {
 });
 
 test("a chained command splits once, after a command of its own", () => {
-  const { splitCommand, followUp } = require("../app/jiwa-commands");
+  const { splitCommand, followUp } = require("../app/mj-commands");
   assert.deepEqual(splitCommand("Notepad kholo aur usme hello likho"), [
     "Notepad kholo",
     "usme hello likho",
