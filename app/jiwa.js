@@ -589,6 +589,22 @@ function start(adapter) {
       await adapter.taskSetting(op, data, w);
       return state();
     }
+    if (
+      [
+        "ollamaStatus",
+        "ollamaTest",
+        "ollamaSaveHost",
+        "ollamaPull",
+        "ollamaCancelPull",
+        "privacyMode",
+        "ollamaOpenInstall",
+      ].includes(op)
+    ) {
+      if (adapter.ollama) return await adapter.ollama(op, data, (evt) => {
+        if (!w.isDestroyed()) w.webContents.send("MJ:event", { ...state(), kind: "ollamaProgress", ollamaProgress: evt });
+      });
+      return null;
+    }
     if (op === "analytics" && typeof data === "boolean" && w.isFocused()) {
       await adapter.setAnalytics(data);
       return state();

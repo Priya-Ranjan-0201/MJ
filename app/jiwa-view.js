@@ -11,6 +11,7 @@ const icons = {
   shield: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z",
   globe: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18",
   lock: "M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3",
+  cpu: "M7 7h10v10H7zM9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4",
   arrow: "M12 20V4M5 11l7-7 7 7",
 };
 for (const i of all("[data-icon]"))
@@ -32,8 +33,146 @@ document.addEventListener("visibilitychange", () => {
   if (document.hidden) stopMicCheck();
 });
 window.addEventListener("pagehide", () => stopMicCheck());
+let ollamaTimer = null,
+  ollamaModels = [],
+  ollamaPulling = false;
+function stopOllamaPoll() {
+  clearInterval(ollamaTimer);
+  ollamaTimer = null;
+}
+function startOllamaPoll() {
+  stopOllamaPoll();
+  refreshOllama(false);
+  ollamaTimer = setInterval(() => {
+    if (!$("models").hidden && !ollamaPulling) refreshOllama(false);
+  }, 30000);
+}
+function paintPrivacyMode(mode) {
+  const active = mode || "ask-before-cloud";
+  for (const b of all("#privacySeg [data-privacy]"))
+    b.classList.toggle("selected", b.dataset.privacy === active);
+  $("privacyModeHint").textContent =
+    active === "local-only"
+      ? "Strict offline mode: nothing leaves this computer. No cloud model will be called."
+      : active === "cloud-allowed"
+        ? "Allowed cloud providers may be used when faster or better for a task."
+        : "Ask before sending voice or screenshots to any cloud provider (default).";
+}
+function renderOllama(res) {
+  if (!res) return;
+  const labels = {
+    not_installed: "Not installed",
+    installed_not_running: "Not running",
+    running_no_models: "No models",
+    running_with_models: (res.models?.length || 0) + " model" + ((res.models?.length || 0) === 1 ? "" : "s"),
+  };
+  const badge = $("ollamaBadge");
+  badge.textContent = labels[res.state] || "Offline";
+  badge.classList.toggle("warn", res.state !== "running_with_models");
+  $("ollamaNextStep").textContent =
+    res.nextStep || res.error || "Check http://localhost:11434";
+  $("ollamaInstallBtn").hidden = res.state !== "not_installed";
+  $("ollamaWarning").hidden = !res.warning;
+  $("ollamaWarning").textContent = res.warning || "";
+  if (res.host && document.activeElement !== $("ollamaHost"))
+    $("ollamaHost").value = res.host;
+
+  ollamaModels = res.models || [];
+  const listEl = $("ollamaInstalled");
+  listEl.replaceChildren();
+  for (const m of ollamaModels) {
+    const row = document.createElement("div");
+    row.className = "mj-ollama-item";
+    const info = document.createElement("div");
+    info.className = "mj-toggle-copy";
+    const name = document.createElement("b");
+    name.textContent = m.name;
+    const meta = document.createElement("small");
+    meta.textContent = `${m.sizeGB} GB · ${m.supportsVision ? "Vision" : "Text"} · ${m.family || "local"}`;
+    info.append(name, meta);
+    const pills = document.createElement("div");
+    pills.className = "mj-btn-inline";
+    if (m.loaded) {
+      const lp = document.createElement("span");
+      lp.className = "mj-pill";
+      lp.textContent = "Loaded";
+      pills.append(lp);
+    }
+    const tp = document.createElement("span");
+    tp.className = "mj-pill" + (m.supportsVision ? "" : " muted");
+    tp.textContent = m.supportsVision ? "Vision" : "Text";
+    pills.append(tp);
+    row.append(info, pills);
+    listEl.append(row);
+  }
+
+  if (res.tier) {
+    $("ollamaRecsSummary").textContent =
+      `Recommended models (${res.tier.tier} tier · ${res.tier.ramGb} GB RAM)`;
+  }
+  const recsEl = $("ollamaRecs");
+  recsEl.replaceChildren();
+  const installedSet = new Set(ollamaModels.map((m) => m.name));
+  for (const r of res.recommended || []) {
+    const row = document.createElement("div");
+    row.className = "mj-ollama-item";
+    const info = document.createElement("div");
+    info.className = "mj-toggle-copy";
+    const title = document.createElement("b");
+    title.textContent = `${r.name} (${r.sizeGB} GB · ${r.role})`;
+    const desc = document.createElement("small");
+    desc.textContent = `${r.goodAt} · Languages: ${(r.languages || []).join(", ")}`;
+    info.append(title, desc);
+    const btn = document.createElement("button");
+    btn.type = "button";
+    const has = installedSet.has(r.name);
+    btn.textContent = has ? "Installed" : "Download";
+    btn.disabled = has || ollamaPulling || !res.running;
+    btn.onclick = () => startOllamaPull(r.name);
+    row.append(info, btn);
+    recsEl.append(row);
+  }
+  if (res.state === "running_no_models") $("ollamaRecsDetails").open = true;
+}
+async function refreshOllama(verifyLibrary = false) {
+  try {
+    const res = await pilot.send("ollamaStatus", {
+      host: $("ollamaHost").value.trim(),
+      verifyLibrary,
+    });
+    renderOllama(res);
+  } catch {
+    $("ollamaBadge").textContent = "Offline";
+    $("ollamaBadge").classList.add("warn");
+  }
+}
+async function startOllamaPull(model) {
+  ollamaPulling = true;
+  $("ollamaPullBox").hidden = false;
+  $("ollamaPullLabel").textContent = `Downloading ${model}…`;
+  $("ollamaPullBar").value = 0;
+  try {
+    const out = await pilot.send("ollamaPull", {
+      model,
+      host: $("ollamaHost").value.trim(),
+    });
+    if (out?.ok) {
+      toast(`Downloaded ${model}`);
+      await refreshOllama(false);
+    } else if (out?.cancelled) {
+      toast(`Cancelled ${model}`);
+    } else {
+      toast(out?.error || `Could not download ${model}`);
+    }
+  } finally {
+    ollamaPulling = false;
+    $("ollamaPullBox").hidden = true;
+  }
+}
 function tab(id) {
   if (id !== "voice") stopMicCheck();
+  if (id === "models") startOllamaPoll();
+  else stopOllamaPoll();
   for (const s of all("section")) {
     const active = s.id === id;
     s.hidden = !active;
@@ -240,6 +379,16 @@ $("upgrade").onclick = () => {
 };
 $("daily").onchange = () => action("daily", $("daily").checked);
 function paint(d) {
+  if (d.kind === "ollamaProgress" && d.ollamaProgress) {
+    const p = d.ollamaProgress;
+    $("ollamaPullBox").hidden = false;
+    $("ollamaPullLabel").textContent =
+      `Downloading ${p.model}: ${p.status || ""}${p.percent != null ? " (" + p.percent + "%)" : ""}`;
+    if (p.percent != null) $("ollamaPullBar").value = p.percent;
+    return;
+  }
+  if (d.privacyMode) paintPrivacyMode(d.privacyMode);
+  if (d.ollamaHost && !$("ollamaHost").value) $("ollamaHost").value = d.ollamaHost;
   paintUpdate(d);
   const plan = d.planProgress;
   $("taskPlan").hidden = !plan;
@@ -582,6 +731,33 @@ $("checkUpdatesBtn").onclick = () => {
   return version ? action("install", version) : action("scan");
 };
 $("settingsDaily").onchange = () => action("daily", $("settingsDaily").checked);
+for (const b of all("#privacySeg [data-privacy]"))
+  b.onclick = async () => {
+    const res = await pilot.send("privacyMode", b.dataset.privacy);
+    paintPrivacyMode(res?.privacyMode || b.dataset.privacy);
+    toast(`Privacy mode: ${b.textContent}`);
+  };
+$("ollamaRefreshBtn").onclick = () => refreshOllama(true);
+$("ollamaInstallBtn").onclick = () => pilot.send("ollamaOpenInstall");
+$("ollamaCancelPullBtn").onclick = () => pilot.send("ollamaCancelPull");
+$("ollamaTestBtn").onclick = async () => {
+  const host = $("ollamaHost").value.trim() || "http://localhost:11434";
+  const isLocal = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])/i.test(host);
+  await pilot.send("ollamaSaveHost", { host, allowRemote: !isLocal });
+  $("ollamaTestResult").textContent = "Testing connection…";
+  const firstModel = ollamaModels[0]?.name || "";
+  const res = await pilot.send("ollamaTest", { host, model: firstModel });
+  if (res?.ok) {
+    $("ollamaTestResult").textContent =
+      `Connected (Ollama v${res.version || "?"}) · TTFT ${res.ttftMs} ms` +
+      (res.model ? ` · ${res.model} replied "${res.reply}"` : ` · ${res.modelCount} model(s)`);
+    $("ollamaWarning").hidden = !res.warning;
+    $("ollamaWarning").textContent = res.warning || "";
+    refreshOllama(false);
+  } else {
+    $("ollamaTestResult").textContent = `${res?.error || "Connection failed."} ${res?.fix || ""}`.trim();
+  }
+};
 $("clear").onclick = () => {
   $("feed").replaceChildren();
   $("latest").textContent = "View activity";

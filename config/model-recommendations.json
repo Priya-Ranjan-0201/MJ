@@ -1,6 +1,110 @@
 {
   "updated": "2026-12-20",
-  "note": "Role-based suggestions checked against installed Ollama tags at runtime. Never auto-installed without user approval.",
+  "note": "Hardware-tier recommendations. Checked against the Ollama library before display when online; never auto-downloaded.",
+  "tiers": {
+    "low": [
+      {
+        "name": "qwen2.5:1.5b",
+        "sizeGB": 1.0,
+        "role": "chat",
+        "goodAt": "Fast intent routing & short offline replies on 8 GB RAM",
+        "languages": ["en", "hi", "hinglish"],
+        "license": "Apache-2.0"
+      },
+      {
+        "name": "llama3.2:1b",
+        "sizeGB": 1.3,
+        "role": "intent",
+        "goodAt": "Very fast lightweight English command parsing",
+        "languages": ["en"],
+        "license": "Llama 3.2 Community"
+      },
+      {
+        "name": "gemma3:1b",
+        "sizeGB": 0.8,
+        "role": "chat",
+        "goodAt": "Smallest multilingual chat model for tight memory",
+        "languages": ["en", "hi", "hinglish"],
+        "license": "Gemma"
+      }
+    ],
+    "medium": [
+      {
+        "name": "qwen2.5:3b",
+        "sizeGB": 1.9,
+        "role": "chat",
+        "goodAt": "Balanced daily English/Hindi/Hinglish assistant",
+        "languages": ["en", "hi", "hinglish"],
+        "license": "Apache-2.0"
+      },
+      {
+        "name": "qwen2.5vl:3b",
+        "sizeGB": 3.2,
+        "role": "vision",
+        "goodAt": "Local screen reading & button finding on 12 GB+ RAM",
+        "languages": ["en", "hi", "hinglish"],
+        "license": "Apache-2.0"
+      },
+      {
+        "name": "llama3.2:3b",
+        "sizeGB": 2.0,
+        "role": "chat",
+        "goodAt": "Crisp English summarization and tool routing",
+        "languages": ["en"],
+        "license": "Llama 3.2 Community"
+      },
+      {
+        "name": "gemma3:4b",
+        "sizeGB": 3.3,
+        "role": "vision",
+        "goodAt": "Multilingual text + image understanding",
+        "languages": ["en", "hi", "hinglish"],
+        "license": "Gemma"
+      }
+    ],
+    "high": [
+      {
+        "name": "qwen2.5vl:7b",
+        "sizeGB": 6.0,
+        "role": "vision",
+        "goodAt": "Best local screen agent model for RTX 3050 6GB+ / 16 GB RAM",
+        "languages": ["en", "hi", "hinglish"],
+        "license": "Apache-2.0"
+      },
+      {
+        "name": "qwen2.5:7b",
+        "sizeGB": 4.7,
+        "role": "reasoning",
+        "goodAt": "Strong multi-step planning, Hindi & Hinglish reasoning",
+        "languages": ["en", "hi", "hinglish"],
+        "license": "Apache-2.0"
+      },
+      {
+        "name": "qwen2.5:3b",
+        "sizeGB": 1.9,
+        "role": "intent",
+        "goodAt": "Ultra-fast local companion for quick commands",
+        "languages": ["en", "hi", "hinglish"],
+        "license": "Apache-2.0"
+      },
+      {
+        "name": "llama3.1:8b",
+        "sizeGB": 4.9,
+        "role": "reasoning",
+        "goodAt": "General English reasoning & drafting",
+        "languages": ["en"],
+        "license": "Llama 3.1 Community"
+      },
+      {
+        "name": "llava:7b",
+        "sizeGB": 4.7,
+        "role": "vision",
+        "goodAt": "Alternative visual QA model",
+        "languages": ["en"],
+        "license": "Apache-2.0"
+      }
+    ]
+  },
   "roles": {
     "tiny_intent": ["qwen2.5:1.5b", "llama3.2:1b", "gemma3:1b"],
     "fast_chat": ["qwen2.5:3b", "llama3.2:3b", "gemma3:4b"],

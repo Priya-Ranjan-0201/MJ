@@ -285,6 +285,55 @@
           </div>
         </article>
 
+        <article id="ollamaCard" class="mj-card">
+          <div class="mj-card-head">
+            <span class="mj-icon-chip"><i data-icon="cpu"></i></span>
+            <div class="mj-card-head-grow">
+              <h3>Local models (Ollama)</h3>
+              <small id="ollamaNextStep">Checking local Ollama server…</small>
+            </div>
+            <span id="ollamaBadge" class="mj-pill warn">Checking…</span>
+          </div>
+
+          <div class="mj-setting-row">
+            <div class="mj-toggle-copy">
+              <b>Privacy mode</b>
+              <small id="privacyModeHint">Ask before sending audio or screens to any cloud provider.</small>
+            </div>
+            <div class="mj-seg" id="privacySeg" role="group" aria-label="Privacy mode">
+              <button type="button" data-privacy="local-only">Local-only</button>
+              <button type="button" data-privacy="ask-before-cloud">Ask first</button>
+              <button type="button" data-privacy="cloud-allowed">Cloud OK</button>
+            </div>
+          </div>
+
+          <hr class="mj-sep" />
+
+          <div class="mj-ollama-host-row">
+            <input id="ollamaHost" type="text" placeholder="http://localhost:11434" aria-label="Ollama server URL" />
+            <button type="button" id="ollamaTestBtn">Test connection</button>
+            <button type="button" id="ollamaRefreshBtn">Refresh</button>
+            <button type="button" id="ollamaInstallBtn" hidden>Install Ollama</button>
+          </div>
+          <p id="ollamaWarning" class="mj-ollama-warn" hidden></p>
+          <p id="ollamaTestResult" class="mj-sub" role="status"></p>
+
+          <div id="ollamaInstalled" class="mj-ollama-list"></div>
+
+          <div id="ollamaPullBox" class="mj-pull-box" hidden>
+            <div class="mj-row-between">
+              <b id="ollamaPullLabel">Downloading…</b>
+              <button type="button" id="ollamaCancelPullBtn">Cancel</button>
+            </div>
+            <progress id="ollamaPullBar" max="100" value="0"></progress>
+          </div>
+
+          <details class="mj-more" id="ollamaRecsDetails">
+            <summary id="ollamaRecsSummary">Recommended models for this PC</summary>
+            <div class="mj-more-body" id="ollamaRecs"></div>
+          </details>
+        </article>
+
         <details class="mj-more">
           <summary>More options (Ollama, Custom API &amp; Attach file)</summary>
           <div class="mj-more-body">

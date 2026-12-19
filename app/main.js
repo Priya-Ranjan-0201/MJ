@@ -4049,6 +4049,8 @@ else
             startingMic: awaitingMic,
             liveReplies: config.liveReplies !== false,
             review: reviewMode(),
+            privacyMode: config.privacyMode || "ask-before-cloud",
+            ollamaHost: config.ollamaHost || "http://localhost:11434",
             show: config.show || "both",
             startAtLogin: login.status().enabled,
             startAtLoginAvailable: login.status().available,
@@ -4074,6 +4076,85 @@ else
             await show();
             ui("open", page === "ai" && !configured() ? "switch" : page);
           },
+          ollama: (() => {
+            const { OllamaClient, isLocalHost, normalizeHost, DEFAULT_HOST } = require("./router/ollama");
+            const { detectHardwareTier } = require("./hw-tier");
+            const recs = require("../config/model-recommendations.json");
+            let pullController = null;
+            const makeClient = (host) =>
+              new OllamaClient({
+                host: host || config.ollamaHost || DEFAULT_HOST,
+                allowRemote: !!config.allowRemoteOllama,
+                keepAlive: "15m",
+              });
+            return async (op, data, emit) => {
+              if (op === "ollamaOpenInstall") {
+                await shell.openExternal("https://ollama.com/download");
+                return { ok: true };
+              }
+              if (op === "privacyMode") {
+                if (["local-only", "ask-before-cloud", "cloud-allowed"].includes(data)) {
+                  write({ ...config, privacyMode: data });
+                }
+                return { ok: true, privacyMode: config.privacyMode || "ask-before-cloud" };
+              }
+              if (op === "ollamaSaveHost") {
+                const nextHost = normalizeHost(data?.host || DEFAULT_HOST);
+                const allowRemote = Boolean(data?.allowRemote);
+                write({ ...config, ollamaHost: nextHost, allowRemoteOllama: allowRemote });
+                return { ok: true, host: nextHost, isLocal: isLocalHost(nextHost) };
+              }
+              if (op === "ollamaStatus") {
+                const client = makeClient(data?.host);
+                const status = await client.checkDetailedStatus();
+                const tierInfo = detectHardwareTier({
+                  hasNvidiaGpu: process.platform === "win32" && !!(process.env.CUDA_PATH || process.env.OLLAMA_MODELS),
+                });
+                const list = recs.tiers?.[tierInfo.tier] || recs.tiers?.low || [];
+                // Only filter online if user explicitly asks (data.verifyLibrary === true)
+                let recommended = list;
+                if (data?.verifyLibrary) {
+                  const checked = [];
+                  for (const item of list) {
+                    const exists = await client.checkLibraryModel(item.name);
+                    if (exists !== false) checked.push(item);
+                  }
+                  recommended = checked;
+                }
+                return { ...status, tier: tierInfo, recommended };
+              }
+              if (op === "ollamaTest") {
+                const client = makeClient(data?.host);
+                return await client.testConnection(data?.model || "");
+              }
+              if (op === "ollamaCancelPull") {
+                pullController?.abort();
+                pullController = null;
+                return { ok: true, cancelled: true };
+              }
+              if (op === "ollamaPull") {
+                const model = String(data?.model || "").trim();
+                if (!model) return { ok: false, error: "Choose a model name first." };
+                pullController?.abort();
+                pullController = new AbortController();
+                const client = makeClient(data?.host);
+                try {
+                  const out = await client.pullModel(model, {
+                    signal: pullController.signal,
+                    onProgress: (p) => emit?.({ model, ...p }),
+                  });
+                  return out;
+                } catch (err) {
+                  if (err?.code === "timeout" || err?.name === "AbortError")
+                    return { ok: false, cancelled: true, error: "Download cancelled." };
+                  return { ok: false, error: err.message, fix: err.fix || "" };
+                } finally {
+                  pullController = null;
+                }
+              }
+              return null;
+            };
+          })(),
           reusePage,
           dropChain,
           queueFollowUp,

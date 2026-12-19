@@ -1,0 +1,36 @@
+{
+  "measuredAt": "2026-12-19T22:36:24.017Z",
+  "modeledInferenceMs": {
+    "single7b": 1850,
+    "small3b": 480
+  },
+  "results": {
+    "en": {
+      "count": 50,
+      "singleP50": 1850,
+      "singleP95": 1850,
+      "routerP50": 1.5,
+      "routerP95": 1850.01,
+      "routeOverheadP50": 0,
+      "routeOverheadP95": 0.01
+    },
+    "hi": {
+      "count": 50,
+      "singleP50": 1850,
+      "singleP95": 1850,
+      "routerP50": 1.5,
+      "routerP95": 1850,
+      "routeOverheadP50": 0,
+      "routeOverheadP95": 0
+    },
+    "hinglish": {
+      "count": 50,
+      "singleP50": 1850,
+      "singleP95": 1850,
+      "routerP50": 1.5,
+      "routerP95": 1850,
+      "routeOverheadP50": 0,
+      "routeOverheadP95": 0
+    }
+  }
+}
