@@ -28,7 +28,7 @@
       <button id="barToggle" data-op="bar" aria-pressed="false">
         <i data-icon="float"></i>Floating bar
         <span aria-hidden="true"></span></button
-      ><button data-op="main"><i data-icon="settings"></i>Settings</button>
+      ><button data-tab="settings"><i data-icon="settings"></i>Settings</button>
       <div class="theme">
         <button data-theme="light">Light</button
         ><button data-theme="dark">Dark</button
@@ -125,8 +125,13 @@
         </footer>
       </section>
       <section id="voice" hidden>
-        <h1>Voice</h1>
-        <p>Wake MJ once, then give follow-up commands.</p>
+        <div class="mj-page-head">
+          <div>
+            <span class="mj-eyebrow">Audio &amp; Wake</span>
+            <h1>Voice</h1>
+            <p class="mj-lead">Wake MJ once, tune your mic, and give fast follow-up commands.</p>
+          </div>
+        </div>
         <article>
           <h3>Microphone check</h3>
           <p>
@@ -227,7 +232,13 @@
         </article>
       </section>
       <section hidden id="models">
-        <h1>Connections</h1>
+        <div class="mj-page-head">
+          <div>
+            <span class="mj-eyebrow">Providers &amp; Safety</span>
+            <h1>Connections</h1>
+            <p class="mj-lead">Connect your AI model, switch permission modes, and manage memory.</p>
+          </div>
+        </div>
         <article class="mj-card-main">
           <div class="mj-row-between">
             <div>
@@ -301,27 +312,182 @@
         </p>
       </section>
       <section hidden id="history">
-        <h1>Activity</h1>
+        <div class="mj-page-head">
+          <div>
+            <span class="mj-eyebrow">Live log</span>
+            <h1>Activity</h1>
+            <p class="mj-lead">Recent events on this device. Cleared automatically on exit.</p>
+          </div>
+          <div class="mj-head-actions">
+            <button data-op="demo" id="demo" hidden>Test Freefall offline</button>
+            <button id="clear">Clear</button>
+          </div>
+        </div>
         <article id="analyticsCard" hidden>
-          <label
-            ><input
+          <label class="mj-toggle-row">
+            <span class="mj-toggle-copy">
+              <b>Share usage with Google Analytics</b>
+              <small id="analyticsInfo">
+                Optional and off by default. No commands, recordings, screenshots or keys.
+              </small>
+            </span>
+            <input
               type="checkbox"
               id="analytics"
               aria-describedby="analyticsInfo"
             />
-            Share usage with Google Analytics</label
-          >
-          <p id="analyticsInfo">
-            Optional and off by default. Google receives a random identifier,
-            device and network information, version, active time, provider
-            category and feature counts. No commands, recordings, screenshots or
-            keys. Turn this off to stop sharing and clear local analytics data.
-          </p>
+          </label>
         </article>
-        <p>Recent events on this device. Cleared on exit.</p>
-        <button data-op="demo" id="demo" hidden>Test Freefall offline</button>
-        <button id="clear">Clear</button>
         <div id="feed" role="log"></div>
+      </section>
+      <section hidden id="settings">
+        <div class="mj-page-head">
+          <div>
+            <span class="mj-eyebrow">Preferences</span>
+            <h1>Settings</h1>
+            <p class="mj-lead">Tune how MJ appears, listens, asks permission, and updates on this device.</p>
+          </div>
+          <span class="mj-version-badge" id="settingsVersion">v2.0.0</span>
+        </div>
+        <div class="mj-grid">
+          <article class="mj-card">
+            <div class="mj-card-head">
+              <span class="mj-icon-chip"><i data-icon="float"></i></span>
+              <div>
+                <h3>General &amp; Startup</h3>
+                <small>Window placement, login launch, and theme.</small>
+              </div>
+            </div>
+            <div class="mj-setting-row">
+              <div class="mj-toggle-copy">
+                <b id="showInLabel">Show MJ in</b>
+                <small>Choose where MJ stays visible.</small>
+              </div>
+              <div class="mj-seg" id="showSeg" role="group" aria-labelledby="showInLabel">
+                <button type="button" data-show="bar">Tray</button>
+                <button type="button" data-show="dock">Taskbar</button>
+                <button type="button" data-show="both">Both</button>
+              </div>
+            </div>
+            <hr class="mj-sep" />
+            <label class="mj-toggle-row" id="loginRow">
+              <span class="mj-toggle-copy">
+                <b>Open at login</b>
+                <small id="loginInfo">Start MJ automatically when you sign in.</small>
+              </span>
+              <input type="checkbox" id="startAtLogin" />
+            </label>
+            <hr class="mj-sep" />
+            <div class="mj-setting-row">
+              <div class="mj-toggle-copy">
+                <b>Appearance</b>
+                <small>Chocolate truffle dark, warm cream light, or auto.</small>
+              </div>
+              <div class="mj-seg" role="group" aria-label="Appearance">
+                <button type="button" data-theme="light">Light</button>
+                <button type="button" data-theme="dark">Dark</button>
+                <button type="button" data-theme="system">Auto</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="mj-card">
+            <div class="mj-card-head">
+              <span class="mj-icon-chip"><i data-icon="shield"></i></span>
+              <div>
+                <h3>Safety &amp; Approvals</h3>
+                <small>Control when MJ pauses to confirm actions.</small>
+              </div>
+            </div>
+            <div class="mj-setting-col">
+              <label for="reviewSelect"><b>Ask before</b></label>
+              <select id="reviewSelect" aria-label="Ask before">
+                <option value="matters">Half Permission (sensitive actions ask)</option>
+                <option value="never">Full Permission (hands-free routine actions)</option>
+                <option value="clicks">Clicks and typing</option>
+                <option value="all">Every click and keystroke</option>
+              </select>
+              <small id="settingsReviewInfo">
+                Critical actions (pay, delete, send, run, agree) always ask for your safety.
+              </small>
+            </div>
+            <hr class="mj-sep" />
+            <label class="mj-toggle-row">
+              <span class="mj-toggle-copy">
+                <b>Slow, careful pace</b>
+                <small>Pause slightly longer between clicks and typing.</small>
+              </span>
+              <input type="checkbox" id="slowMode" />
+            </label>
+          </article>
+
+          <article class="mj-card">
+            <div class="mj-card-head">
+              <span class="mj-icon-chip"><i data-icon="globe"></i></span>
+              <div>
+                <h3>Language &amp; Controls</h3>
+                <small>Language, shortcut, and quick section links.</small>
+              </div>
+            </div>
+            <div class="mj-setting-col">
+              <label for="langSelect"><b>Spoken &amp; reply language</b></label>
+              <select id="langSelect" aria-label="Spoken and reply language"></select>
+              <small>Works across English, Hindi, Hinglish, and supported languages.</small>
+            </div>
+            <hr class="mj-sep" />
+            <div class="mj-setting-row">
+              <div class="mj-toggle-copy">
+                <b>Shortcut</b>
+                <small id="settingsShortcut">Not set</small>
+              </div>
+              <button type="button" id="changeShortcut">Change</button>
+            </div>
+            <hr class="mj-sep" />
+            <div class="mj-setting-row">
+              <div class="mj-toggle-copy">
+                <b>Your AI</b>
+                <small id="settingsAiLine">Local commands</small>
+              </div>
+              <div class="mj-btn-inline">
+                <button type="button" data-tab="models">Connections</button>
+                <button type="button" data-tab="voice">Voice</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="mj-card">
+            <div class="mj-card-head">
+              <span class="mj-icon-chip"><i data-icon="lock"></i></span>
+              <div>
+                <h3>Access &amp; Permissions</h3>
+                <small id="accessSummary">Checking system access…</small>
+              </div>
+            </div>
+            <div id="accessRows" class="mj-access-list"></div>
+          </article>
+
+          <article class="mj-card mj-card-wide">
+            <div class="mj-card-head">
+              <span class="mj-brand-badge">
+                <img class="mj-logo-dark" src="mj-dark.png" alt="MJ" width="32" height="32" />
+                <img class="mj-logo-light" src="mj-light.png" alt="MJ" width="32" height="32" />
+              </span>
+              <div class="mj-card-head-grow">
+                <h3>Updates &amp; About MJ</h3>
+                <small id="settingsUpdateInfo">MJ · Chocolate truffle Edition</small>
+              </div>
+              <button type="button" class="primary" id="checkUpdatesBtn">Check for updates</button>
+            </div>
+            <hr class="mj-sep" />
+            <label class="mj-toggle-row" id="settingsDailyRow">
+              <span class="mj-toggle-copy">
+                <b>Check GitHub daily</b>
+                <small>Notify when a new MJ release is available.</small>
+              </span>
+              <input type="checkbox" id="settingsDaily" />
+            </label>
+          </article>
+        </div>
       </section>
     </main>
     <dialog>

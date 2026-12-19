@@ -215,14 +215,14 @@ body {
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: #ffffff24;
+  background: #fdfbd424;
   cursor: pointer;
   transition:
     background 0.15s,
     transform 0.15s;
 }
 #close:hover {
-  background: #ffffff45;
+  background: #fdfbd445;
 }
 #close:active {
   transform: scale(0.9);

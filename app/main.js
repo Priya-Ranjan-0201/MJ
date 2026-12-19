@@ -3954,6 +3954,36 @@ else
             }
             if (op === "routine" && typeof value === "boolean")
               change("reviewMode", value ? "never" : "all");
+            if (op === "show" && ["bar", "dock", "both"].includes(value))
+              change("show", value);
+            if (op === "startAtLogin" && typeof value === "boolean") {
+              login.set(value);
+              refreshSettings();
+            }
+            if (
+              op === "reviewMode" &&
+              ["all", "clicks", "matters", "never"].includes(value)
+            )
+              change("reviewMode", value);
+            if (op === "language" && typeof value === "string")
+              change("language", value);
+            if (op === "pointerMode" && typeof value === "string")
+              change("pointerMode", value);
+            if (op === "slow" && typeof value === "boolean")
+              change("slow", value);
+            if (op === "shortcutPanel") {
+              await show();
+              ui("open", "shortcut");
+            }
+            if (op === "accessFix") {
+              if (value === "mic") {
+                if (mac) await requestMicrophone();
+                else if (process.platform === "win32")
+                  await shell.openExternal("ms-settings:privacy-microphone");
+              } else if (mac && ["input", "screen"].includes(value)) {
+                setup.open("access");
+              }
+            }
             if (op === "forgetFile") taskFiles.current = null;
             if (op === "showFile")
               shell.showItemInFolder(
@@ -4019,6 +4049,17 @@ else
             startingMic: awaitingMic,
             liveReplies: config.liveReplies !== false,
             review: reviewMode(),
+            show: config.show || "both",
+            startAtLogin: login.status().enabled,
+            startAtLoginAvailable: login.status().available,
+            startAtLoginError: login.status().error || "",
+            language: languageCode(config.language),
+            languages: languageCatalog(),
+            pointerMode: pointerMode(config.pointerMode),
+            slow: !!config.slow,
+            permissions: permissionState(),
+            platform: process.platform,
+            shortcutFixed: !!driver.gnome,
             shortcut: shortcut ? labels(shortcut).join(" + ") : "",
             macBarShortcut: mac
               ? (hotkey.extra || shortcut) === "Control+Space"

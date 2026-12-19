@@ -8,6 +8,9 @@ const icons = {
   float: "M2 5h20v14H2ZM11 11h8v5h-8Z",
   settings:
     "M3 7h4m4 0h10M3 17h10m4 0h4M7 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0M13 17a2 2 0 1 0 4 0 2 2 0 1 0-4 0",
+  shield: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z",
+  globe: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18",
+  lock: "M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3",
   arrow: "M12 20V4M5 11l7-7 7 7",
 };
 for (const i of all("[data-icon]"))
@@ -31,9 +34,141 @@ document.addEventListener("visibilitychange", () => {
 window.addEventListener("pagehide", () => stopMicCheck());
 function tab(id) {
   if (id !== "voice") stopMicCheck();
-  for (const s of all("section")) s.hidden = s.id !== id;
-  for (const b of all("nav button"))
+  for (const s of all("section")) {
+    const active = s.id === id;
+    s.hidden = !active;
+    if (active) {
+      s.classList.remove("mj-enter");
+      void s.offsetWidth;
+      s.classList.add("mj-enter");
+    }
+  }
+  for (const b of all("nav button, aside > [data-tab]"))
     b.classList.toggle("selected", b.dataset.tab === id);
+}
+function paintSettingsPage(d) {
+  const ver = d.version || "2.0.0";
+  $("settingsVersion").textContent = "v" + ver;
+  const aiLine =
+    ($("provider")?.textContent || "Local commands") +
+    (d.model ? " · " + d.model : "");
+  $("settingsAiLine").textContent = d.configured
+    ? aiLine
+    : "Local commands · No API key needed";
+  $("settingsShortcut").textContent =
+    d.shortcut || (d.shortcutFixed ? "Managed by desktop" : "Not set");
+  $("changeShortcut").disabled = !!d.shortcutFixed;
+  const places = d.platform === "darwin" ? ["Menu bar", "Dock"] : ["Tray", "Taskbar"];
+  for (const btn of all("#showSeg [data-show]")) {
+    if (btn.dataset.show === "bar") btn.textContent = places[0];
+    if (btn.dataset.show === "dock") btn.textContent = places[1];
+    btn.classList.toggle("selected", (d.show || "both") === btn.dataset.show);
+    btn.disabled = !!d.active;
+  }
+  $("loginRow").hidden = d.startAtLoginAvailable === false;
+  $("startAtLogin").checked = !!d.startAtLogin;
+  $("startAtLogin").disabled = !!d.active;
+  if (d.startAtLoginError) $("loginInfo").textContent = d.startAtLoginError;
+  else $("loginInfo").textContent = "Start MJ automatically when you sign in.";
+
+  $("reviewSelect").value = d.review || "matters";
+  $("reviewSelect").disabled = !!d.active;
+  $("settingsReviewInfo").textContent =
+    d.review === "never"
+      ? "Full Permission is ON: routine actions & closing tabs run directly. Pay, delete, send, run, and agree always ask."
+      : "Critical actions (pay, delete, send, run, agree) always ask for your safety.";
+  $("slowMode").checked = !!d.slow;
+  $("slowMode").disabled = !!d.active;
+
+  const langSel = $("langSelect");
+  if (Array.isArray(d.languages) && langSel.options.length !== d.languages.length) {
+    langSel.replaceChildren();
+    for (const item of d.languages) {
+      const opt = document.createElement("option");
+      opt.value = item.id;
+      opt.textContent = item.native
+        ? item.native + (item.label && item.label !== item.native ? " (" + item.label + ")" : "")
+        : item.label || item.id;
+      langSel.append(opt);
+    }
+  }
+  if (d.language) langSel.value = d.language;
+  langSel.disabled = !!d.active;
+
+  $("settingsDailyRow").hidden = !d.packaged;
+  $("settingsDaily").checked = !!(d.daily && d.packaged);
+  const up = d.update || {};
+  $("settingsUpdateInfo").textContent =
+    "MJ " +
+    (up.version || ver) +
+    " · " +
+    (up.phase === "available"
+      ? "Update available!"
+      : up.phase === "current"
+        ? "Up to date"
+        : up.phase === "downloading"
+          ? "Downloading " + (up.percent || 0) + "%"
+          : "Chocolate truffle Edition");
+
+  const perms = d.permissions || {};
+  const list = [];
+  if (d.voiceEnabled !== false)
+    list.push({
+      id: "mic",
+      title: "Microphone",
+      detail: "To hear your voice commands",
+      state: perms.mic || "granted",
+    });
+  if (d.platform !== "win32") {
+    list.push({
+      id: "input",
+      title: "Click and type",
+      detail: "Only when you ask for something",
+      state: perms.input || "granted",
+    });
+    list.push({
+      id: "screen",
+      title: "See your screen",
+      detail: "To find the right control",
+      state: perms.screen || "granted",
+    });
+  }
+  const anyOff = list.some((r) =>
+    ["allow", "settings", "help", "restricted"].includes(r.state),
+  );
+  $("accessSummary").textContent = anyOff
+    ? "Some permissions need attention."
+    : "Everything is on and ready.";
+  const box = $("accessRows");
+  box.replaceChildren();
+  for (const r of list) {
+    const off = ["allow", "settings", "help", "restricted"].includes(r.state);
+    const row = document.createElement("div");
+    row.className = "mj-access-item";
+    const dot = document.createElement("span");
+    dot.className = "mj-dot" + (off ? " off" : "");
+    const copy = document.createElement("div");
+    copy.className = "mj-toggle-copy";
+    const b = document.createElement("b");
+    b.textContent = r.title;
+    const sm = document.createElement("small");
+    sm.textContent = r.detail;
+    copy.append(b, sm);
+    row.append(dot, copy);
+    if (off && r.state !== "restricted") {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = "Turn on";
+      btn.onclick = () => action("accessFix", r.id);
+      row.append(btn);
+    } else {
+      const pill = document.createElement("span");
+      pill.className = "mj-pill" + (off ? " warn" : "");
+      pill.textContent = off ? "Restricted" : "On";
+      row.append(pill);
+    }
+    box.append(row);
+  }
 }
 function toast(msg) {
   $("toast").hidden = false;
@@ -215,6 +350,7 @@ function paint(d) {
   }
   for (const b of all("[data-theme]"))
     b.classList.toggle("selected", d.theme === b.dataset.theme);
+  paintSettingsPage(d);
   if (d.kind === "lab") lab = true;
   if (d.kind === "dictating") dictating = true;
   if (["stop", "error", "done", "dictated"].includes(d.kind)) {
@@ -432,6 +568,20 @@ $("copy").onclick = async () => {
     toast("http://localhost:11434/v1");
   }
 };
+for (const btn of all("#showSeg [data-show]"))
+  btn.onclick = () => action("show", btn.dataset.show);
+$("startAtLogin").onchange = () =>
+  action("startAtLogin", $("startAtLogin").checked);
+$("reviewSelect").onchange = () =>
+  action("reviewMode", $("reviewSelect").value);
+$("slowMode").onchange = () => action("slow", $("slowMode").checked);
+$("langSelect").onchange = () => action("language", $("langSelect").value);
+$("changeShortcut").onclick = () => action("shortcutPanel");
+$("checkUpdatesBtn").onclick = () => {
+  const version = current?.update?.version;
+  return version ? action("install", version) : action("scan");
+};
+$("settingsDaily").onchange = () => action("daily", $("settingsDaily").checked);
 $("clear").onclick = () => {
   $("feed").replaceChildren();
   $("latest").textContent = "View activity";

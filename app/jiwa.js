@@ -251,7 +251,7 @@ function start(adapter) {
     minHeight: Math.min(600, height),
     show: false,
     skipTaskbar: !!adapter.trayOnly,
-    backgroundColor: "#090c16",
+    backgroundColor: "#38240D",
     autoHideMenuBar: true,
     title: "MJ",
     icon: path.join(__dirname, "../assets/jiwa.png"),
@@ -571,10 +571,21 @@ function start(adapter) {
         "forgetMemory",
         "shareDesktop",
         "chatAudio",
+        "show",
+        "startAtLogin",
+        "reviewMode",
+        "language",
+        "pointerMode",
+        "slow",
       ].includes(op)
     ) {
       if (!w.isFocused() || adapter.state().active || occupied())
         return "Stop the current task first.";
+      await adapter.taskSetting(op, data, w);
+      return state();
+    }
+    if (["shortcutPanel", "accessFix"].includes(op)) {
+      if (!w.isFocused()) return;
       await adapter.taskSetting(op, data, w);
       return state();
     }
