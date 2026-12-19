@@ -210,6 +210,6 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for adding commands, language packs, or m
 
 **Built with ❤️ by Priya Ranjan**
 
-MIT License · [LICENSE](LICENSE) · [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) · [CLAIMS_CHECK.md](docs/CLAIMS_CHECK.md)
+MIT License · [LICENSE](LICENSE) 
 
 </div>
