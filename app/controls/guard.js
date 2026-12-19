@@ -16,7 +16,15 @@ const uncertainClick =
   "No visible change near the click. Inspect the new image for effects elsewhere. Do not repeat the click or assume it worked.";
 const changed =
   "The screen changed. Check the result in the new image before continuing.";
+const clickedField =
+  "Clicked the text field. Check focus and continue typing if ready.";
 const missedClick = "Nothing was clicked: the screen changed before the click.";
+const TEXT_TARGET_RE =
+  /\b(message|search|input|type|reply|comment|box|field|prompt|chat|write|compose|text\s*area|edit)\b/i;
+function isTextInputTarget(step, item) {
+  if (item?.role === "field") return true;
+  return typeof step?.target === "string" && TEXT_TARGET_RE.test(step.target);
+}
 const safeKey =
   /^(?:tab|shift\+tab|escape|left|right|up|down|home|end|pageup|pagedown|primary\+[lfta=\-1-9]|ctrl\+(?:shift\+)?tab)$/i;
 
@@ -623,13 +631,34 @@ class Guard {
       frame = await next();
       same = unchanged(frame);
     }
-    this.unverified = same;
-    this.unverifiedClick = same && local;
-    this.retry = this.unverified ? this.attempt : null;
+    let textField = false;
+    if (same && local) {
+      let items = null;
+      if (Array.isArray(observation.map)) items = observation.map;
+      else if (observation.map) {
+        try {
+          items = await Promise.race([
+            observation.map,
+            this.delay(25).then(() => null),
+          ]);
+        } catch {}
+      }
+      const item = items ? hit(items, step.x, step.y) : null;
+      textField = isTextInputTarget(step, item);
+    }
+    if (textField) {
+      this.unverified = this.unverifiedClick = false;
+      this.retry = null;
+    } else {
+      this.unverified = same;
+      this.unverifiedClick = same && local;
+      this.retry = this.unverified ? this.attempt : null;
+    }
     this.cached = { frame, at: performance.now() };
     // Another complete call can arrive in this same model response.
     // Keep its baseline, but never reuse the previous control identities.
     this.observation = { frame, map: null, window: this.activeWindow() };
+    if (textField && same) return clickedField;
     return this.unverified
       ? (local ? uncertainClick : uncertain) +
           (more ? " Remaining actions were skipped." : "")

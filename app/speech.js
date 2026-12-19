@@ -15,10 +15,10 @@ function wave(data, rate = 24000) {
   h.writeUInt32LE(data.length, 40);
   return "data:audio/wav;base64," + Buffer.concat([h, data]).toString("base64");
 }
-function isLoud(data) {
+function isLoud(data, threshold = 240) {
   let power = 0;
   for (let i = 0; i < data.length; i += 2) power += data.readInt16LE(i) ** 2;
-  return power > (data.length / 2) * 240 ** 2;
+  return power > (data.length / 2) * threshold ** 2;
 }
 function noTranscript(client) {
   // Clear any provisional words so they don't look like an accepted command.

@@ -1773,3 +1773,40 @@ test("a wait or a missing tool is not completion of an unknown command", async (
   await bot.receive({ delta: "I clicked it.", done: true });
   assert.match(answers[1], /No desktop action/);
 });
+test("Gemini Live suppresses mild playback echo while allowing loud barge-in", async (t) => {
+  const played = [];
+  const { bot } = setup(t, "gemini", {
+    playAudio: (chunk) => played.push(chunk),
+  });
+  const ws = await start(bot);
+  const blockSize = bot.rate / 25;
+  const pcmTone = (amp) => {
+    const buf = Buffer.alloc(blockSize);
+    for (let i = 0; i < buf.length; i += 2) buf.writeInt16LE(amp, i);
+    return buf;
+  };
+  // Simulate 500 ms of spoken reply output (24 kHz mono PCM16 = 48 bytes/ms).
+  bot.emitAudio(Buffer.alloc(24000, 1));
+  assert.equal(played.length, 1);
+
+  const echoBlock = pcmTone(500);
+  const before = ws.sent.length;
+  bot.audio(echoBlock);
+  const sentEcho = ws.sent.slice(before).find((m) => m.realtimeInput?.audio);
+  assert.ok(sentEcho, "expected an audio frame on the wire");
+  const echoedBytes = Buffer.from(sentEcho.realtimeInput.audio.data, "base64");
+  assert.ok(echoedBytes.every((b) => b === 0), "mild echo should be zeroed");
+
+  // Three consecutive loud blocks break through the gate for real barge-in.
+  const loudBlock = pcmTone(3000);
+  bot.audio(loudBlock);
+  bot.audio(loudBlock);
+  const beforeBarge = ws.sent.length;
+  bot.audio(loudBlock);
+  const sentBarge = ws.sent
+    .slice(beforeBarge)
+    .find((m) => m.realtimeInput?.audio);
+  assert.ok(sentBarge, "expected loud barge-in frame");
+  const bargeBytes = Buffer.from(sentBarge.realtimeInput.audio.data, "base64");
+  assert.deepEqual(bargeBytes, loudBlock);
+});

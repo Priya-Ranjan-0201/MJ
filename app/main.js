@@ -1273,7 +1273,10 @@ function listeningTip() {
 }
 function finish(message, kind = "done") {
   // Hands-free: the model already heard that nothing changed and answered.
-  if (guard.unverifiedClick || (guard.unverified && reviewMode() !== "never")) {
+  if (
+    (guard.unverifiedClick || guard.unverified) &&
+    reviewMode() !== "never"
+  ) {
     kind = "notice";
     message = unsure(tr);
   }
@@ -1793,8 +1796,7 @@ async function execute(steps, localOnly, resolveStep, expectedWindow) {
         signal.aborted ||
         driver.pressing?.() ||
         driver.typing() ||
-        point.x !== last.x ||
-        point.y !== last.y
+        Math.hypot(point.x - last.x, point.y - last.y) > 4
       )
         return;
       await driver.move(mac ? origin : screen.dipToScreenPoint(origin));
@@ -3307,6 +3309,12 @@ ipcMain.on("next", (event, act) => {
   if (!request) return ui("listen");
   const local =
     shortcuts.match(request, config.language) || isWorkflow(request);
+  // Relinquish focus from the Carry on button so execute()/arm() do not
+  // immediately mistake our own button click for the user taking over.
+  if (bar.isFocused()) {
+    bar.hide();
+    bar.showInactive();
+  }
   settleAfterBarClick();
   run(
     act === "retry" || local

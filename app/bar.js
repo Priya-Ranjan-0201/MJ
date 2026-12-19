@@ -47,9 +47,9 @@ function wantedWidth() {
   if (mode === "listening" && !said && !muted) return 190;
   const style = getComputedStyle(input);
   measure.font = style.font || style.fontSize + " sans-serif";
-  const extra = { listening: 180, paused: 88 + $("carry").offsetWidth };
+  const extra = { listening: 180, paused: 124 + $("carry").offsetWidth };
   return Math.min(
-    400,
+    440,
     Math.max(
       220,
       Math.ceil(measure.measureText(said || hint).width) + (extra[mode] || 118),

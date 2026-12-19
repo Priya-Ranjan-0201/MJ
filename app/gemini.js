@@ -284,11 +284,27 @@ class Gemini {
     // Bound the backlog on a slow uplink. Acting on seconds-old input is unsafe.
     if (this.ws.bufferedAmount > 1024 * 1024)
       return this.fail("Gemini Live upload stalled. Check your connection.");
-    this.send(this.wire.audio(data.toString("base64")));
+    // Suppress speaker echo during active reply playback + room-reverb tail,
+    // while still letting loud direct speech barge in.
+    const inPlaybackTail =
+      this.playbackUntil > 0 && performance.now() < this.playbackUntil + 450;
+    let outbound = data;
+    if (inPlaybackTail) {
+      this.echoBarge = isLoud(data, 1800) ? (this.echoBarge || 0) + 1 : 0;
+      if (this.echoBarge >= 3) {
+        this.playbackUntil = 0;
+        this.echoBarge = 0;
+      } else {
+        outbound = Buffer.alloc(data.length);
+      }
+    } else {
+      this.echoBarge = 0;
+    }
+    this.send(this.wire.audio(outbound.toString("base64")));
     // Some utterances get no server event at all. Use the 20 ms microphone
     // blocks only for feedback, never to authorize a desktop action.
     if (!this.turn && this.missed) {
-      if (isLoud(data)) {
+      if (isLoud(outbound)) {
         this.inputRun = (this.inputRun || 0) + 1;
         if (this.inputRun >= 8 || this.quietBlocks != null)
           this.quietBlocks = 0;
@@ -478,7 +494,7 @@ class Gemini {
     // No new action is ever accepted in this audio-only interval.
     if (!turn && this.streaming && performance.now() < this.feedbackUntil) {
       if (e.audio?.length) {
-        for (const chunk of e.audio) this.playAudio?.(chunk);
+        for (const chunk of e.audio) this.emitAudio(chunk);
         this.feedbackUntil = performance.now() + 1500;
       }
       return;
@@ -507,7 +523,7 @@ class Gemini {
     if (!holdReply && this.streaming && e.audio?.length) {
       for (const chunk of e.audio) {
         if (isLoud(chunk)) turn.audible = true;
-        this.playAudio?.(chunk);
+        this.emitAudio(chunk);
       }
       this.deadline(turn);
     }
@@ -1088,8 +1104,19 @@ class Gemini {
       if (this.turn === turn) throw e;
     }
   }
+  emitAudio(chunk) {
+    if (!this.playAudio) return;
+    if (chunk?.byteLength && (!this.liveFeedback || this.liveFeedback())) {
+      const now = performance.now();
+      this.playbackUntil =
+        Math.max(now, this.playbackUntil || 0) + chunk.byteLength / 48;
+    }
+    this.playAudio(chunk);
+  }
   barge() {
     this.feedbackUntil = 0;
+    this.playbackUntil = 0;
+    this.echoBarge = 0;
     this.stopAudio?.();
     if (!this.turn) return;
     this.turn.controller.abort();
@@ -1100,6 +1127,8 @@ class Gemini {
   }
   interrupt() {
     this.feedbackUntil = 0;
+    this.playbackUntil = 0;
+    this.echoBarge = 0;
     this.stopAudio?.();
     this.turn?.controller.abort();
     this.cancel();
@@ -1113,6 +1142,8 @@ class Gemini {
   }
   disconnect({ keepDeadline = false } = {}) {
     this.feedbackUntil = 0;
+    this.playbackUntil = 0;
+    this.echoBarge = 0;
     this.inputRun = 0;
     this.quietBlocks = null;
     clearTimeout(this.timeout);

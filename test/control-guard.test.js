@@ -610,3 +610,28 @@ test("a slow dialog gets time to appear before the dependent action, without a s
   assert.equal(events.filter((e) => e === "press").length, 1);
   assert.equal(guard.unverified, false);
 });
+
+test("clicking a text field with no pixel diff does not halt typing", async () => {
+  const { guard } = setup({
+    snapshot: () => view({ ...button, role: "field", name: "Message..." }),
+    screen: ["before", "before", "before"],
+  });
+  await guard.observe("before");
+  const fieldClick = { action: "click", x: 500, y: 500, target: "Message..." };
+  assert.match(await guard.after(fieldClick, true), /text field/i);
+  assert.equal(guard.unverified, false);
+  assert.equal(guard.unverifiedClick, false);
+  assert.equal(guard.retry, null);
+
+  // Even without a cached accessibility item, a named input target continues.
+  const { guard: g2 } = setup({
+    snapshot: () => view(),
+    screen: ["before", "before", "before"],
+  });
+  await g2.observe("before");
+  assert.match(
+    await g2.after({ action: "click", x: 300, y: 700, target: "Message box" }, true),
+    /text field/i,
+  );
+  assert.equal(g2.unverifiedClick, false);
+});
