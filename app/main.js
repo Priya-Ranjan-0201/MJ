@@ -548,9 +548,9 @@ const guard = new Guard({
   reviewMode,
   patchMatches: comparePatch,
 });
-// DOOM DOOM is hands-free unless someone chose to review actions in Settings.
+// DOOM DOOM 2.0 defaults to "matters" (ask before send, delete, pay, install, run, move, agree).
 function reviewMode() {
-  return config.reviewMode || "never";
+  return config.reviewMode || "matters";
 }
 // The answer to a question is always recognized on this computer. Without a
 // speech server here, people click or use the keys. It never goes to an AI.

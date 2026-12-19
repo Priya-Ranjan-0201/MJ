@@ -95,6 +95,8 @@ const stale = (reviewed = false) => {
 // again, instead of the person getting a pause they would have to click.
 const halt = (message, recover) => Object.assign(Error(message), { recover });
 
+const ALWAYS_ASK_KINDS = new Set(["pay", "delete", "send", "run", "agree"]);
+
 class Guard {
   constructor({
     access,
@@ -124,10 +126,15 @@ class Guard {
   }
   asks(step, item, kind) {
     const mode = this.reviewMode();
-    // Hands-free: the person already allowed everything they ask for,
-    // sends included. Nothing waits for a click on Allow.
+    // Even in hands-free ("never") mode, high-impact actions ALWAYS ask.
+    if (
+      ALWAYS_ASK_KINDS.has(kind) ||
+      ALWAYS_ASK_KINDS.has(step.effect) ||
+      step.action === "close_window" ||
+      step.action === "close_tab"
+    )
+      return true;
     if (mode === "never") return false;
-    if (kind === "send" || step.effect === "send") return true;
     // A numbered selection is chosen locally from a badge, so it always gets
     // the preview and one-time approval promised in SECURITY.md.
     if (item?.number != null) return true;
