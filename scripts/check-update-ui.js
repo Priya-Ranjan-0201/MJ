@@ -34,7 +34,7 @@ app
       update: { phase: "idle" },
     };
     const calls = [];
-    ipcMain.handle("jiwa:action", (_, op, data) => {
+    ipcMain.handle("DOOM DOOM:action", (_, op, data) => {
       calls.push([op, data]);
       if (op === "analytics") d.analyticsEnabled = data;
       if (op === "smartMouse") d.smartMouse = data;

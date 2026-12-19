@@ -1,5 +1,5 @@
-// Two quick taps on the space bar turn Jiwa on, and off again. One tap on
-// its own mutes Jiwa while it listens. This only watches: every space still
+// Two quick taps on the space bar turn DOOM DOOM on, and off again. One tap on
+// its own mutes DOOM DOOM while it listens. This only watches: every space still
 // reaches the app in front.
 //
 // A tap counts when the space bar is pressed briefly with no modifier held,

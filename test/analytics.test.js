@@ -61,9 +61,9 @@ for (const platform of ["win32", "darwin"]) {
     },
   );
 }
-test("analytics allowlist rejects wrong hosts, streams and unknown actions", () => {
-  const url = "https://www.google-analytics.com/g/collect?tid=G-HTC2XB1M3Q";
-  assert.ok(allowed(url));
+test("analytics stay hard-off without DOOM_GA4_ID and reject foreign streams", () => {
+  const url = "https://www.google-analytics.com/g/collect?tid=G-XXXXXXXXXX";
+  assert.equal(allowed(url), false);
   for (const bad of [
     url.replace("www", "fake"),
     url.replace("https", "http"),
@@ -71,5 +71,5 @@ test("analytics allowlist rejects wrong hosts, streams and unknown actions", () 
     url.replace("collect", "other"),
   ])
     assert.equal(allowed(bad), false);
-  assert.equal(payload("custom_event", "win32", "0.5.0"), undefined);
+  assert.equal(payload("custom_event", "win32", "2.0.0"), undefined);
 });

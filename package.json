@@ -1,10 +1,10 @@
 {
-  "name": "jiwa",
-  "productName": "Jiwa",
-  "version": "0.8.0",
+  "name": "doom-doom",
+  "productName": "DOOM DOOM",
+  "version": "2.0.0",
   "private": true,
-  "description": "Voice assistant for Windows and macOS in Hindi, English and Hinglish",
-  "author": "Aryabandhu and Yashu Developer",
+  "description": "DOOM DOOM 2.0 — Voice and screen assistant for Windows and macOS (experimental) in Hindi, English, and Hinglish",
+  "author": "Priya Ranjan",
   "main": "app/main.js",
   "scripts": {
     "start": "node scripts/start.js",
@@ -20,7 +20,7 @@
     "design": "node scripts/design.js",
     "design:screens": "node scripts/start.js scripts/design-screens.js",
     "audit:deps": "node scripts/check-dependencies.js && npm audit --include=dev --include=optional --include=peer --audit-level=moderate && npm audit signatures",
-    "dist:linux": "electron-builder --linux AppImage --x64 --publish never --config.appImage.artifactName='Opensky-${version}-linux-x64.${ext}' && electron-builder --linux tar.gz --x64 --publish never",
+    "dist:linux": "electron-builder --linux AppImage --x64 --publish never --config.appImage.artifactName='DoomDoom-${version}-linux-x64.${ext}' && electron-builder --linux tar.gz --x64 --publish never",
     "test:chatgpt": "node scripts/start.js scripts/check-chatgpt.js",
     "test:gnome": "node scripts/start.js scripts/check-gnome.js",
     "test:gemini": "node scripts/check-gemini.js",
@@ -35,7 +35,7 @@
     "costs": "node scripts/costs.js"
   },
   "build": {
-    "appId": "app.jiwa.desktop",
+    "appId": "com.priyaranjan.doomdoom",
     "files": [
       "app/**",
       "assets/**",
@@ -44,9 +44,9 @@
     "npmRebuild": false,
     "publish": {
       "provider": "github",
-      "owner": "AryaBandhu",
-      "repo": "jiwa",
-      "releaseType": "release"
+      "owner": "Priya-Ranjan-0201",
+      "repo": "Doom-Doom-2",
+      "releaseType": "draft"
     },
     "mac": {
       "target": [
@@ -60,7 +60,7 @@
         "\\.(pak|bin|dat|car|asar|icns)$"
       ],
       "extendInfo": {
-        "NSMicrophoneUsageDescription": "Jiwa listens while voice control is active."
+        "NSMicrophoneUsageDescription": "DOOM DOOM listens while voice control is active."
       },
       "files": [
         "app/**",
@@ -98,7 +98,7 @@
         "tar.gz"
       ],
       "category": "Utility",
-      "executableName": "opensky",
+      "executableName": "doom-doom",
       "files": [
         "app/**",
         "assets/**",
@@ -111,7 +111,7 @@
         "assets/icon.png"
       ]
     },
-    "artifactName": "Jiwa-${version}-${os}-${arch}.${ext}",
+    "artifactName": "DoomDoom-${version}-${os}-${arch}.${ext}",
     "extraResources": [
       "LICENSE"
     ],
@@ -123,11 +123,11 @@
       "oneClick": true,
       "perMachine": false,
       "packElevateHelper": false,
-      "artifactName": "Jiwa-${version}-win-${arch}-Setup.exe",
-      "shortcutName": "Jiwa",
-      "uninstallDisplayName": "Jiwa"
+      "artifactName": "DoomDoom-${version}-win-${arch}-Setup.exe",
+      "shortcutName": "DOOM DOOM",
+      "uninstallDisplayName": "DOOM DOOM"
     },
-    "productName": "Jiwa"
+    "productName": "DOOM DOOM"
   },
   "devDependencies": {
     "@electron/asar": "4.3.4",
@@ -148,11 +148,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/AryaBandhu/jiwa.git"
+    "url": "git+https://github.com/Priya-Ranjan-0201/Doom-Doom-2.git"
   },
-  "homepage": "https://github.com/AryaBandhu/jiwa",
+  "homepage": "https://github.com/Priya-Ranjan-0201/Doom-Doom-2",
   "bugs": {
-    "url": "https://github.com/AryaBandhu/jiwa/issues"
+    "url": "https://github.com/Priya-Ranjan-0201/Doom-Doom-2/issues"
   },
   "engines": {
     "node": ">=22.13.0"

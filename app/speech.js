@@ -127,7 +127,7 @@ class Speech {
     this.pending = null;
     const audio = wave(Buffer.concat(this.parts), this.rate);
     this.reset();
-    // The bar leaves the picture only now. Until here it shows that Jiwa is
+    // The bar leaves the picture only now. Until here it shows that DOOM DOOM is
     // still listening, with Stop in reach.
     if (this.complete && !command) this.prepare?.();
     this.submit(audio, pending);

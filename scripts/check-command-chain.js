@@ -61,7 +61,7 @@ async function mockWindow(name, title) {
   await win.loadURL(
     "data:text/html," +
       encodeURIComponent(
-        "<title>" + title + "</title><p>Jiwa offline focus test</p>",
+        "<title>" + title + "</title><p>DOOM DOOM offline focus test</p>",
       ),
   );
   const id = win.getNativeWindowHandle().readBigUInt64LE().toString();
@@ -81,10 +81,10 @@ require("../app/main");
       ),
     "controls",
   );
-  const note = await mockWindow("notepad", "Jiwa offline check - Notepad");
+  const note = await mockWindow("notepad", "DOOM DOOM offline check - Notepad");
   const video = await mockWindow(
     "chrome",
-    "Jiwa offline check - YouTube - Google Chrome",
+    "DOOM DOOM offline check - YouTube - Google Chrome",
   );
   hub.show();
   hub.focus();
@@ -107,15 +107,15 @@ require("../app/main");
   video.focus();
   await wait(200);
   hub.focus();
-  hub.setTitle("Jiwa PR13 offline check");
+  hub.setTitle("DOOM DOOM PR13 offline check");
   console.log(
-    "Activate the Jiwa PR13 offline check window to run the focus test.",
+    "Activate the DOOM DOOM PR13 offline check window to run the focus test.",
   );
   for (let i = 0; i < 600 && fg() !== id(hub); i++) await wait(100);
   assert.equal(
     fg(),
     id(hub),
-    "Activate Jiwa PR13 offline check before the test.",
+    "Activate DOOM DOOM PR13 offline check before the test.",
   );
   await wait(750);
   const send = (text) => js("pilot.send('send'," + JSON.stringify(text) + ")");

@@ -32,7 +32,7 @@ test("Hinglish and Hindi shortcuts", () => {
   for (const [phrase, action, text] of [
     ["Notepad kholo", "open", "notepad"],
     ["Chrome kholo", "open", "chrome"],
-    ["Jiwa, likho Hello", "type", "Hello"],
+    ["DOOM DOOM, likho Hello", "type", "Hello"],
     ["लिखो नमस्ते", "type", "नमस्ते"],
     ["agla tab", "press", "ctrl+tab"],
   ]) {
@@ -94,18 +94,18 @@ test("a channel opens a search for channels, and usme is not searched", () => {
     name +
     "&sp=EgIQAg%253D%253D";
   for (const phrase of [
-    "YouTube open kar do aur usme yashudeveloper channel kholo",
-    "YouTube kholo aur yashudeveloper ka channel dikhao",
-    "YouTube par yashudeveloper channel",
+    "YouTube open kar do aur usme doomdoomdev channel kholo",
+    "YouTube kholo aur doomdoomdev ka channel dikhao",
+    "YouTube par doomdoomdev channel",
   ])
-    assert.equal(search(phrase), channels("yashudeveloper"), phrase);
+    assert.equal(search(phrase), channels("doomdoomdev"), phrase);
   const u = new URL(search("YouTube kholo aur usme a&b=1 channel kholo"));
   assert.equal(u.host, "www.youtube.com");
   assert.equal(u.searchParams.get("search_query"), "a&b=1");
   // Not a channel on Google, and verbs are not searched.
   assert.equal(
-    search("Google par yashudeveloper channel"),
-    "https://www.google.com/search?q=yashudeveloper%20channel",
+    search("Google par doomdoomdev channel"),
+    "https://www.google.com/search?q=doomdoomdev%20channel",
   );
   for (const phrase of [
     "YouTube kholo aur usme lofi music chalao",
@@ -124,7 +124,7 @@ test("a chained command splits once, after a command of its own", () => {
     "Notepad kholo",
     "usme hello likho",
   ]);
-  assert.deepEqual(splitCommand("Hey Jiwa, Chrome kholo phir YouTube kholo"), [
+  assert.deepEqual(splitCommand("Hey DOOM DOOM, Chrome kholo phir YouTube kholo"), [
     "Chrome kholo",
     "YouTube kholo",
   ]);

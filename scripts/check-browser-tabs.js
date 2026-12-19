@@ -25,7 +25,7 @@ async function smoke(count, voice, newTabOnly = false) {
         prefix +
         "-" +
         i +
-        "</title><h1>Jiwa isolated test</h1><button style='font-size:24px;padding:18px;margin:42px' onclick=\"document.title+=' clicked';this.innerText='Connected'\">Test Connect</button><div role='tablist'><div role='tab'><button>Close</button><button>New tab</button></div></div>",
+        "</title><h1>DOOM DOOM isolated test</h1><button style='font-size:24px;padding:18px;margin:42px' onclick=\"document.title+=' clicked';this.innerText='Connected'\">Test Connect</button><div role='tablist'><div role='tab'><button>Close</button><button>New tab</button></div></div>",
     );
     return pathToFileURL(file).href;
   });

@@ -304,7 +304,7 @@ require("../app/main");
       },
     ],
   });
-  const saved = fs.readdirSync(path.join(dir, "Jiwa"));
+  const saved = fs.readdirSync(path.join(dir, "DOOM DOOM"));
   assert.equal(saved.length, 1);
   assert.ok(saved[0].endsWith(".png"));
   assert.equal(await js("pilot.send('state').then(d => d.taskFile)"), saved[0]);

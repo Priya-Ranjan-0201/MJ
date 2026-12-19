@@ -1,6 +1,6 @@
 const { randomUUID } = require("node:crypto");
-const id = "G-HTC2XB1M3Q";
-const origin = "https://jiwa.invalid/";
+const id = process.env.DOOM_GA4_ID || "";
+const origin = "https://doom-doom.invalid/";
 const tag = "https://www.googletagmanager.com/gtag/js?id=" + id;
 const events = new Set([
   "desktop_open",
@@ -38,6 +38,7 @@ function payload(name, platform, version, provider) {
   return params;
 }
 function allowed(url) {
+  if (!id) return false;
   const u = new URL(url);
   return (
     u.protocol === "https:" &&
@@ -51,7 +52,7 @@ function allowed(url) {
 // The tag's entire document is static. No preload, app DOM, filesystem or user text.
 function page() {
   return new Response(
-    '<!doctype html><title>Jiwa Desktop</title><script async src="' +
+    '<!doctype html><title>DOOM DOOM Desktop</title><script async src="' +
       tag +
       '"></script>',
     {
@@ -67,7 +68,7 @@ function page() {
 function createTransport(key, intercept) {
   const { session, BrowserWindow } = require("electron");
   const ses = session.fromPartition(
-    (intercept ? "test-" : "persist:jiwa-metrics-") + key,
+    (intercept ? "test-" : "persist:doom-metrics-") + key,
     { cache: false },
   );
   ses.setPermissionRequestHandler((_wc, _p, cb) => cb(false));
@@ -173,6 +174,7 @@ function analytics({
     if (params) transport.send(name, params).catch(() => {});
   };
   function start(saved) {
+    if (!id && open === createTransport) return;
     if (
       transport ||
       !["win32", "darwin"].includes(platform) ||
@@ -191,6 +193,7 @@ function analytics({
     timer.unref();
   }
   function toggle(enabled) {
+    if (enabled === true && !id && open === createTransport) return;
     if (enabled === true && !transport) {
       const next = { key: randomUUID(), version };
       save(next);

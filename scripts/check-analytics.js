@@ -20,7 +20,7 @@ app
         "Captured locally",
         body.includes("desktop_open"),
         body.includes("desktop_os"),
-        body.includes("G-HTC2XB1M3Q"),
+        body.includes("G-XXXXXXXXXX"),
       );
       if (body.includes("desktop_open") && body.includes("desktop_os"))
         setTimeout(() => app.exit(0), 100);
