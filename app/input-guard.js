@@ -160,11 +160,20 @@ async function waitForWindow(active, expected, check, delay) {
 
 // Notepad can repeat the last VK_PACKET character in a burst. Give the
 // receiving window time to process each code point, including surrogate pairs.
-// The caller must supply the window selected before any approval wait.
+// Retry briefly when Windows reports no foreground window (null/0n handoff),
+// while immediately failing closed if a DIFFERENT real window takes focus.
 async function typeWindowsText(text, driver, check, delay, target) {
   for (const character of text) {
     await check();
-    if (!target || driver.active() !== target)
+    let active = driver.active();
+    if (!active && target) {
+      for (let i = 0; i < 8 && !active; i++) {
+        await delay(20);
+        await check();
+        active = driver.active();
+      }
+    }
+    if (!target || active !== target)
       throw Object.assign(Error("Paused · The target changed. Ask again."), {
         changed: true,
       });

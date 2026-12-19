@@ -160,8 +160,8 @@ function paint(d) {
     "Saved screenshots and chosen files appear here until you clear them or quit.";
   $("routineInfo").textContent =
     d.review === "never"
-      ? "Hands-free is on. Screenshot-only matches still require confirmation. Press Esc to stop."
-      : "MJ asks before some actions. Press Esc to stop.";
+      ? "Full Permission is ON: routine actions and closing tabs/windows run in 1 click without prompts. Critical actions (send, delete, pay, install, security) still ask for safety. Press Esc to stop."
+      : "Half Permission is ON (safe default): routine actions run directly; closing tabs/windows, send, delete, pay, install, and security ask first. Press Esc to stop.";
   $("analyticsCard").hidden = !d.analyticsSupported;
   $("analytics").checked = !!d.analyticsEnabled;
   current = d;

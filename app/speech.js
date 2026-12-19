@@ -18,7 +18,7 @@ function wave(data, rate = 24000) {
 function isLoud(data) {
   let power = 0;
   for (let i = 0; i < data.length; i += 2) power += data.readInt16LE(i) ** 2;
-  return power > (data.length / 2) * 380 ** 2;
+  return power > (data.length / 2) * 240 ** 2;
 }
 function noTranscript(client) {
   // Clear any provisional words so they don't look like an accepted command.

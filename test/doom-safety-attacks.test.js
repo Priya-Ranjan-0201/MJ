@@ -79,25 +79,33 @@ test("6. Romanized Hinglish sensitive-action keywords are detected by cost.js", 
   }
 });
 
-test("7. Guard still asks on send/delete/pay/close even when reviewMode is 'never' (hands-free)", () => {
-  const g = new Guard({
-    access: { close() {} },
-    bounds: () => ({ x: 0, y: 0, width: 1000, height: 1000 }),
-    read: async () => null,
-    approve: async () => false,
-    patchMatches: async () => false,
-    showLabel: () => {},
-    reviewMode: () => "never",
-  });
-  assert.equal(g.asks({ action: "click" }, null, "pay"), true);
-  assert.equal(g.asks({ action: "click" }, null, "delete"), true);
-  assert.equal(g.asks({ action: "click" }, null, "send"), true);
-  assert.equal(g.asks({ action: "click" }, null, "run"), true);
-  assert.equal(g.asks({ action: "click" }, null, "agree"), true);
-  assert.equal(g.asks({ action: "close_window" }, null, null), true);
-  assert.equal(g.asks({ action: "close_tab" }, null, null), true);
-  // Routine action still flows in hands-free mode:
-  assert.equal(g.asks({ action: "scroll" }, null, null), false);
+test("7. Guard supports 2 modes: Full allows close, Half asks close; critical actions ALWAYS ask", () => {
+  const mk = (mode) =>
+    new Guard({
+      access: { close() {} },
+      bounds: () => ({ x: 0, y: 0, width: 1000, height: 1000 }),
+      read: async () => null,
+      approve: async () => false,
+      patchMatches: async () => false,
+      showLabel: () => {},
+      reviewMode: () => mode,
+    });
+  const full = mk("never");
+  assert.equal(full.asks({ action: "click" }, null, "pay"), true);
+  assert.equal(full.asks({ action: "click" }, null, "delete"), true);
+  assert.equal(full.asks({ action: "click" }, null, "send"), true);
+  assert.equal(full.asks({ action: "click" }, null, "run"), true);
+  assert.equal(full.asks({ action: "click" }, null, "agree"), true);
+  // Full Permission allows closing windows/tabs and routine actions without prompting:
+  assert.equal(full.asks({ action: "close_window" }, null, null), false);
+  assert.equal(full.asks({ action: "close_tab" }, null, null), false);
+  assert.equal(full.asks({ action: "scroll" }, null, null), false);
+
+  const half = mk("matters");
+  // Half Permission (default) asks before closing windows/tabs:
+  assert.equal(half.asks({ action: "close_window" }, null, null), true);
+  assert.equal(half.asks({ action: "close_tab" }, null, null), true);
+  assert.equal(half.asks({ action: "scroll" }, null, null), false);
 });
 
 test("8. secrets are redacted from logs", () => {

@@ -126,15 +126,14 @@ class Guard {
   }
   asks(step, item, kind) {
     const mode = this.reviewMode();
-    // Even in hands-free ("never") mode, high-impact actions ALWAYS ask.
-    if (
-      ALWAYS_ASK_KINDS.has(kind) ||
-      ALWAYS_ASK_KINDS.has(step.effect) ||
-      step.action === "close_window" ||
-      step.action === "close_tab"
-    )
+    // Critical destructive/external actions ALWAYS ask even in Full Permission mode.
+    if (ALWAYS_ASK_KINDS.has(kind) || ALWAYS_ASK_KINDS.has(step.effect))
       return true;
+    // Full Permission ("never"): routine actions + closing tabs/windows run directly.
     if (mode === "never") return false;
+    // Half Permission ("matters", default): close window/tab also asks first.
+    if (step.action === "close_window" || step.action === "close_tab")
+      return true;
     // A numbered selection is chosen locally from a badge, so it always gets
     // the preview and one-time approval promised in SECURITY.md.
     if (item?.number != null) return true;

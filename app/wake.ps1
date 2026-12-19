@@ -38,8 +38,8 @@ try {
  [Console]::WriteLine('READY')
  while($true){
    $r=$engine.Recognize([TimeSpan]::FromSeconds(5))
-   # Sure enough to act at 0.85. Between 0.76 and 0.85 MJ only asks again.
-   if($null -ne $r -and $r.Confidence -ge 0.85){[Console]::WriteLine('HEARD '+$r.Text)}
-   elseif($null -ne $r -and $r.Confidence -ge 0.76){[Console]::WriteLine('UNSURE '+$r.Text)}
+   # Sure enough to act at 0.72. Between 0.62 and 0.72 MJ only asks again.
+   if($null -ne $r -and $r.Confidence -ge 0.72){[Console]::WriteLine('HEARD '+$r.Text)}
+   elseif($null -ne $r -and $r.Confidence -ge 0.62){[Console]::WriteLine('UNSURE '+$r.Text)}
  }
 } finally {$engine.Dispose()}
