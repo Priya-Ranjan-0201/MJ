@@ -59,8 +59,26 @@ function watchSettling(mode, settleUntil, now = () => performance.now()) {
 
 // Windows sends a click wherever the cursor is. Use the user's tolerance to
 // decide whether to retry a drifting pointer, never to accept a nearby click.
+// On fractional Windows DPI scaling (e.g. 125%, 150%), dipToScreenPoint ->
+// SetCursorPos -> getCursorScreenPoint can round by 1-2 DIP pixels even when
+// the user never touched the mouse, so allow a minimal round-trip tolerance
+// when the active display has a non-integer scaleFactor.
+function _dpiTolerance(screen, target) {
+  try {
+    const sf = screen.getDisplayNearestPoint?.(target)?.scaleFactor;
+    if (typeof sf === "number" && sf > 0 && sf % 1 !== 0) {
+      return Math.max(2, Math.ceil(sf));
+    }
+  } catch {
+    // ignore and stay strict
+  }
+  return 0;
+}
+
 function alignWindowsPointer(target, current, screen, move, mode) {
-  const atTarget = (p) => p.x === target.x && p.y === target.y;
+  const tol = _dpiTolerance(screen, target);
+  const atTarget = (p) =>
+    Math.abs(p.x - target.x) <= tol && Math.abs(p.y - target.y) <= tol;
   if (atTarget(current)) return;
   const physical = screen.dipToScreenPoint(target);
   move(physical);

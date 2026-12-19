@@ -370,3 +370,22 @@ test("a work-area-only display change does not stop a request", () => {
   assert.equal(displayMoved(undefined), true);
   assert.equal(displayMoved([]), true);
 });
+
+test("Windows fractional DPI (125%/150%) tolerates 1-2px round-trip rounding without pausing", () => {
+  const target = point(501, 333);
+  const screen = {
+    getDisplayNearestPoint: () => ({ scaleFactor: 1.25 }),
+    dipToScreenPoint: ({ x, y }) => point(Math.round(x * 1.25), Math.round(y * 1.25)),
+    getCursorScreenPoint: () => point(500, 332), // 1px rounding offset from 125% DPI
+  };
+  const moves = [];
+  assert.doesNotThrow(() =>
+    alignWindowsPointer(target, point(495, 330), screen, (p) => moves.push(p), "standard"),
+  );
+  // Real human takeover far off target still pauses immediately.
+  screen.getCursorScreenPoint = () => point(520, 332);
+  assert.throws(
+    () => alignWindowsPointer(target, point(495, 330), screen, (p) => moves.push(p), "standard"),
+    /off target/,
+  );
+});

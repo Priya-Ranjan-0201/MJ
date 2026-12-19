@@ -2467,8 +2467,7 @@ async function execute(steps, localOnly, resolveStep, expectedWindow) {
         if (
           home &&
           (driver.pressing?.() ||
-            observed.x !== last.x ||
-            observed.y !== last.y)
+            Math.hypot(observed.x - last.x, observed.y - last.y) > 4)
         )
           throw Error("Paused · You took control");
         if (process.platform === "win32")
@@ -2482,7 +2481,7 @@ async function execute(steps, localOnly, resolveStep, expectedWindow) {
               : undefined;
           await guard.recheck(before, s, clickPoint);
           const current = await check();
-          if (home && (current.x !== last.x || current.y !== last.y))
+          if (home && Math.hypot(current.x - last.x, current.y - last.y) > 4)
             throw Error("Paused · You took control");
           if (process.platform === "win32")
             alignWindowsPointer(last, current, screen, driver.move, mode);
