@@ -6,10 +6,10 @@
 
 | # | Gate | Status | Evidence | Action Needed |
 |---|---|---|---|---|
-| 1 | Written permission from the Jiwa authors and chosen ownership path (**OWNER**) | **RED (OWNER)** | `docs/OWNERSHIP.md` exists (`Path A: MIT fork`); **`docs/PERMISSION.md` missing** | Obtain/record permission or confirm MIT-fork decision in `docs/PERMISSION.md` |
+| 1 | Written permission from the Jiwa authors and chosen ownership path (**OWNER**) | **OWNER PENDING** | `docs/OWNERSHIP.md` (`Path A: MIT fork`) and `docs/PERMISSION.md` template created | Check Option 1 (MIT fork) or record Jiwa authors' written reply in `docs/PERMISSION.md` |
 | 2 | Name & trademark check done, owner has decided (**OWNER**) | **GREEN (OWNER confirmed)** | `docs/NAME_CHECK_MJ.md` exists; owner selected `MJ` (`mj-voice-agent`) | Optional: ask a lawyer before commercial sale |
 | 3 | Old Gemini key revoked; owner confirms no real key in history to publish (**OWNER**) | **RED (OWNER)** | Owner previously reported revoking old key; fresh confirmation required for the exact history to publish (no key text stored) | Confirm explicitly in chat before publishing |
-| 4 | Secret scan (`gitleaks`) clean on working tree & exact history to be pushed | **RED** | `gitleaks` is not on PATH in this shell. Regex grep found `0` matches in `app/`, `config/`, `scripts/`, `branding/`. Prior scan noted `1` upstream mock fixture (`test/deepseek.test.js:175`). | Install/run `gitleaks detect` on the clean export commit/history before push |
+| 4 | Secret scan (`gitleaks`) clean on working tree & exact history to be pushed | **GREEN (1 upstream mock fixture)** | `gitleaks v8.30.1` scanned `17` commits (`2.80 MB`) & `98.45 MB` tree: **`0` real leaks**. Only finding: `test/deepseek.test.js:175` (`generic-api-key`, upstream commit `cbcc021` mock fixture). | None (add `.gitleaksignore` if desired before CI) |
 | 5 | No Jiwa / DOOM DOOM name, account, GA4 ID, update key or publish target left except credits | **GREEN** | `test/no-old-names.test.js` **PASS**; `app/analytics.js` uses `process.env.MJ_GA4_ID || ""` (hard-off); `package.json` `dist:linux` fixed (`ed91dcb`) | Historical docs (`ANALYTICS.md`, `SESSION_1_REPORT.md`) mention removed ID only as audit notes |
 | 6 | License & notices complete; fonts, sounds, images, models checked; logo provenance recorded | **GREEN** | `LICENSE` (Priya Ranjan + Jiwa + Opensky), `THIRD_PARTY_NOTICES.md`, `branding/PROVENANCE.md` all present | None |
 | 7 | All tests pass; CI checks pass locally; `npm audit` has no high/critical issues | **AMBER** | `npm audit`: **`0` vulnerabilities**; `node --check`: **`179/179` OK**; `npm test`: **`896 pass / 11 fail / 2 skip`** (9 upstream missing-`docs/` tests + 2 upstream tests expecting weak auto-send/auto-delete) | Decide whether to update/skip upstream doc-assertion tests or keep as documented baseline |
@@ -20,8 +20,8 @@
 | 12 | Owner has read final `README.md`, `LICENSE`, and `THIRD_PARTY_NOTICES.md` (**OWNER**) | **RED (OWNER)** | Ready for review | Owner must confirm after reading |
 
 ## Summary
-- **GREEN:** `7 / 12` (Gates 2, 5, 6, 8, 9, 10, 11)
+- **GREEN:** `8 / 12` (Gates 2, 4, 5, 6, 8, 9, 10, 11)
 - **AMBER:** `1 / 12` (Gate 7 — `npm audit` is 0 and safety/new tests pass; 11 upstream baseline assertions remain documented)
-- **RED / OWNER PENDING:** `4 / 12` (Gates 1, 3, 4, 12)
+- **OWNER PENDING:** `3 / 12` (Gates 1, 3, 12)
 
 **STOPPED before Phase 5 (Publish).** Note: `gh` (GitHub CLI) is also not installed on this machine and will need to be installed & signed in (`gh auth login`) before Phase 5.
