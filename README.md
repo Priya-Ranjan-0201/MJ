@@ -1,78 +1,108 @@
 <div align="center">
 
-<img src="assets/mj-dark.png" width="96" height="96" alt="MJ Voice Agent logo (Chocolate truffle mark)" />
+<img src="assets/mj-dark.png" width="88" height="88" alt="MJ Voice Agent logo (Chocolate truffle mark)" />
 
 # MJ
 
 **Speak. MJ handles it.**
 
-Run your desktop in **Hindi, English, or Hinglish** — local-first with **Ollama**, safe by design, and built with the Chocolate truffle interface.
-
-[![Download for Windows](https://img.shields.io/badge/Download-Windows%2011%20(x64)-C05800?style=for-the-badge&logo=windows&logoColor=FDFBD4)](https://github.com/Priya-Ranjan-0201/MJ/releases)
-[![macOS & Linux](https://img.shields.io/badge/macOS%20%26%20Linux-Experimental%20(Untested)-38240D?style=for-the-badge)](docs/PLATFORMS.md)
-[![License: MIT](https://img.shields.io/badge/License-MIT-713600?style=for-the-badge)](LICENSE)
+A local-first voice & screen agent for **English, Hindi, and Hinglish**.<br />
+Runs free and offline with **Ollama**, protected by an always-ask safety gate.
 
 <br />
 
-<img src="media/hero.png" width="960" alt="MJ Voice Agent — Hindi, English, Hinglish desktop voice and screen agent in Chocolate truffle palette with dual MJ logos" />
+[![Download Windows Installer](https://img.shields.io/badge/Download-Windows%2011%20Installer%20(.exe)-C05800?style=for-the-badge&logo=windows&logoColor=FDFBD4)](https://github.com/Priya-Ranjan-0201/MJ/releases/latest/download/MJ-2.0.0-win-x64-Setup.exe)
+[![Download Portable ZIP](https://img.shields.io/badge/Download-Windows%20Portable%20(.zip)-713600?style=for-the-badge&logo=windows&logoColor=FDFBD4)](https://github.com/Priya-Ranjan-0201/MJ/releases/latest/download/MJ-2.0.0-win-x64.zip)
+[![License: MIT](https://img.shields.io/badge/License-MIT-38240D?style=for-the-badge)](LICENSE)
 
-<sub>MJ Voice Agent v2.0.0 · Chocolate truffle Edition · <a href="README.hi.md">हिन्दी README</a> · <a href="GUIDE.md">User Guide</a> · <a href="docs/reports/OLLAMA_CHECK.md">Ollama Check (8/8 PASS)</a></sub>
+[![Release v2.0.0](https://img.shields.io/badge/Release-v2.0.0-C05800?style=flat-square)](https://github.com/Priya-Ranjan-0201/MJ/releases/tag/v2.0.0)
+[![Ollama live check](https://img.shields.io/badge/Ollama%20Live%20Check-8%2F8%20PASS-713600?style=flat-square)](docs/reports/OLLAMA_CHECK.md)
+[![Tests](https://img.shields.io/badge/Tests-896%2F909%20pass-C05800?style=flat-square)](docs/QA_MATRIX.md)
+[![Security Audit](https://img.shields.io/badge/npm%20audit-0%20vulns-713600?style=flat-square)](docs/reports/POLISH_PHASE_2_REPORT.md)
+[![Hindi README](https://img.shields.io/badge/%E0%A4%B9%E0%A4%BF%E0%A4%A8%E0%A5%8D%E0%A4%A6%E0%A5%80-README-FDFBD4?style=flat-square&labelColor=38240D)](README.hi.md)
+
+<br />
+
+<img src="media/hero.png" width="100%" alt="MJ Voice Agent — Speak. MJ handles it. Dual Chocolate truffle logos, local-first Ollama 254 ms warm TTFT, 8/8 live check pass, 0 cloud calls in local mode" />
+
+<sub>v2.0.0 · Chocolate truffle Edition · <a href="GUIDE.md">User Guide</a> · <a href="README.hi.md">हिन्दी में पढ़ें</a> · <a href="docs/reports/OLLAMA_CHECK.md">Live Check</a> · <a href="https://github.com/Priya-Ranjan-0201/MJ/releases">All Releases</a></sub>
 
 </div>
 
-> **Credits:** MJ is built on [Jiwa](https://github.com/AryaBandhu/jiwa) by Aryabandhu and Yashu Developer (MIT), which is based on Opensky by Saad Kamal and contributors (MIT), and carries over safety/routing concepts inspired by Freefall (MIT). All original notices are preserved in [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Maintained by Priya Ranjan.
+<br />
+
+> **Credits:** MJ is built on [Jiwa](https://github.com/AryaBandhu/jiwa) by Aryabandhu and Yashu Developer (MIT), which is based on Opensky by Saad Kamal and contributors (MIT), and includes routing/safety ideas inspired by Freefall (MIT). All original notices stay intact in [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Maintained by Priya Ranjan.
 
 ---
 
 ## Download
 
-| Platform | File | Status | Size |
-| --- | --- | --- | ---: |
-| **Windows 11** (64-bit) | `MJ-2.0.0-win-x64-Setup.exe` | **Tested** ([QA_MATRIX.md](docs/QA_MATRIX.md)) | 122.33 MB |
-| **Windows 10** (64-bit) | — | Untested | — |
-| **macOS** | — | Experimental (**untested**) | — |
-| **Linux** (x64) | — | Experimental (**untested**) | — |
+| Platform | Download | Status | Size | Notes |
+| --- | --- | --- | ---: | --- |
+| **Windows 11** (64-bit) | [**MJ-2.0.0-win-x64-Setup.exe**](https://github.com/Priya-Ranjan-0201/MJ/releases/latest/download/MJ-2.0.0-win-x64-Setup.exe) | **Tested** ([QA](docs/QA_MATRIX.md)) | 122.33 MB | One-click installer · adds Desktop & Start Menu shortcuts |
+| **Windows 11** (Portable) | [**MJ-2.0.0-win-x64.zip**](https://github.com/Priya-Ranjan-0201/MJ/releases/latest/download/MJ-2.0.0-win-x64.zip) | **Ready** | 153.54 MB | Unzip anywhere & run `MJ.exe` (no install) |
+| **Checksums** | [**SHA256SUMS.txt**](https://github.com/Priya-Ranjan-0201/MJ/releases/latest/download/SHA256SUMS.txt) | **Verified** | 184 B | Verify download integrity before running |
+| **Windows 10** (64-bit) | Build from source below | Untested | — | Not yet tested on Windows 10 hardware |
+| **macOS** | Build from source below | Experimental (**untested**) | — | Pending real Mac hardware test ([PLATFORMS.md](docs/PLATFORMS.md)) |
+| **Linux** (x64) | Build from source below | Experimental (**untested**) | — | Pending real Linux desktop test ([PLATFORMS.md](docs/PLATFORMS.md)) |
 
-Releases and checksums are on the [Releases page](https://github.com/Priya-Ranjan-0201/MJ/releases).
+<details>
+<summary><strong>SHA-256 verification &amp; SmartScreen note (unsigned Windows build)</strong></summary>
 
-- **SHA-256 (`MJ-2.0.0-win-x64-Setup.exe`):** `d7b292ed59f75c0a1758efc9dbe4e3125e45692a09da62fa48a0333311b8ede3`
-- **First launch (unsigned build):** Windows SmartScreen may show *"Windows protected your PC"*. Verify the hash first:
-  ```powershell
-  Get-FileHash .\MJ-2.0.0-win-x64-Setup.exe -Algorithm SHA256
-  ```
+<br />
 
----
+The Windows installer is currently unsigned, so SmartScreen may show *"Windows protected your PC"*. Verify the hash in PowerShell before clicking **More info → Run anyway**:
 
-### What's new in v2.0.0
+```powershell
+Get-FileHash .\MJ-2.0.0-win-x64-Setup.exe -Algorithm SHA256
+# Expected: d7b292ed59f75c0a1758efc9dbe4e3125e45692a09da62fa48a0333311b8ede3
 
-- **End-to-end local Ollama UI** in **Connections → Local models (Ollama)**: detects 4 live states (`not_installed`, `installed_not_running`, `running_no_models`, `running_with_models`), lists installed models with Vision/Text & Loaded badges, auto-refreshes every 30 s, tests connection with live TTFT, and offers click-to-download recommended models with progress & cancel ([OLLAMA_CHECK.md](docs/reports/OLLAMA_CHECK.md)).
-- **Dedicated Settings tab** inside the main dashboard matching Home, Voice, Connections, and Activity — no more floating popup when clicking **Settings** in the sidebar.
-- **Chocolate truffle design system** unified across all 22 CSS/HTML views (`#713600`, `#C05800`, `#FDFBD4`, `#38240D`) with WCAG-verified contrast ([tokens.json](branding/tokens.json)), smooth tab/card animations, and `prefers-reduced-motion` support.
-- **Stability & live voice fixes:** text-field clicks (like dark `Message...` boxes) no longer halt with *"Did that work?"*, `Carry on` releases bar focus cleanly, fractional DPI rounding won't false-pause, and Gemini Live gates mild playback echo (`450 ms` tail, `1800` RMS double-talk barge-in).
+Get-FileHash .\MJ-2.0.0-win-x64.zip -Algorithm SHA256
+# Expected: 4980e3ae9e12eeefe308b5d5a5ec2ed48736507ea5f19494806554b8ad31b5ed
+```
 
----
-
-## What MJ can do
-
-- **Hands-free voice** — wake with *"Hey MJ"*, type in the dashboard, or press `Ctrl + Space` for the floating bar.
-- **English, Hindi & Hinglish** — say `"Notepad kholo"`, `"नोटपैड खोलो"`, or `"Open Notepad"`. Instant rules route common phrases in `0.00–0.01 ms` ([router-compare.json](docs/reports/router-compare.json)).
-- **Local & offline with Ollama** — keep everything on your PC with `local-only` privacy mode (`0` outbound cloud calls, verified in [router.test.js](test/router.test.js)).
-- **Smart model routing** — picks between instant rules, local Ollama models, and optional cloud providers with automatic fallback and circuit breaking ([MODEL_ROUTING.md](docs/MODEL_ROUTING.md)).
-- **Sees your screen safely** — reads accessibility controls first, previews clicks with a Chocolate truffle ripple, and stops safely if the target moves.
-- **Always-ask safety floor** — **Half Permission** (default) asks before closing tabs/windows and sensitive actions; even in **Full Permission**, `pay`, `delete`, `send`, `run`, and `agree` **always** ask for confirmation.
+</details>
 
 ---
 
-## Getting started in 4 steps
+## Why MJ
 
-1. **Install MJ** from the [Releases page](https://github.com/Priya-Ranjan-0201/MJ/releases) (or build from source below).
-2. **Connect a model:**
-   - **Free & offline (Ollama):** Install [Ollama](https://ollama.com/download), start it (`ollama serve`), pull a model (e.g. `ollama pull qwen2.5vl:7b` or `ollama pull qwen2.5:3b`), then open **Connections → Local models (Ollama)** and click **Test connection**.
-   - **Optional cloud key:** Open **Connections → Add API key** and paste your Gemini, OpenAI, OpenRouter, or custom OpenAI-compatible key. Keys live in OS `safeStorage`, never in code or logs.
-3. **Check permissions** under **Settings → Access & Permissions** (Windows Microphone).
-4. **Talk or type** — open **Voice** to turn on *"Hey MJ"*, or type right on **Home**.
+<table>
+<tr>
+<td width="33%" valign="top">
+<h3>Local-First Ollama</h3>
+Connects straight to <code>localhost:11434</code>. Shows 4 live states, Vision/Text &amp; Loaded badges, 30s auto-refresh, TTFT connection test, and click-to-download models with cancel.
+</td>
+<td width="33%" valign="top">
+<h3>English · Hindi · Hinglish</h3>
+Speak naturally — <em>"Notepad kholo"</em>, <em>"नोटपैड खोलो"</em>, or <em>"Open Notepad"</em>. Local rules route everyday commands in <strong>0.00–0.01 ms</strong> overhead.
+</td>
+<td width="33%" valign="top">
+<h3>Always-Ask Safety</h3>
+Half Permission (default) asks before closing tabs &amp; sensitive steps. Even in Full Permission, <strong>pay, delete, send, run, and agree always ask</strong>.
+</td>
+</tr>
+</table>
 
-Full guide: [GUIDE.md](GUIDE.md).
+### Highlights in v2.0.0
+
+- **Full Settings tab** inside the main dashboard (`General & Startup`, `Safety & Approvals`, `Language & Controls`, `Access & Permissions`, `Updates & About`) — no more floating popup.
+- **Chocolate truffle design** unified across all 22 CSS/HTML views (`#713600`, `#C05800`, `#FDFBD4`, `#38240D`) with WCAG-verified contrast ([tokens.json](branding/tokens.json)), smooth animations, and `prefers-reduced-motion` support.
+- **Strict privacy modes** (`local-only`, `ask-before-cloud`, `cloud-allowed`) — `local-only` makes **0 outbound cloud calls** ([router.test.js](test/router.test.js)).
+- **Stability & live voice fixes:** text-field clicks (`Message...`) never halt with *"Did that work?"*, `Carry on` releases focus cleanly, fractional DPI rounding won't false-pause, and Gemini Live gates mild speaker echo (`450 ms` tail, `1800` RMS double-talk barge-in).
+
+---
+
+## Get started in 4 steps
+
+| Step | What to do |
+| :---: | --- |
+| **1** | Download &amp; run [**MJ-2.0.0-win-x64-Setup.exe**](https://github.com/Priya-Ranjan-0201/MJ/releases/latest/download/MJ-2.0.0-win-x64-Setup.exe) (or unzip the [portable build](https://github.com/Priya-Ranjan-0201/MJ/releases/latest/download/MJ-2.0.0-win-x64.zip)). |
+| **2** | **Offline (recommended):** Install [Ollama](https://ollama.com/download), run `ollama serve`, pull a model (`ollama pull qwen2.5vl:7b` or `ollama pull qwen2.5:3b`), then press **Test connection** in **Connections → Local models (Ollama)**.<br />**Cloud (optional):** Click **Add API key** for Gemini, OpenAI, OpenRouter, or custom servers (stored in OS `safeStorage`). |
+| **3** | Open **Settings → Access &amp; Permissions** to confirm Microphone access. |
+| **4** | Enable *"Hey MJ"* in **Voice**, type on **Home**, or press **`Ctrl + Space`** for the floating bar. |
+
+Full guide: [**GUIDE.md**](GUIDE.md)
 
 ---
 
@@ -80,98 +110,68 @@ Full guide: [GUIDE.md](GUIDE.md).
 
 | English | Hindi | Hinglish | Action |
 | --- | --- | --- | --- |
-| `Open Notepad` | `नोटपैड खोलो` | `Notepad kholo` | Opens Notepad |
+| `Open Notepad` | `नोटपैड खोलो` | `Notepad kholo` | Launches Notepad |
 | `Scroll down` | `नीचे स्क्रॉल करो` | `Niche scroll karo` | Scrolls active window |
-| `Show numbers` | `नंबर दिखाओ` | `Number dikhao` | Shows clickable number tags |
+| `Show numbers` | `नंबर दिखाओ` | `Number dikhao` | Overlays clickable number tags |
 | `Search YouTube` | `यूट्यूब पर खोजो` | `YouTube par AI tutorials search karo` | Opens YouTube search |
-| `Close tab` | `टैब बंद करो` | `Tab band karo` | Closes active tab (asks in Half Permission) |
-| `Stop` | `रुको` | `Ruko` | Stops immediately |
+| `Close tab` | `टैब बंद करो` | `Tab band karo` | Closes tab (asks in Half Permission) |
+| `Stop` | `रुको` | `Ruko` | Cancels immediately |
 
 ---
 
-## Models & privacy modes
+## Speed, accuracy & verification
+
+**Measured on:** HP Victus 15-fb3xxx · AMD Ryzen 7 7445HS · NVIDIA RTX 3050 6GB · 15.2 GB RAM · Windows 11 (`10.0.26300.0`) · `2026-12-20`.
+
+| Metric | Result | Evidence |
+| --- | --- | --- |
+| Ollama `qwen2.5vl:7b` warm streaming TTFT | **`254.4 ms`** (`16` chunks, `2006.3 ms` total) | [OLLAMA_CHECK.md](docs/reports/OLLAMA_CHECK.md) |
+| Ollama `qwen2.5vl:7b` cold chat load | `10,423 ms` (`"OK"`) | [OLLAMA_CHECK.md](docs/reports/OLLAMA_CHECK.md) |
+| Ollama `qwen2.5vl:7b` vision (`64×64` caramel PNG) | `3,640.4 ms` (`"Orange."`) | [OLLAMA_CHECK.md](docs/reports/OLLAMA_CHECK.md) |
+| Smart router overhead (150 EN/HI/Hinglish cmds) | p50 **`0.00 ms`**, p95 **`0.01 ms`** | [router-compare.json](docs/reports/router-compare.json) |
+| Cold app launch to main window | **`1,519 ms`** | [POLISH_PHASE_2_REPORT.md](docs/reports/POLISH_PHASE_2_REPORT.md) |
+| Idle RAM (5 Electron processes) | **`457.2 MB`** | [POLISH_PHASE_2_REPORT.md](docs/reports/POLISH_PHASE_2_REPORT.md) |
+| Automated tests (`npm test`) | **`896 pass / 909`** (`11` fail, `2` skipped)* | [POLISH_PHASE_2_REPORT.md](docs/reports/POLISH_PHASE_2_REPORT.md) |
+| Dependency audit (`npm audit`) | **`0` vulnerabilities** | [POLISH_PHASE_2_REPORT.md](docs/reports/POLISH_PHASE_2_REPORT.md) |
+| Secret scan (`gitleaks v8.30.1`) | **`0` real secrets** (1 upstream test fixture) | [PUBLISH_REPORT.md](docs/reports/PUBLISH_REPORT.md) |
+
+*\*9 fails are upstream Jiwa baseline tests expecting absent upstream doc files; 2 fails assert weak auto-send/auto-delete in hands-free mode, which MJ intentionally keeps blocked. Real-speech WER (30 clips) is marked **OPEN** in [QA_MATRIX.md](docs/QA_MATRIX.md).*
+
+---
+
+## Models & privacy
 
 | Option | Runs where | Privacy mode | Best for |
 | --- | --- | --- | --- |
 | Built-in rules | On device | Always local | Apps, scroll, tabs, stop |
-| Ollama (`qwen2.5:1.5b` / `3b` / `7b`) | On device | `local-only` safe | Offline EN/HI/Hinglish chat & routing |
+| Ollama (`qwen2.5:1.5b` / `3b` / `7b`) | On device | `local-only` safe | Free offline EN/HI/Hinglish chat |
 | Ollama Vision (`qwen2.5vl:3b` / `7b`, `gemma3:4b`) | On device | `local-only` safe | Offline screen reading & control |
-| Gemini Live / OpenAI / Codex / OpenRouter | Cloud (your key) | `ask-before-cloud` / `cloud-allowed` | Real-time voice & complex tasks |
+| Gemini Live / OpenAI / Codex / OpenRouter | Cloud (your key) | `ask-before-cloud` / `cloud-allowed` | Real-time voice & multi-step tasks |
 
-Switch anytime in **Connections → Local models (Ollama)**:
-- **`local-only`** — zero outbound cloud calls.
-- **`ask-before-cloud`** *(default)* — asks before sending voice or screens to any cloud provider.
-- **`cloud-allowed`** — uses allowed cloud models when faster or stronger.
-
----
-
-## Speed, accuracy & tests (measured)
-
-**Machine:** HP Victus 15-fb3xxx · AMD Ryzen 7 7445HS · NVIDIA RTX 3050 6GB · 15.2 GB RAM · Windows 11 (`10.0.26300.0`) · Date: `2026-12-20`.
-
-| Metric | Measured Result | Source |
-| --- | --- | --- |
-| Ollama `qwen2.5vl:7b` warm streaming TTFT | **`254.4 ms`** (`16` chunks, `2006.3 ms` total) | [OLLAMA_CHECK.md](docs/reports/OLLAMA_CHECK.md) |
-| Ollama `qwen2.5vl:7b` cold chat load | `10,423 ms` (`"OK"`) | [OLLAMA_CHECK.md](docs/reports/OLLAMA_CHECK.md) |
-| Ollama `qwen2.5vl:7b` vision (`64×64` `#C05800` PNG) | `3,640.4 ms` (`"Orange."`) | [OLLAMA_CHECK.md](docs/reports/OLLAMA_CHECK.md) |
-| Router decision overhead (150 EN/HI/Hinglish cmds) | p50 **`0.00 ms`**, p95 **`0.01 ms`** | [router-compare.json](docs/reports/router-compare.json) |
-| Cold app startup to main window | **`1,519 ms`** | [POLISH_PHASE_2_REPORT.md](docs/reports/POLISH_PHASE_2_REPORT.md) |
-| Idle RAM (5 Electron processes) | **`457.2 MB`** | [POLISH_PHASE_2_REPORT.md](docs/reports/POLISH_PHASE_2_REPORT.md) |
-| Automated tests (`npm test`) | **`896 pass / 909`** (`11` fail, `2` skipped)* | [POLISH_PHASE_2_REPORT.md](docs/reports/POLISH_PHASE_2_REPORT.md) |
-| Dependency audit (`npm audit`) | **`0` vulnerabilities** | [POLISH_PHASE_2_REPORT.md](docs/reports/POLISH_PHASE_2_REPORT.md) |
-
-*\*9 fails are upstream Jiwa baseline tests expecting absent upstream doc files; 2 fails are upstream tests expecting weak auto-send/auto-delete in hands-free mode, which MJ keeps blocked. Real-speech WER (30 EN/HI/Hinglish clips) is **OPEN** in [QA_MATRIX.md](docs/QA_MATRIX.md).*
+- **Emergency stop:** press `Esc` twice (or `Esc` in dashboard) or say `"stop"` / `"ruko"`.
+- **Outside the model:** [guard.js](app/controls/guard.js) strips model-supplied `risk`, `approved`, and `confirmed` flags.
+- **Analytics:** hard-off by default (`MJ_GA4_ID` unset — [ANALYTICS.md](ANALYTICS.md)).
+- **Architecture:** [ARCHITECTURE.md](docs/ARCHITECTURE.md) · **Security:** [SECURITY.md](SECURITY.md)
 
 ---
 
-## Privacy & safety
+<details>
+<summary><strong>Troubleshooting &amp; FAQ</strong></summary>
 
-- **Safety gate outside the model:** [guard.js](app/controls/guard.js) strips model-supplied `risk`, `approved`, and `confirmed` flags.
-- **Emergency stop:** press `Esc` twice (or `Esc` in the dashboard) or say `"stop"` / `"ruko"`.
-- **Secrets stay local:** API keys are stored only in OS `safeStorage`; activity clears on exit; 7-day memory is optional and encrypted.
-- **Analytics:** optional and **off by default** (`MJ_GA4_ID` unset — see [ANALYTICS.md](ANALYTICS.md)).
-- **Security policy:** [SECURITY.md](SECURITY.md) · **Architecture:** [ARCHITECTURE.md](docs/ARCHITECTURE.md).
+<br />
 
----
+- **Ollama shows "Not running":** Start Ollama or run `ollama serve`, then click **Refresh**.
+- **Ollama shows "No models":** Click **Download** under **Recommended models**, or run `ollama pull qwen2.5:3b`.
+- **Model feels slow:** Pick a smaller model (`qwen2.5:3b` on CPU; `qwen2.5vl:7b` on 6 GB+ GPU).
+- **Microphone not heard:** Check **Voice → Test microphone** and Windows **Settings → Privacy &amp; security → Microphone**.
+- **SmartScreen warning:** Expected on unsigned builds — verify the SHA-256 hash above before running.
 
-## How MJ compares
+</details>
 
-*Independent open-source project — not affiliated with OpenAI, Google, Anthropic, or Apple.*
+<details>
+<summary><strong>Build from source</strong></summary>
 
-| Feature | MJ v2.0.0 | Cloud-only assistants |
-| --- | --- | --- |
-| Local offline Ollama UI & routing | Yes ([OLLAMA_CHECK.md](docs/reports/OLLAMA_CHECK.md), 2026-12-20) | Usually cloud-only |
-| Strict `local-only` privacy mode | Yes ([router.test.js](test/router.test.js), 2026-12-20) | No |
-| English + Hindi + Hinglish | Yes ([router-compare.json](docs/reports/router-compare.json), 2026-12-20) | Varies |
-| Always-ask floor outside model | Yes ([doom-safety-attacks.test.js](test/doom-safety-attacks.test.js), 2026-12-20) | Provider-managed |
-| License | MIT ([LICENSE](LICENSE)) | Proprietary |
-
----
-
-## Troubleshooting & FAQ
-
-- **Ollama says "Not running":** Open Ollama or run `ollama serve`, then press **Refresh**.
-- **Ollama says "No models":** Click **Download** under **Recommended models**, or run `ollama pull qwen2.5:3b`.
-- **Model feels slow:** Pick a smaller model (`qwen2.5:3b` on CPU; `qwen2.5vl:7b` on 6 GB+ GPU). `keep_alive` keeps it warm.
-- **Mic not heard:** Check **Voice → Test microphone** and Windows **Settings → Privacy & security → Microphone**.
-- **SmartScreen warning:** Normal for unsigned builds — confirm the SHA-256 hash above before running.
-
----
-
-## Roadmap
-
-- [x] Full Chocolate truffle UI across all 22 CSS/HTML views
-- [x] Dedicated **Settings** tab inside the main dashboard
-- [x] Local Ollama UI, 4 states, pull/cancel, and live 8/8 check
-- [x] Gemini Live echo gate & text-field click-resume fix
-- [ ] Record fresh MJ light/dark screenshots & 15–20s demo GIF
-- [ ] Record 30 real EN/HI/Hinglish voice clips & publish WER
-- [ ] Test clean install on Windows 10, macOS, and Linux
-- [ ] Code signing certificate for Windows installer
-
----
-
-## Build from source
+<br />
 
 ```bash
 git clone https://github.com/Priya-Ranjan-0201/MJ.git
@@ -186,15 +186,32 @@ Windows installer:
 npx electron-builder --win --x64 --publish never
 ```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for how to add commands, language packs, or models.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for adding commands, language packs, or models.
+
+</details>
 
 ---
 
-## Credits & License
+## Roadmap
 
-MIT License — see [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+- [x] Full Chocolate truffle UI across all 22 CSS/HTML views
+- [x] Dedicated **Settings** tab inside the main dashboard
+- [x] End-to-end local Ollama UI + live 8/8 check (`254.4 ms` warm TTFT)
+- [x] Gemini Live echo gate & text-field click-resume fix
+- [x] Public `v2.0.0` Windows installer & portable ZIP downloads
+- [ ] Capture fresh MJ light/dark screenshots & 15–20s demo GIF
+- [ ] Record 30 real EN/HI/Hinglish voice clips & publish WER
+- [ ] Test clean install on Windows 10, macOS, and Linux
+- [ ] Windows code signing certificate
 
-- **MJ Voice Agent** — maintained by **Priya Ranjan**.
-- Built on **[Jiwa](https://github.com/AryaBandhu/jiwa)** by **Aryabandhu and Yashu Developer** (MIT).
-- Based on **Opensky** by **Saad Kamal and contributors** (MIT).
-- Safety/routing concepts carried over from Freefall-inspired prior work (MIT).
+---
+
+<div align="center">
+
+**Independent open-source project — not affiliated with OpenAI, Google, Anthropic, or Apple.**
+
+MIT License · [LICENSE](LICENSE) · [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) · [CLAIMS_CHECK.md](docs/CLAIMS_CHECK.md)
+
+Maintained by **Priya Ranjan** · Built on **[Jiwa](https://github.com/AryaBandhu/jiwa)** (Aryabandhu &amp; Yashu Developer, MIT) and **Opensky** (Saad Kamal &amp; contributors, MIT).
+
+</div>
