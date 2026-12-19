@@ -4,7 +4,7 @@ const path = require("node:path"),
   assert = require("node:assert/strict");
 app.setPath(
   "userData",
-  fs.mkdtempSync(path.join(require("node:os").tmpdir(), "jiwa-update-")),
+  fs.mkdtempSync(path.join(require("node:os").tmpdir(), "mj-update-")),
 );
 setTimeout(() => app.exit(2), 15000).unref();
 app

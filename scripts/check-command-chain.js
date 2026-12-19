@@ -7,7 +7,7 @@ const os = require("node:os");
 const assert = require("node:assert/strict");
 const wait = require("node:timers/promises").setTimeout;
 const ffi = require("koffi");
-const folder = fs.mkdtempSync(path.join(os.tmpdir(), "jiwa-chain-"));
+const folder = fs.mkdtempSync(path.join(os.tmpdir(), "mj-chain-"));
 app.setPath("userData", folder);
 fs.writeFileSync(path.join(folder, "mj-sound.txt"), "off");
 fs.writeFileSync(

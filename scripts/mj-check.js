@@ -34,9 +34,9 @@ cp.spawn = (file, args, ...rest) => {
   }
   return spawn(file, args, ...rest);
 };
-const jiwa = require("../app/mj"),
-  start = jiwa.start;
-jiwa.start = (adapter) =>
+const mj = require("../app/mj"),
+  start = mj.start;
+mj.start = (adapter) =>
   start({
     ...adapter,
     dispatch: (op, text) => {
@@ -159,7 +159,7 @@ async function until(fn) {
       calls.push(req.url);
       res.setHeader("Content-Type", "application/json");
       if (req.url === "/v1/models")
-        return res.end(JSON.stringify({ data: [{ id: "jiwa-vision-test" }] }));
+        return res.end(JSON.stringify({ data: [{ id: "mj-vision-test" }] }));
       assert.equal(req.url, "/v1/chat/completions");
       const data = JSON.parse(Buffer.concat(chunks).toString());
       assert.equal(
@@ -180,7 +180,7 @@ async function until(fn) {
  [...document.querySelectorAll('button')].find(b=>b.innerText.trim()==='Connect').click();
  })()`);
   await until(() =>
-    view("document.body.innerText.includes('jiwa-vision-test')"),
+    view("document.body.innerText.includes('mj-vision-test')"),
   );
   assert.deepEqual(calls, ["/v1/models", "/v1/chat/completions"]);
   await view(

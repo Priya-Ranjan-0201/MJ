@@ -9,7 +9,7 @@ const { Layouts, layoutArea } = require("../app/layout");
 const { layoutWindow } = require("../app/window-control");
 const { desktopRequest } = require("../app/desktop-voice");
 const own = new Map();
-app.setPath("userData", mkdtempSync(join(tmpdir(), "jiwa-layout-")));
+app.setPath("userData", mkdtempSync(join(tmpdir(), "mj-layout-")));
 require("../app/controls/front").windows = () => (handle) =>
   own.get(handle)?.identity || null;
 app

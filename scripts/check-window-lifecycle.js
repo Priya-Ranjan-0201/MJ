@@ -20,7 +20,7 @@ if (checkBar) {
     return true;
   };
 }
-const profile = fs.mkdtempSync(path.join(os.tmpdir(), "jiwa-window-test-"));
+const profile = fs.mkdtempSync(path.join(os.tmpdir(), "mj-window-test-"));
 app.setPath("userData", profile);
 fs.writeFileSync(
   path.join(profile, "preferences.json"),

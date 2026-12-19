@@ -5,7 +5,7 @@ const wait = require("node:timers/promises").setTimeout;
 app.setPath(
   "userData",
   require("fs").mkdtempSync(
-    require("path").join(require("os").tmpdir(), "jiwa-seq-"),
+    require("path").join(require("os").tmpdir(), "mj-seq-"),
   ),
 );
 for (const k of Object.keys(process.env))

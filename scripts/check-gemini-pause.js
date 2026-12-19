@@ -12,7 +12,7 @@ require("electron").dialog.showErrorBox = (title, text) => {
   console.error(title, text);
   app.exit(1);
 };
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), "jiwa-mic-test-"));
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), "mj-mic-test-"));
 app.setPath("userData", dir);
 app.setPath("pictures", dir);
 fs.writeFileSync(path.join(dir, "mj-sound.txt"), "off");

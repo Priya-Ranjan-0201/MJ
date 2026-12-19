@@ -8,7 +8,7 @@ const { setTimeout: wait } = require("node:timers/promises");
 const { Gemini } = require("../app/gemini");
 const { readKey, defaults } = require("../app/providers");
 const profile = path.join(app.getPath("appData"), "MJ");
-const saved = process.argv.includes("--use-jiwa-connection");
+const saved = process.argv.includes("--use-mj-connection");
 if (saved) app.setPath("userData", profile);
 app.disableHardwareAcceleration();
 app.commandLine.appendSwitch("disable-gpu-shader-disk-cache");
