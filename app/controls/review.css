@@ -1,0 +1,108 @@
+main {
+  border-radius: var(--radius-sheet);
+  overflow: hidden;
+  width: 352px;
+}
+header {
+  align-items: center;
+  display: flex;
+  gap: 9px;
+  height: 42px;
+  padding: 0 6px 0 7px;
+}
+header img {
+  border-radius: var(--radius-small);
+  height: 28px;
+  width: 28px;
+}
+#waiting {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#wave {
+  height: 26px;
+  width: 56px;
+}
+section {
+  padding: 4px 16px 16px;
+}
+#details {
+  max-height: 160px;
+  overflow: auto;
+  white-space: pre-wrap;
+}
+#picture {
+  background: var(--color-well);
+  border-radius: var(--radius-tile);
+  height: 104px;
+  margin-bottom: 14px;
+  overflow: hidden;
+  position: relative;
+}
+#preview {
+  display: block;
+  position: absolute;
+  width: 100%;
+}
+#preview.whole {
+  height: 100%;
+  object-fit: contain;
+}
+#ring {
+  border: 3px solid var(--color-sky);
+  border-radius: var(--radius-control);
+  box-shadow: 0 0 0 2px var(--color-primary);
+  height: 40px;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 40px;
+}
+#how {
+  color: var(--color-text-2);
+  font-size: var(--size-caption);
+  padding-top: 12px;
+}
+#how:empty {
+  display: none;
+}
+/* On a Mac with a notch the question drops from the island: black like the
+   notch and outlined in white, in light and dark mode alike. */
+:root.island {
+  color-scheme: dark;
+  --surface: #38240D;
+  --color-surface-solid: #38240D;
+  --color-surface-top: #38240D;
+  --color-surface-bottom: #38240D;
+  --color-text: #FDFBD4;
+  --color-text-2: #CCC5A2;
+  --color-text-3: #DA9C59;
+  --color-well: #281A09;
+  --color-fill: #43280A;
+  --color-fill-hover: #4A3219;
+  --color-line: #C05800;
+  --color-on-light: #38240D;
+  --color-primary: #FDFBD4;
+  --color-key-face: #FDFBD4;
+  --color-ok: #A5B173;
+  --color-ice: #FDFBD4;
+  --color-sky: #DA9C59;
+  --color-stop: #CE7F60;
+  --color-warn: #DA9C59;
+  --color-outline: #C05800;
+}
+.island main {
+  border-radius: 20px;
+}
+.island header img {
+  filter: none;
+}
+.island .btn.pri {
+  background: #fff;
+  color: #000;
+}
+.island .btn.pri:hover {
+  background: #CEC7A4;
+  color: #000;
+}
