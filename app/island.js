@@ -26,7 +26,7 @@ function objc() {
   const lib = ffi.load("/usr/lib/libobjc.A.dylib");
   const send = (result, ...args) =>
     lib.func("objc_msgSend", result, ["void *", "void *", ...args]);
-  const Box = ffi.struct("JiwaNotchBox", {
+  const Box = ffi.struct("MJNotchBox", {
     a: "double",
     b: "double",
     c: "double",

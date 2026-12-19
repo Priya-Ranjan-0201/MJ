@@ -193,7 +193,7 @@ class Updates {
     const response = await this.request(catalog, {
       headers: {
         Accept: "application/vnd.github+json",
-        "User-Agent": "Jiwa-update-check",
+        "User-Agent": "MJ-update-check",
       },
       redirect: "error",
       signal: AbortSignal.timeout(12000),

@@ -7,7 +7,7 @@ const wait = require("node:timers/promises").setTimeout;
 app.setPath(
   "userData",
   require("node:fs").mkdtempSync(
-    require("node:path").join(require("node:os").tmpdir(), "jiwa-native-"),
+    require("node:path").join(require("node:os").tmpdir(), "mj-native-"),
   ),
 );
 setTimeout(() => app.exit(1), 10000).unref();
