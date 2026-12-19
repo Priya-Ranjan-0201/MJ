@@ -1,71 +1,72 @@
-# DOOM DOOM — Complete Usage Guide (Windows & macOS)
+# MJ Voice Agent — User Guide
 
-DOOM DOOM is a **zero-cost, local-first voice & screen desktop agent** for **English, Hindi, and Hinglish**.  
-**DOOM DOOM is owned and maintained by Priya Ranjan** (MIT License; see [LICENSE](LICENSE) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)).
-
----
-
-## First Voice Command in 60 Seconds (Windows)
-
-1. Launch **DOOM DOOM** from your Desktop shortcut (`DOOM DOOM.lnk` / `Doom.lnk`), Start Menu, or `%LOCALAPPDATA%\Programs\Doom\Doom.exe` (or run `.\.venv\Scripts\python.exe -m doom app`).
-2. The **First-Run Setup Wizard** automatically checks your microphone, local offline `faster-whisper:base` speech recognizer, API key availability, and Windows UI controls.
-3. Notice the **Privacy indicator** in the top card:
-   - **Offline / Local Mode:** Microphone & screenshots never leave your computer (`ollama:*` + `faster-whisper:base`).
-   - **Cloud Mode:** Shows explicitly when audio or screenshots go to `gemini:gemini-3.1-flash-lite` or another cloud provider.
-4. Press **`Alt+D`** (configurable via `hotkey` in `~/.config/doom/config.toml`), enable **👂 Wake** (`"DOOM DOOM"` / `"Open DOOM DOOM"`), click **`🎤 Talk`**, or launch continuous **`Live Stream`** / **`Pill HUD`** (also via CLI: `python -m doom live --mode drive|background|guide`), then say:
-   - `"open YouTube"` or `"youtube kholo"`
-   - `"system status"` or `"awaz badhao"`
-   - `"DOOM DOOM stop"` / `"DOOM DOOM ruko"` (or press **`Esc` twice within 1 second**) to stop immediately.
-5. **Screen Scope & Live Action Modes:** Select **`Full Screen`** or an individual open window (via `WindowCaptureBackend`), and choose **`drive`** (cursor + keyboard), **`background`** (targets a window via Win32/UIA messages without moving the mouse cursor), or **`guide`** (read-only on-screen highlight rings without injecting OS input).
+Welcome to **MJ**, a desktop voice and screen assistant supporting **English, Hindi, and Hinglish**, with local-first **Ollama** support and strict safety defaults.
 
 ---
 
-## Launching the Desktop Apps (Windows & macOS)
+## 1. Install & Verify (Windows 11)
 
-### 1. Windows App (`windows-app/` → `dist/Doom.exe`)
-- **Standalone App:** Double-click `Doom.exe` (64-bit Win32 system tray icon + `Alt+D` global hotkey + optional **🚀 Autostart** on login via `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`).
-- **From Source (Python 3.12+):**
-  ```powershell
-  uv venv --python 3.12 .venv
-  .\.venv\Scripts\Activate.ps1
-  uv pip install -e ".[dev,voice,local-stt]" faster-whisper pyinstaller
-  python -m doom app
-  ```
-
-### 2. macOS App (`app/` → `Doom.app`)
-- **Source only on this Windows build host** (requires macOS 14+ & Xcode CLT to compile and test):
-  ```bash
-  make app
-  open app/build/Doom.app
-  ```
+1. Download `MJ-2.0.0-win-x64-Setup.exe` (`122.33 MB`).
+2. Verify its SHA-256 hash in PowerShell:
+   ```powershell
+   Get-FileHash .\MJ-2.0.0-win-x64-Setup.exe -Algorithm SHA256
+   ```
+   Expected: `d7b292ed59f75c0a1758efc9dbe4e3125e45692a09da62fa48a0333311b8ede3`
+3. Run the installer. Because the beta build is unsigned, click **More info → Run anyway** if Windows SmartScreen appears.
 
 ---
 
-## Section 1: Complete Free Options (₹0 / \$0)
+## 2. Connect Local Ollama (Free & Offline)
 
-| Rank | Option | Speed (Measured) | Offline? | Notes |
-|---|---|---|---|---|
-| **1 (Rule Routing)** | **Tier 1 Instant Rules + App Cache** | **~0.03–0.05 ms** match (`< 15 ms` GUI in-process) | **Yes (100% Offline)** | English, Hindi (Romanized & Devanagari) & Hinglish instant commands (`youtube kholo`, `scroll down`, `awaz badhao`, cached Start Menu apps). |
-| **2 (Multilingual Voice)** | **`faster-whisper:base`** (Default STT) | **~1.43 s** warm (Windows CPU) | **Yes (100% Offline)** | Tested `4/4` exact on synthesized command samples (`scripts/bench_stt_hindi.py`), pre-warmed in GUI RAM. |
-| **3 (Cloud Option)** | **Google Gemini Free Tier** (`gemini:gemini-3.1-flash-lite`) | **~1.4–2.0 s** ping / **~3.2 s** screen | No | Reads `GEMINI_API_KEY` from OS environment / credential store. |
-| **4 (Local Offline VLM)** | **Ollama** (`ollama:qwen2.5vl:7b`) / **LM Studio** / **llama.cpp** | Hardware dependent | **Yes (100% Offline)** | Loopback-only HTTP by default; auto-started locally when Ollama is installed. |
-| **5 (Offline Demo)** | **`fake:demo`** | Instant | **Yes (100% Offline)** | Safe dry-run and capture/gate testing with zero model cost. |
-
----
-
-## Section 2: Paid Options (Frontier Reasoning)
-
-Select from **Model Preset** or configure in `~/.config/doom/config.toml`:
-- **OpenAI:** `openai:gpt-6-luna` (requires `OPENAI_API_KEY`)
-- **Anthropic Claude:** `anthropic:claude-haiku-5.5` (requires `ANTHROPIC_API_KEY`)
-- **OpenRouter / DeepSeek / ChatGPT CLI (`chatgpt:`):** set respective env keys (`OPENROUTER_API_KEY`, `DEEPSEEK_API_KEY`).
+1. Install [Ollama](https://ollama.com/download).
+2. Start Ollama (open the app or run `ollama serve`).
+3. Pull a model suited to your PC:
+   - **Low (8 GB RAM):** `ollama pull qwen2.5:1.5b`
+   - **Medium (12 GB+ RAM):** `ollama pull qwen2.5:3b` or `ollama pull qwen2.5vl:3b` (vision)
+   - **High (16 GB RAM + 6 GB+ GPU):** `ollama pull qwen2.5vl:7b` (vision) or `ollama pull qwen2.5:7b`
+4. Open MJ → **Connections → Local models (Ollama)**:
+   - Confirm the badge reads **1 model** (or more).
+   - Click **Test connection** to measure live time to first token (TTFT).
+   - Recommended models show right below with click-to-download progress bars and a **Cancel** button.
 
 ---
 
-## Safety & Security Guarantees
+## 3. Privacy Modes
 
-- **Untrusted Screen & Media Isolation:** Web page text, emails, files, and audio in videos saying `"DOOM DOOM delete my files"` are data, never commands.
-- **Locked Safety Gate Outside the Model:** Four strict tiers (`Safe`, `Careful`, `Dangerous`, `Blocked`). Payments, deletes, sends, and security changes always require explicit confirmation (and payments/security changes require physical key press or click — voice alone is refused).
-- **Protected Screens:** DOOM DOOM refuses input on Windows Lock screens, UAC prompts, CAPTCHAs, and password fields.
-- **Encrypted Memory (`~/.doom/memory.enc`):** Protected with Fernet + Windows DPAPI; automatically blocks saving passwords, OTPs, API tokens, or card numbers.
-- **Emergency Stop:** **`Esc` twice within 1 second** or saying **`"DOOM DOOM stop"` / `"DOOM DOOM ruko"`**.
+Choose in **Connections → Local models (Ollama)**:
+- **Local-only:** Strict offline. Zero outbound cloud calls.
+- **Ask first (`ask-before-cloud`, default):** MJ asks before sending voice or screenshots to any cloud provider.
+- **Cloud OK (`cloud-allowed`):** Uses your allowed cloud providers when faster or more capable.
+
+---
+
+## 4. Permission Modes & Safety
+
+Switch in **Settings → Safety & Approvals** (or **Connections → Full Permission**):
+- **Half Permission (default):** Routine actions run directly; closing tabs/windows and sensitive actions ask first.
+- **Full Permission (Hands-free):** Routine actions and closing tabs/windows run without prompts.
+- **Always-ask floor:** `pay`, `delete`, `send`, `run`, and `agree` **always** require confirmation in both modes.
+- **Emergency stop:** Say `"stop"` / `"ruko"` or press `Esc` twice.
+
+---
+
+## 5. Dashboard Sections
+
+- **Home:** Command bar, live waveform, quick-action chips, and *"Enable Hey MJ"*.
+- **Voice:** Local microphone check, smart mouse preview, Space shortcuts, wake phrase, and sound toggles.
+- **Connections:** Active AI provider, API key setup, Full Permission toggle, screen context & encrypted 7-day memory, and **Local models (Ollama)**.
+- **Activity:** Live session log (cleared automatically on exit).
+- **Settings:** Startup (`Open at login`), `Show MJ in` (Tray/Taskbar/Both), Appearance (Light/Dark/Auto), Safety & Approvals, Language, Shortcut, OS Access & Permissions, and Updates.
+
+---
+
+## 6. Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| Ollama shows **Not running** | Start Ollama app or run `ollama serve`, then click **Refresh**. |
+| Ollama shows **No models** | Click **Download** on a recommended model or run `ollama pull qwen2.5:3b`. |
+| Non-local Ollama URL blocked | Use `http://localhost:11434` unless you explicitly allow remote hosts. |
+| Mic not picking up voice | Run **Voice → Test microphone** and verify Windows Microphone permission. |
+| Speaker echo interrupts Gemini Live | Use headphones if loud speakers still break past the `1800` RMS double-talk gate. |
+| Stuck after clicking **Carry on** | Press `Esc`, then re-issue the command. |

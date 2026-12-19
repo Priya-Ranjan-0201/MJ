@@ -1,29 +1,43 @@
-# DOOM DOOM Ultimate Build Milestone Plan (`PLAN.md`)
+# DOOM DOOM 2.0 Architecture & Port Plan (`docs/dev/PLAN.md`)
 
-**Owner & Maintainer:** Priya Ranjan  
-**Rule:** Reuse working code in `src/doom/`. Build one milestone at a time, run tests, report real measured output, and stop for owner confirmation before advancing.
-
----
-
-## Milestone Status
-
-| # | Milestone | Goal & Concrete Changes (Reusing Existing Modules) | Acceptance Gate | Status |
-|---|---|---|---|---|
-| **M0** | Docs & Audit Baseline | Align `AUDIT.md`, `PLAN.md`, `FEATURE_MAP.md`, and `DECISIONS.md` to actual repo state and Ultimate Build Prompt (Parts 1–4). | Owner approves M0 before code changes. | **APPROVED** |
-| **M1** | Event Bus & `SPEED_REPORT.md` | Add lightweight timestamped in-process event bus (`src/doom/bus.py`) recording `speech_end -> endpoint -> text_final -> route -> model_first_token -> action_start -> action_done -> first_sound`. Produce baseline `SPEED_REPORT.md` on 54 EN/HI/Hinglish commands (median & p95 per stage, top 3 bottlenecks). Add CI speed regression check (>10% median slowdown fails). | `SPEED_REPORT.md` written with real timings; `doom bench` + regression test pass. | **DONE** |
-| **M2** | Voice, Adaptive Endpointing & Hinglish WER | Added `AudioRingBuffer` pre-roll + `adaptive_hangover_ms` (`src/doom/audio/vad.py`), 3-engine STT WER benchmark (`scripts/bench_stt_wer.py`), and wake-word false-trigger soak (`scripts/bench_wake_soak.py`). | `7/7` wake, `5/5` stop, `0/20` false triggers; 3 engines measured (`tiny` `814 ms`, `base` `1369.6 ms`, `whisper:small` ONNX `1627.5 ms`, `0.0%` WER on synthesized set). | **DONE** |
-| **M3** | Strict JSON Action Schema & Rules Lane | Added `src/doom/actions_schema.py` validating Part 3.4 fields — ignores model-supplied `risk`, enforces `SafetyGate` risk, rejects unknown types/traversal/shell injection. | `100%` safe-lane (`54/54`), schema tamper tests pass. | **DONE** |
-| **M4** | Perception, Sensitive-Window Guard & Verifier | Added `is_sensitive_window`, `blur_sensitive_regions`, and `is_window_elevated` in `src/doom/privacy.py`; checked 7 open Windows windows. | Blurring & detection tests pass; 20-app automated GUI matrix remains open for manual QA. | **DONE (core)** |
-| **M5** | Hardware Tiering & Idle Model Unload | Added `src/doom/hw_tier.py` (`classify_tier`, `detect_hardware_tier`, `IdleModelManager`). Detected `high` (`12` CPUs, `15.2 GB`, GPU=`True`). | Tier & idle unload tests pass. | **DONE** |
-| **M6** | Instant Audio Ack, Cached Phrases & Debug Timing HUD | Added `src/doom/audio/cache_phrases.py` (`ack_tone.wav`, `done.wav`, `stopped.wav`, `ok.wav`, `winsound` async play in `93.78 ms`) and debug timing strip in `LiveCompanionPill`. | Valid RIFF WAV test + live chime dispatch pass. | **DONE** |
-| **M7** | Memory, Routines, Teach Mode & Undo Tests | Verified `EncryptedMemoryStore` CRUD (`add`, `list_entries`, `edit`, `delete`, OTP guard), `RoutineStore`, `TeachRecorder`, `safe_write_file` backup, and `safe_move_file` undo in `tests/test_m2_to_m8.py`. | All CRUD + rollback tests pass. | **DONE** |
-| **M8** | Expanded Security Attacks & Wizard Self-Tests | Fixed `SafetyGate.check()` voice-only payment/security refusal when `v.action == "confirm"`; added email/doc/window-title injection, path traversal, malicious plugin, risk-tampering, and spoofed-voice tests; added screen-capture, UIA & hardware-tier checks to Setup Wizard. | All attack tests pass with zero safety weakening. | **DONE** |
-| **M9** | Release Hardening & Rebuilt Installer | Rebuilt & installed `Doom.exe` with all M1–M8 modules, re-ran full pytest, `doom bench speed` regression guard, `doom bench trilingual`, and `scripts/ci/gate.py`. | Ready for owner approval before external publish. | **DONE** |
+**Date:** `2026-12-20`  
+**Base:** `AryaBandhu/jiwa` `v0.8.0` at commit `8ce5784b93d13d0a112bca8b5a330ebc5e1358a5` (MIT), itself built on **Opensky** by Saad Kamal and contributors (MIT).  
+**1.x Source:** `Priya-Ranjan-0201/Doom-Doom` (MIT, based on **Freefall** by Walid Boulanouar / Freefall contributors, MIT).
 
 ---
 
-## Non-Negotiable Constraints
-1. **Safety Gate stays outside every model** — never weaken it for speed or tests.
-2. **Product branding is strictly `DOOM DOOM`** (zero competitor comparisons in UI, README, GUIDE, or website; keep `doom` / `doom_act` code identifiers unchanged).
-3. **Never invent numbers** — report only what actually ran, with machine/model/date, and list what could not be tested.
-4. **Ask before deleting files, adding paid services, or publishing externally.**
+## 1. Jiwa Architecture Overview (Base Codebase)
+
+| Layer | Key Files | Responsibility |
+| --- | --- | --- |
+| **Main Process** | `app/main.js` (4,107 LOC) | Electron lifecycle, IPC handlers, tray/window management, provider routing, command execution |
+| **Preload Bridges** | `app/preload.js`, `app/jiwa-preload.js`, `app/island-preload.js`, `app/setup-preload.js`, `app/menu-preload.js`, `app/pulse-preload.js`, `app/controls/review-preload.js` | Context-isolated IPC bridges between renderers and main process |
+| **Windows / UI** | `app/jiwa.html/js/css` (Dashboard), `app/bar.html/js/css` (Floating Bar), `app/island.html/js/css` (Mac Notch), `app/setup.html/js/css` (Wizard), `app/overlay.html/js` (Pointer Preview), `app/tokens.css`, `app/brand.css` | Light/dark themes, Ctrl+Space floating bar, animated status cards, Smart mouse pointer |
+| **Providers & Live** | `app/providers.js`, `app/gemini.js`, `app/gemini-wire.js`, `app/realtime.js`, `app/openai.js`, `app/openrouter.js`, `app/deepseek.js`, `app/vercel.js`, `app/trustedrouter.js`, `app/codex.js`, `app/local-vision.js`, `app/minicpm.js` | Gemini Live WS (`1 fps` change-gated `ScreenStream`), OpenAI Realtime, OpenRouter, custom OpenAI-compatible gateway, Ollama/LM Studio |
+| **Wake Word & Speech** | `app/wake.js`, `app/wake.json`, `app/wake.ps1`, `app/speech.js`, `app/whisper.js`, `app/local-services.js`, `app/on-device.js`, `app/double-space.js` | Windows `System.Speech` wake grammar (`>=0.85` act, `0.76-0.85` unsure), local `whisper-server` (`ggml-base-q5_1.bin`), double-Space shortcut |
+| **Hinglish & Commands** | `app/hinglish.js`, `app/jiwa-commands.js`, `app/commands.js`, `app/desktop-voice.js`, `app/task-plan.js`, `app/workspace.js`, `app/workflows.js` | Devanagari transliteration, Hinglish verbs, 8-step ordered plans, 2–4 window grids, monitor targeting, swap/undo, `{{field}}` JSON workflows |
+| **Controls & Guard** | `app/controls/windows.js`, `app/controls/mac.js`, `app/controls/linux.js`, `app/controls/map.js`, `app/controls/guard.js`, `app/controls/cost.js`, `app/desktop-state.js`, `app/browser-tabs.js`, `app/window-control.js` | Background PowerShell/.NET UIA worker, `findApp`/`findSite` reuse, ordinal targeting, `tesseract-wasm` OCR, review modes & keyword risk check |
+| **Memory & Privacy** | `app/context-memory.js`, `app/journal.js`, `app/analytics.js`, `app/updates.js`, `app/permissions.js` | 16-entry session memory (optional 7-day OS-encrypted), opt-in isolated GA4 (removed/disabled in 2.0), `electron-updater` |
+| **Headless Runner** | `app/headless/{cli,runner,capture,approve,open,target}.js` | CLI/scripted execution engine with approval and screenshot tests |
+| **Packaging / CI** | `package.json`, `packaging/entitlements.mac.plist`, `.github/workflows/release.yml`, `scripts/verify-*.js` | electron-builder NSIS/ZIP/DMG, update manifest verification |
+
+---
+
+## 2. DOOM DOOM 1.x Components to Port (Phase 4)
+
+| Component (from 1.x) | Target in 2.0 (JS/Node) | Priority |
+| --- | --- | :---: |
+| `SafetyGate` (`safe`/`careful`/`dangerous`/`blocked`, default ON, hands-free banner + reset, `always_confirm_reason`, voice-only block on pay/security, `Esc×2` + stop under `300 ms`) | `app/controls/doom-safety.js` + `app/controls/guard.js` + `app/controls/cost.js` (add Romanized Hinglish risk keywords!) | **P0 (Required)** |
+| Attack suite (`14` scenarios + `33` confirmations/decider fail-closed checks) | `test/doom-safety-attacks.test.js` | **P0 (Required)** |
+| Layered EN/HI/Hinglish router (`intent_layers.py` — test head-to-head vs Jiwa on frozen held-out set first!) | `app/intent-layers.js` (only wire if it beats Jiwa on frozen held-out v2) | **P1** |
+| Frozen held-out benchmark + SHA-256 CI guard + regression guard | `benchmarks/doom/`, `scripts/check-heldout-freeze.js`, `scripts/bench-routing.js` | **P1** |
+| Secret redaction (`redact.py`) & provider-notice / privacy controls | `app/redact.js` + `app/context-memory.js` | **P1** |
+| Stage timing breakdown (`wake`, `endpoint`, `stt`, `route`, `model`, `action`, `sound`) | `app/stage-timer.js` | **P2** |
+| Hardware tier check (`hw_tier.py`) & offline mode guide | `app/hw-tier.js` | **P2** |
+
+---
+
+## 3. Session Plan
+- **Session 1 (current):** Phase 0 (`PLAN.md`, `FEATURE_PARITY.md`), Phase 0.5 (`OWNERSHIP.md`), Phase 1 (base on Jiwa `8ce5784b`, `LICENSE`, `THIRD_PARTY_NOTICES.md`, baseline `npm ci` + `npm test`), Phase 2 (rebrand `"Jiwa"` → `"DOOM DOOM"`, replace identifiers/logo/analytics/publish targets, rerun full tests).
+- **Session 2:** Phase 3 (full feature parity verification + `FEATURE_PARITY.md` updates).
+- **Session 3:** Phases 4–7 (port DOOM DOOM 1.x safety gate, attack tests, frozen held-out comparison, Hindi/Hinglish tests, speed timers, docs, name check, release prep).

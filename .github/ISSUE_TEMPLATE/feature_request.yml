@@ -1,6 +1,6 @@
-name: Feature Request
-description: Propose a new workflow, UI improvement, or safety enhancement
-labels: ["enhancement"]
+name: Feature request
+description: Suggest an improvement for MJ Voice Agent
+labels: [enhancement]
 body:
   - type: textarea
     id: problem
@@ -14,11 +14,9 @@ body:
       label: Proposed behavior
     validations:
       required: true
-  - type: dropdown
-    id: risk
+  - type: checkboxes
+    id: safety
     attributes:
-      label: Safety action level
+      label: Safety check
       options:
-        - Safe (read-only, open app, scroll)
-        - Careful (edit/move files, undoable settings)
-        - Dangerous (delete, send, pay, install — requires confirmation)
+        - label: Keeps confirmations on for pay, delete, send, run, and agree

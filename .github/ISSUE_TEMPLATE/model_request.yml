@@ -1,26 +1,22 @@
-name: Model Request
-description: Request support for a local or cloud LLM / STT / TTS model
-labels: ["model-request", "help wanted"]
+name: Model / Ollama recommendation
+description: Suggest or report results for a local Ollama or cloud model
+labels: [ollama]
 body:
   - type: input
     id: model
     attributes:
-      label: Provider and model name
-      placeholder: "e.g., ollama:qwen3-vl:8b"
+      label: Exact model name (e.g. qwen2.5vl:7b)
     validations:
       required: true
   - type: input
-    id: license
+    id: hardware
     attributes:
-      label: Model license & source URL
+      label: Machine specs (CPU, GPU/VRAM, RAM, OS)
     validations:
       required: true
-  - type: dropdown
-    id: kind
+  - type: textarea
+    id: results
     attributes:
-      label: Model type
-      options:
-        - Local vision/planner (offline)
-        - Local STT (speech-to-text)
-        - Local TTS (text-to-speech)
-        - Cloud API (user brings own key)
+      label: Output of `node scripts/mj-models.js check`
+    validations:
+      required: true

@@ -1,23 +1,39 @@
-.venv/
-__pycache__/
-*.pyc
+# Dependencies and build output
+node_modules/
+dist/
+release/
+out/
+vendor/
+coverage/
+
+# Secrets: never commit keys, tokens or certificates
 .env
 .env.*
-!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.cer
+*.mobileprovision
+secrets.json
+credentials.json
+
+# Per-user app data (API keys live here, encrypted, outside the repo)
+preferences.json
+preferences.json.*
+
+# Archives and logs
+*.zip
+*.7z
 *.log
-runs/
-.scratch/
-.tools/
-clients/windows/packaging/out/
+npm-debug.log*
+
+# OS and editor files
 .DS_Store
-*.egg-info/
-build/
-dist/
-models/
-*.onnx
-*.enc
-memory.key
-.doom/
-private/
-.pytest_cache/
-*.sqlite
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+__pycache__/
+
+jiwa-tests.txt
