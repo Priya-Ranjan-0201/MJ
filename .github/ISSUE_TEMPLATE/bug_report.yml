@@ -1,0 +1,26 @@
+name: Bug Report
+description: Report a bug in DOOM DOOM 2.0
+title: "[bug] "
+labels: ["bug"]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      placeholder: "2.0.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating System
+      options: ["Windows 11", "Windows 10", "macOS (Apple silicon)"]
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Steps to reproduce & output
+      description: Redact any API keys or personal paths.
+    validations:
+      required: true

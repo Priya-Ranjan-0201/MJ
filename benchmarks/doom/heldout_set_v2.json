@@ -1,0 +1,1262 @@
+[
+  {
+    "language": "english",
+    "text": "hey could you open reddit for a sec",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "english",
+    "text": "um fire up wikipedia please",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "english",
+    "text": "start amazon app",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "english",
+    "text": "launch google drive right away",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "english",
+    "text": "bring up maps",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "english",
+    "text": "pull up netflix please",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "english",
+    "text": "open chatgpt tab",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "english",
+    "text": "would you open my whatsapp",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "english",
+    "text": "kindly start github",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "english",
+    "text": "plz fire up calc",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "english",
+    "text": "open chrom browser",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "english",
+    "text": "can u open notpad",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "english",
+    "text": "bring up spotfy",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "english",
+    "text": "hey launch termnal",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "english",
+    "text": "show the camera please",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "english",
+    "text": "open up setings",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "english",
+    "text": "scroll down six notches",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "english",
+    "text": "scroll up two times",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "english",
+    "text": "go upwards slightly",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "english",
+    "text": "move downwards a little",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "english",
+    "text": "scroll all way up to the start",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "english",
+    "text": "jump straight to the end of page",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "english",
+    "text": "please create another tab",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "english",
+    "text": "switch onto the next tab",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "english",
+    "text": "flip back to prior tab",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "english",
+    "text": "reload this open tab",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "english",
+    "text": "do a quick page refresh",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "english",
+    "text": "take browser backwards",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "english",
+    "text": "move browser forward",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "english",
+    "text": "restore default zoom level",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "english",
+    "text": "zoom in slightly please",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "english",
+    "text": "zoom out slightly",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "english",
+    "text": "make speaker louder",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "english",
+    "text": "turn the sound down",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "english",
+    "text": "silence speakers quickly",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "english",
+    "text": "unmute my sound please",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "english",
+    "text": "resume playing the song",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "english",
+    "text": "pause this track right now",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "english",
+    "text": "skip to next song please",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "english",
+    "text": "return to previous track",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "english",
+    "text": "capture a screen snapshot",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "english",
+    "text": "grab a quick ss",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "english",
+    "text": "minimize current window",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "english",
+    "text": "maximize this window please",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "english",
+    "text": "clear screen and show desktop",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "english",
+    "text": "what's the clock showing",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "english",
+    "text": "give me current time please",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "english",
+    "text": "read today's date out",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "english",
+    "text": "what day of week is it",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "english",
+    "text": "show laptop charge status",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "english",
+    "text": "check my ram and cpu status",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "english",
+    "text": "open bluetooth quick settings",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "english",
+    "text": "open wifi panel",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "english",
+    "text": "turn brightness higher",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "english",
+    "text": "dim brightness down",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "english",
+    "text": "copy selected text",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "english",
+    "text": "paste text here",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "english",
+    "text": "undo my last action",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "english",
+    "text": "search for fastapi async docs",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "english",
+    "text": "explain the difference between threads and asyncio tasks",
+    "expect_match": false,
+    "expected_intent": "complex"
+  },
+  {
+    "language": "english",
+    "text": "summarize the blog post currently visible",
+    "expect_match": false,
+    "expected_intent": "complex"
+  },
+  {
+    "language": "english",
+    "text": "compare pricing tiers on these two open web tabs",
+    "expect_match": false,
+    "expected_intent": "complex"
+  },
+  {
+    "language": "english",
+    "text": "draft a polite follow up to the recruiter email",
+    "expect_match": false,
+    "expected_intent": "complex"
+  },
+  {
+    "language": "english",
+    "text": "why is my docker build failing on step four",
+    "expect_match": false,
+    "expected_intent": "complex"
+  },
+  {
+    "language": "english",
+    "text": "extract key dates from this contract pdf",
+    "expect_match": false,
+    "expected_intent": "complex"
+  },
+  {
+    "language": "english",
+    "text": "review the open pull request and suggest edge cases",
+    "expect_match": false,
+    "expected_intent": "complex"
+  },
+  {
+    "language": "english",
+    "text": "calculate total travel expenses from my receipts",
+    "expect_match": false,
+    "expected_intent": "complex"
+  },
+  {
+    "language": "english",
+    "text": "translate this hindi paragraph into crisp english",
+    "expect_match": false,
+    "expected_intent": "complex"
+  },
+  {
+    "language": "english",
+    "text": "write a release announcement from these notes",
+    "expect_match": false,
+    "expected_intent": "complex"
+  },
+  {
+    "language": "english",
+    "text": "tell me which slide has the revenue forecast chart",
+    "expect_match": false,
+    "expected_intent": "complex"
+  },
+  {
+    "language": "hindi",
+    "text": "कृपया अमेज़न खोलें",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hindi",
+    "text": "विकिपीडिया शुरू करो",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hindi",
+    "text": "ड्राइव खोल दो ना",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hindi",
+    "text": "मैप्स दिखाओ",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hindi",
+    "text": "रेडिट चला दो",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hindi",
+    "text": "नेटफ्लिक्स चालू करो",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hindi",
+    "text": "चैटजीपीटी खोलना",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hindi",
+    "text": "टर्मिनल शुरू कर दो",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hindi",
+    "text": "कैमरा ऑन करो",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hindi",
+    "text": "कृपया ब्राउज़र खोल दो",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hindi",
+    "text": "यूट्यूब लगाओ",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hindi",
+    "text": "गिटहब चला दो भाई",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hindi",
+    "text": "स्पॉटिफाई खोल देना",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hindi",
+    "text": "कैलकुलेटर ओपन करो",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hindi",
+    "text": "नोटपैड चालू कर दो",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hindi",
+    "text": "सेटिंग खोल देना",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hindi",
+    "text": "दो बार ऊपर स्क्रॉल करो",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hindi",
+    "text": "चार बार नीचे जाओ",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hindi",
+    "text": "थोड़ा ऊपर की ओर चलो",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hindi",
+    "text": "थोड़ा नीचे की ओर ले जाओ",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hindi",
+    "text": "पेज के सबसे ऊपर पहुंचो",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hindi",
+    "text": "पेज के बिल्कुल नीचे चलो",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hindi",
+    "text": "कृपया नया टैब शुरू करो",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hindi",
+    "text": "दूसरे टैब में जाओ",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hindi",
+    "text": "पिछले वाले टैब पर लौटो",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hindi",
+    "text": "इस पेज को ताज़ा करो",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hindi",
+    "text": "ब्राउज़र फिर से लोड करो",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hindi",
+    "text": "एक कदम पीछे जाओ",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hindi",
+    "text": "एक कदम आगे बढ़ो",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hindi",
+    "text": "ज़ूम सामान्य कर दो",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hindi",
+    "text": "स्क्रीन ज़ूम इन करो",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hindi",
+    "text": "स्क्रीन ज़ूम आउट करो",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hindi",
+    "text": "स्पीकर की आवाज़ तेज करो",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hindi",
+    "text": "साउंड थोड़ा धीमा कर दो",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hindi",
+    "text": "सिस्टम आवाज़ बंद कर दो",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hindi",
+    "text": "म्यूट हटा दो",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hindi",
+    "text": "गाना फिर से चालू करो",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hindi",
+    "text": "म्यूजिक थोड़ी देर रोको",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hindi",
+    "text": "अगला गाना बदलो",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hindi",
+    "text": "पिछला ट्रैक चलाओ",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hindi",
+    "text": "कृपया स्क्रीनशॉट खींच लो",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hindi",
+    "text": "तस्वीर ले लो स्क्रीन की",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hindi",
+    "text": "इस विंडो को नीचे छुपा दो",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hindi",
+    "text": "विंडो पूरी बड़ी करो",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hindi",
+    "text": "सीधे डेस्कटॉप दिखा दो",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hindi",
+    "text": "घड़ी में क्या बजा है",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hindi",
+    "text": "अभी का समय बताइए",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hindi",
+    "text": "आज कौन सी तिथि है",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hindi",
+    "text": "आज क्या वार है",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hindi",
+    "text": "बैटरी चार्ज कितना है",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hindi",
+    "text": "कंप्यूटर स्थिति दिखाओ",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hindi",
+    "text": "वाईफाई पैनल दिखा दो",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hindi",
+    "text": "ब्लूटूथ सेटिंग दिखाओ",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hindi",
+    "text": "स्क्रीन चमक बढ़ा दो",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hindi",
+    "text": "चमक थोड़ी कम कर दो",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hindi",
+    "text": "ये कॉपी कर दो",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hindi",
+    "text": "यहाँ पेस्ट कर दो",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hindi",
+    "text": "पिछला काम अनडू करो",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hindi",
+    "text": "गूगल पर जयपुर ट्रेन खोजो",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hindi",
+    "text": "इस लंबे लेख के मुख्य विचार संक्षेप में लिखो",
+    "expect_match": false,
+    "expected_intent": "complex"
+  },
+  {
+    "language": "hindi",
+    "text": "मेरे पुराने बिल जोड़कर कुल रकम बताओ",
+    "expect_match": false,
+    "expected_intent": "complex"
+  },
+  {
+    "language": "hindi",
+    "text": "स्क्रीन पर मौजूद ग्राफ का विश्लेषण करो",
+    "expect_match": false,
+    "expected_intent": "complex"
+  },
+  {
+    "language": "hindi",
+    "text": "इस जावास्क्रिप्ट त्रुटि को ठीक करने का तरीका बताओ",
+    "expect_match": false,
+    "expected_intent": "complex"
+  },
+  {
+    "language": "hindi",
+    "text": "दोनों प्रस्तावों में कौन सा बेहतर है समझाओ",
+    "expect_match": false,
+    "expected_intent": "complex"
+  },
+  {
+    "language": "hindi",
+    "text": "छुट्टी के लिए एक विनम्र आवेदन लिख दो",
+    "expect_match": false,
+    "expected_intent": "complex"
+  },
+  {
+    "language": "hindi",
+    "text": "इस मीटिंग रिकॉर्डिंग से काम की सूची निकालो",
+    "expect_match": false,
+    "expected_intent": "complex"
+  },
+  {
+    "language": "hindi",
+    "text": "प्रोडक्ट पेज की रेटिंग और शिकायतों की तुलना करो",
+    "expect_match": false,
+    "expected_intent": "complex"
+  },
+  {
+    "language": "hindi",
+    "text": "इस ईमेल थ्रेड का छोटा उत्तर तैयार करो",
+    "expect_match": false,
+    "expected_intent": "complex"
+  },
+  {
+    "language": "hindi",
+    "text": "इस कोड में मेमोरी लीक कहाँ हो सकती है बताओ",
+    "expect_match": false,
+    "expected_intent": "complex"
+  },
+  {
+    "language": "hindi",
+    "text": "मेरे डाउनलोड किए दस्तावेज़ों का विषयवार सारांश दो",
+    "expect_match": false,
+    "expected_intent": "complex"
+  },
+  {
+    "language": "hinglish",
+    "text": "plz amazon khol dena",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hinglish",
+    "text": "reddit chalu kar",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hinglish",
+    "text": "netflix open krdo yaar",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hinglish",
+    "text": "wikipedia chala do",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hinglish",
+    "text": "maps dikha do zara",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hinglish",
+    "text": "drive open kro bhai",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hinglish",
+    "text": "chatgpt khol de",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hinglish",
+    "text": "github open kr",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hinglish",
+    "text": "yt chala de",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hinglish",
+    "text": "spotify start kro",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hinglish",
+    "text": "camera khol do",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hinglish",
+    "text": "termnal open kro",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hinglish",
+    "text": "calc open krna",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hinglish",
+    "text": "notepd start kro",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hinglish",
+    "text": "chrm khol de",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hinglish",
+    "text": "seting open krdo",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hinglish",
+    "text": "do baar upar scroll",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hinglish",
+    "text": "char baar neeche scroll",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hinglish",
+    "text": "thoda upr le chalo",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hinglish",
+    "text": "thoda nichy lao",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hinglish",
+    "text": "ekdam upar pahunchao",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hinglish",
+    "text": "poora neeche le jao",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hinglish",
+    "text": "zara naya tab banao",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hinglish",
+    "text": "agle tab pe chalo",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hinglish",
+    "text": "pichhla tab wapas dikhao",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hinglish",
+    "text": "page rfrsh krdo",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hinglish",
+    "text": "browser dobara load kro",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hinglish",
+    "text": "peeche jao ek page",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hinglish",
+    "text": "aage chalo browser me",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hinglish",
+    "text": "zoom normal kr de",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hinglish",
+    "text": "thoda zoom in kro",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hinglish",
+    "text": "thoda zoom out kro",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hinglish",
+    "text": "awaaz tez krdo",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hinglish",
+    "text": "sound dheema kro",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hinglish",
+    "text": "speaker mute krdo",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hinglish",
+    "text": "audio unmute krde",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hinglish",
+    "text": "music resume kro",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hinglish",
+    "text": "song pause kr de",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hinglish",
+    "text": "skip krdo next gaana",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hinglish",
+    "text": "last track chala do",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hinglish",
+    "text": "ek screnshot le lo",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hinglish",
+    "text": "snap lelo screen ka",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hinglish",
+    "text": "current window minimize kro",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hinglish",
+    "text": "window poora maximize krdo",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hinglish",
+    "text": "desktop show krdo",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hinglish",
+    "text": "clock me time kya hai",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hinglish",
+    "text": "abhi waqt batao",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hinglish",
+    "text": "aaj ki tareekh kya h",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hinglish",
+    "text": "aaj ka din batao",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hinglish",
+    "text": "laptop charge kitna bacha",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hinglish",
+    "text": "cpu ram status dikhao",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hinglish",
+    "text": "wifi panel khol do",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hinglish",
+    "text": "bluetooth settings dikhao",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hinglish",
+    "text": "screen brightness tez kro",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hinglish",
+    "text": "brightness dheema krdo",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hinglish",
+    "text": "selected text copy kro",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hinglish",
+    "text": "idhar paste krdo",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hinglish",
+    "text": "last action undo krde",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hinglish",
+    "text": "google pe python course khojo",
+    "expect_match": true,
+    "expected_intent": "cmd"
+  },
+  {
+    "language": "hinglish",
+    "text": "ye jo pdf khuli hai uska short summary nikal do",
+    "expect_match": false,
+    "expected_intent": "complex"
+  },
+  {
+    "language": "hinglish",
+    "text": "last week ke gmail invoices check krke sum batao",
+    "expect_match": false,
+    "expected_intent": "complex"
+  },
+  {
+    "language": "hinglish",
+    "text": "is traceback ko debug krke root cause samjhao",
+    "expect_match": false,
+    "expected_intent": "complex"
+  },
+  {
+    "language": "hinglish",
+    "text": "dono phone specs compare karke verdict batao",
+    "expect_match": false,
+    "expected_intent": "complex"
+  },
+  {
+    "language": "hinglish",
+    "text": "client ke mail ka professional reply likh do",
+    "expect_match": false,
+    "expected_intent": "complex"
+  },
+  {
+    "language": "hinglish",
+    "text": "is dashboard chart me dip kyun aaya analyze karo",
+    "expect_match": false,
+    "expected_intent": "complex"
+  },
+  {
+    "language": "hinglish",
+    "text": "meeting notes se pending deadlines list krdo",
+    "expect_match": false,
+    "expected_intent": "complex"
+  },
+  {
+    "language": "hinglish",
+    "text": "react css issue ka best fix suggest kro",
+    "expect_match": false,
+    "expected_intent": "complex"
+  },
+  {
+    "language": "hinglish",
+    "text": "is article ko hinglish me 3 bullets me translate kro",
+    "expect_match": false,
+    "expected_intent": "complex"
+  },
+  {
+    "language": "hinglish",
+    "text": "tax folder ke receipts check krke mismatch batao",
+    "expect_match": false,
+    "expected_intent": "complex"
+  },
+  {
+    "language": "hinglish",
+    "text": "mere resume ke summary section ko rewrite krdo",
+    "expect_match": false,
+    "expected_intent": "complex"
+  }
+]

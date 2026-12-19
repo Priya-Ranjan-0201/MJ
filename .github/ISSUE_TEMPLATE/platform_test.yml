@@ -1,0 +1,18 @@
+name: Platform Test Report
+description: Report test results on Windows 10 or macOS (Apple silicon)
+title: "[platform] "
+labels: ["help wanted"]
+body:
+  - type: dropdown
+    id: os
+    attributes:
+      label: Platform Tested
+      options: ["Windows 10 (x64)", "macOS (Apple silicon)"]
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What worked / what failed
+    validations:
+      required: true
