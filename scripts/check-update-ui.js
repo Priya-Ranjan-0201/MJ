@@ -15,7 +15,7 @@ app
       width: 920,
       height: 600,
       webPreferences: {
-        preload: path.resolve("app/jiwa-preload.js"),
+        preload: path.resolve("app/mj-preload.js"),
         sandbox: true,
         contextIsolation: true,
       },
@@ -46,7 +46,7 @@ app
         d.update = { phase: "downloading", percent: 45, version: data };
       return d;
     });
-    await w.loadFile(path.resolve("app/jiwa.html"));
+    await w.loadFile(path.resolve("app/mj.html"));
     const run = (s) => w.webContents.executeJavaScript(s);
     for (const label of [
       "Check for updates",

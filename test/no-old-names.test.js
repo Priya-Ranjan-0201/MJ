@@ -19,7 +19,7 @@ test("no old product branding (DOOM DOOM / Hey Jiwa / GA4 ID) leaks into app UI 
     "package.json",
     "app/wake.json",
     "app/bar.html",
-    "app/jiwa.html",
+    "app/mj.html",
     "app/setup.html",
     "app/island.html",
     "app/pulse.html",

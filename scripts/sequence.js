@@ -41,7 +41,7 @@ setTimeout(() => fail(Error("timeout")), 18000).unref();
     BrowserWindow.getAllWindows().find((w) =>
       w.webContents.getURL().endsWith(x),
     ).webContents;
-  const hub = find("jiwa.html"),
+  const hub = find("mj.html"),
     bar = find("bar.html");
   await hub.executeJavaScript("pilot.send('send','YouTube kholo')");
   await wait(350);

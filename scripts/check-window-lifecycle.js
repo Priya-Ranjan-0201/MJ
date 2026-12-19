@@ -32,7 +32,7 @@ fs.writeFileSync(
     show: login ? "dock" : "both",
   }),
 );
-fs.writeFileSync(path.join(profile, "jiwa-sound.txt"), "off");
+fs.writeFileSync(path.join(profile, "mj-sound.txt"), "off");
 for (const key of Object.keys(process.env)) {
   if (/API_KEY|^OPENSKY_/.test(key)) delete process.env[key];
 }
@@ -63,7 +63,7 @@ require("../app/main");
 (async () => {
   let dashboard;
   for (let i = 0; i < 100; i++) {
-    dashboard = windows().find((win) => page(win) === "jiwa.html");
+    dashboard = windows().find((win) => page(win) === "mj.html");
     if (
       dashboard &&
       !dashboard.webContents.isLoading() &&
@@ -77,10 +77,10 @@ require("../app/main");
   const checkWindows = () => {
     const names = windows().map((w) => page(w) || "(empty)");
     console.log("MJ windows", names);
-    assert.equal(names.filter((n) => n === "jiwa.html").length, 1);
+    assert.equal(names.filter((n) => n === "mj.html").length, 1);
     assert.ok(
       names.every((n) =>
-        ["jiwa.html", "pulse.html", "bar.html", "overlay.html"].includes(n),
+        ["mj.html", "pulse.html", "bar.html", "overlay.html"].includes(n),
       ),
       "An extra taskbar window was created",
     );

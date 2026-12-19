@@ -12,7 +12,7 @@ const ROOT = path.resolve(__dirname, "..");
 const HELDOUT = path.join(ROOT, "benchmarks", "doom", "heldout_set_v2.json");
 const HASH = path.join(ROOT, "benchmarks", "doom", "heldout_set_v2.sha256");
 const CHECK_FILES = [
-  "app/jiwa-commands.js",
+  "app/mj-commands.js",
   "app/commands.js",
   "app/hinglish.js",
   "app/desktop-voice.js",

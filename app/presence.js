@@ -86,7 +86,7 @@ class Presence {
   }
   createTray() {
     const image = nativeImage
-      .createFromPath(path.join(__dirname, "../assets/jiwa.png"))
+      .createFromPath(path.join(__dirname, "../assets/mj-dark.png"))
       .resize({ width: 18, height: 18 });
     this.tray = new Tray(image);
     this.tray.setToolTip(this.tip);

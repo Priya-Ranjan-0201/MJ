@@ -4,7 +4,7 @@ const fs = require("node:fs"),
   assert = require("node:assert/strict");
 const delay = require("node:timers/promises").setTimeout;
 const dir = fs.mkdtempSync(
-  path.join(require("node:os").tmpdir(), "jiwa-check-"),
+  path.join(require("node:os").tmpdir(), "mj-check-"),
 );
 app.setPath("userData", dir);
 for (const k of Object.keys(process.env))
@@ -34,7 +34,7 @@ cp.spawn = (file, args, ...rest) => {
   }
   return spawn(file, args, ...rest);
 };
-const jiwa = require("../app/jiwa"),
+const jiwa = require("../app/mj"),
   start = jiwa.start;
 jiwa.start = (adapter) =>
   start({
@@ -61,7 +61,7 @@ async function until(fn) {
   throw Error("Timed out " + fn);
 }
 (async () => {
-  const hub = await until(() => find("jiwa.html"));
+  const hub = await until(() => find("mj.html"));
   const js = (s) => hub.webContents.executeJavaScript(s);
   await until(() => js("document.getElementById('feed')?.children.length"));
   await js("document.querySelector('[data-start]').click()");
@@ -100,7 +100,7 @@ async function until(fn) {
   await delay(350);
   console.log(await js("document.body.innerText.slice(-510)"));
   fs.writeFileSync(
-    "Jiwa.png",
+    "mj-dark.png",
     (await hub.webContents.capturePage()).toPNG(),
   );
   const bar = find("bar.html");
