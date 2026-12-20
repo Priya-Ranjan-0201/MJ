@@ -1,7 +1,370 @@
 "use strict";
 
 const { EventEmitter } = require("node:events");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+const childProcess = require("node:child_process");
 const { DEVANAGARI_RE } = require("./hinglish-norm");
+
+const DEFAULT_MODEL_HINT = "small (or ggml-base-q5_1.bin for whisper.cpp)";
+const DEFAULT_INSTALL_COMMAND =
+  "python -m pip install --user faster-whisper";
+const DEFAULT_IN_APP_ACTION = Object.freeze({
+  id: "install_local_stt",
+  label: "Install local Whisper (faster-whisper)",
+  hint: "Installs offline speech recognition locally with CPU int8 fallback (no cloud required).",
+});
+
+function safeReadDirs(dirPath, fsImpl) {
+  try {
+    return fsImpl.readdirSync(dirPath, { withFileTypes: true });
+  } catch {
+    return [];
+  }
+}
+
+function safeExists(targetPath, fsImpl) {
+  try {
+    return Boolean(targetPath) && fsImpl.existsSync(targetPath);
+  } catch {
+    return false;
+  }
+}
+
+function listVenvPythonCandidates({
+  baseDir,
+  platform,
+  fsImpl,
+  depth = 1,
+}) {
+  const found = [];
+  const exeRel =
+    platform === "win32"
+      ? path.join("Scripts", "python.exe")
+      : path.join("bin", "python");
+
+  const checkDir = (dir, remainingDepth) => {
+    for (const venvName of [".venv", "venv"]) {
+      const candidate = path.join(dir, venvName, exeRel);
+      if (safeExists(candidate, fsImpl)) found.push(candidate);
+    }
+    if (remainingDepth <= 0) return;
+    for (const entry of safeReadDirs(dir, fsImpl)) {
+      if (!entry.isDirectory?.()) continue;
+      if (entry.name.startsWith(".") || entry.name === "node_modules") continue;
+      checkDir(path.join(dir, entry.name), remainingDepth - 1);
+    }
+  };
+
+  if (safeExists(baseDir, fsImpl)) {
+    checkDir(baseDir, depth);
+  }
+  return found;
+}
+
+/**
+ * Enumerate candidate Python interpreters and whisper.cpp binaries
+ * without relying solely on PATH.
+ */
+function listSttCandidates({
+  platform = process.platform,
+  env = process.env,
+  homeDir = os.homedir(),
+  repoRoot = path.resolve(__dirname, "..", ".."),
+  fsImpl = fs,
+  spawnSyncImpl = childProcess.spawnSync,
+} = {}) {
+  const pythonCandidates = [];
+  const whisperCandidates = [];
+  const seenPy = new Set();
+  const seenWh = new Set();
+
+  const addPy = (candidate, source) => {
+    if (!candidate) return;
+    const key = platform === "win32" ? candidate.toLowerCase() : candidate;
+    if (seenPy.has(key)) return;
+    seenPy.add(key);
+    pythonCandidates.push({ path: candidate, source });
+  };
+
+  const addWh = (candidate, source) => {
+    if (!candidate) return;
+    const key = platform === "win32" ? candidate.toLowerCase() : candidate;
+    if (seenWh.has(key)) return;
+    seenWh.add(key);
+    whisperCandidates.push({ path: candidate, source });
+  };
+
+  // 1. Explicit env overrides first.
+  if (env.MJ_WHISPER_BIN) addWh(env.MJ_WHISPER_BIN, "env");
+  if (env.MJ_STT_PYTHON) addPy(env.MJ_STT_PYTHON, "env");
+
+  // 2. Repo-local whisper.cpp & venv candidates.
+  const whNames =
+    platform === "win32"
+      ? ["whisper-server.exe", "whisper-server-compat.exe", "whisper-cli.exe"]
+      : ["whisper-server", "whisper-cli"];
+  for (const sub of ["vendor", "bin", path.join("resources", "whisper")]) {
+    const dir = path.join(repoRoot, sub);
+    for (const name of whNames) {
+      const p = path.join(dir, name);
+      if (safeExists(p, fsImpl)) addWh(p, "vendor");
+    }
+    if (safeExists(dir, fsImpl)) {
+      for (const entry of safeReadDirs(dir, fsImpl)) {
+        if (!entry.isDirectory?.()) continue;
+        for (const name of whNames) {
+          const nested = path.join(dir, entry.name, name);
+          if (safeExists(nested, fsImpl)) addWh(nested, "vendor");
+        }
+      }
+    }
+  }
+  for (const p of listVenvPythonCandidates({
+    baseDir: repoRoot,
+    platform,
+    fsImpl,
+    depth: 0,
+  })) {
+    addPy(p, "venv");
+  }
+
+  // 3. AppData / LocalAppData whisper.cpp installs.
+  const localAppData = env.LOCALAPPDATA || path.join(homeDir, "AppData", "Local");
+  const appData = env.APPDATA || path.join(homeDir, "AppData", "Roaming");
+  const whSearchBases =
+    platform === "win32"
+      ? [
+          path.join(localAppData, "Programs"),
+          path.join(appData, "mj-voice-agent"),
+          path.join(appData, "MJ"),
+          "C:\\dev",
+        ]
+      : [
+          path.join(homeDir, ".local", "bin"),
+          path.join(homeDir, ".local", "share", "mj-voice-agent"),
+          "/usr/local/bin",
+        ];
+
+  for (const base of whSearchBases) {
+    if (!safeExists(base, fsImpl)) continue;
+    for (const name of whNames) {
+      const direct = path.join(base, name);
+      if (safeExists(direct, fsImpl)) addWh(direct, "appdata");
+    }
+    for (const entry of safeReadDirs(base, fsImpl)) {
+      if (!entry.isDirectory?.()) continue;
+      if (!/whisper/i.test(entry.name)) continue;
+      for (const name of whNames) {
+        const p = path.join(base, entry.name, name);
+        if (safeExists(p, fsImpl)) addWh(p, "appdata");
+      }
+    }
+  }
+
+  // 4. Common non-PATH Python venvs & system installs.
+  const venvBases =
+    platform === "win32"
+      ? [
+          { dir: homeDir, depth: 0 },
+          { dir: "C:\\dev", depth: 1 },
+          { dir: path.join(homeDir, "Desktop"), depth: 1 },
+          { dir: path.join(homeDir, "OneDrive", "Desktop"), depth: 2 },
+        ]
+      : [
+          { dir: homeDir, depth: 0 },
+          { dir: path.join(homeDir, "dev"), depth: 1 },
+          { dir: path.join(homeDir, "Projects"), depth: 1 },
+        ];
+  for (const { dir, depth } of venvBases) {
+    for (const p of listVenvPythonCandidates({
+      baseDir: dir,
+      platform,
+      fsImpl,
+      depth,
+    })) {
+      addPy(p, "venv");
+    }
+  }
+
+  if (platform === "win32") {
+    const pyRoot = path.join(localAppData, "Programs", "Python");
+    for (const entry of safeReadDirs(pyRoot, fsImpl)) {
+      if (!entry.isDirectory?.() || !/^Python/i.test(entry.name)) continue;
+      const pyExe = path.join(pyRoot, entry.name, "python.exe");
+      if (safeExists(pyExe, fsImpl)) addPy(pyExe, "system");
+    }
+  }
+
+  // 5. PATH lookup via where/which (safe spawn, shell: false).
+  const finder = platform === "win32" ? "where.exe" : "which";
+  const lookup = (cmd, target) => {
+    try {
+      const res = spawnSyncImpl(finder, [cmd], {
+        encoding: "utf8",
+        timeout: 2500,
+        windowsHide: true,
+        shell: false,
+      });
+      if (res && res.status === 0 && res.stdout) {
+        const lines = res.stdout
+          .split(/\r?\n/)
+          .map((l) => l.trim())
+          .filter(Boolean);
+        for (const line of lines) {
+          if (/WindowsApps\\python/i.test(line)) continue;
+          if (target === "py") addPy(line, "path");
+          else addWh(line, "path");
+        }
+      }
+    } catch {
+      // Ignore lookup failures.
+    }
+  };
+
+  for (const name of whNames) lookup(name, "wh");
+  for (const name of platform === "win32"
+    ? ["python", "py"]
+    : ["python3", "python"]) {
+    lookup(name, "py");
+  }
+
+  return { pythonCandidates, whisperCandidates };
+}
+
+/**
+ * Probe local offline STT engines without relying solely on PATH.
+ * Returns { found, engine, binary, modelHint, source, installCommand, inAppAction, checked }.
+ */
+function findLocalStt(options = {}) {
+  const {
+    platform = process.platform,
+    env = process.env,
+    homeDir = os.homedir(),
+    repoRoot = path.resolve(__dirname, "..", ".."),
+    fsImpl = fs,
+    spawnSyncImpl = childProcess.spawnSync,
+    probeTimeoutMs = 4000,
+  } = options;
+
+  const checked = [];
+  const { pythonCandidates, whisperCandidates } = listSttCandidates({
+    platform,
+    env,
+    homeDir,
+    repoRoot,
+    fsImpl,
+    spawnSyncImpl,
+  });
+
+  // Check whisper.cpp binaries first when present (zero Python dependency).
+  for (const cand of whisperCandidates) {
+    const exists = safeExists(cand.path, fsImpl);
+    checked.push({
+      kind: "whisper.cpp",
+      path: cand.path,
+      source: cand.source,
+      ok: exists,
+    });
+    if (exists) {
+      return {
+        found: true,
+        engine: "whisper.cpp",
+        binary: cand.path,
+        source: cand.source,
+        modelHint: "ggml-base-q5_1.bin",
+        installCommand: DEFAULT_INSTALL_COMMAND,
+        inAppAction: { ...DEFAULT_IN_APP_ACTION },
+        checked,
+      };
+    }
+  }
+
+  // Probe Python candidates for faster_whisper (preferred) or openai-whisper.
+  const probeScript =
+    "import importlib.util, json; print(json.dumps({'faster_whisper': bool(importlib.util.find_spec('faster_whisper')), 'whisper': bool(importlib.util.find_spec('whisper'))}))";
+  let fallbackWhisper = null;
+
+  for (const cand of pythonCandidates) {
+    let ok = false;
+    let detail = "unavailable";
+    try {
+      const res = spawnSyncImpl(cand.path, ["-c", probeScript], {
+        encoding: "utf8",
+        timeout: probeTimeoutMs,
+        windowsHide: true,
+        shell: false,
+      });
+      if (res && res.status === 0 && res.stdout) {
+        const parsed = JSON.parse(String(res.stdout).trim());
+        if (parsed.faster_whisper) {
+          checked.push({
+            kind: "faster-whisper",
+            path: cand.path,
+            source: cand.source,
+            ok: true,
+            detail: "faster_whisper installed",
+          });
+          return {
+            found: true,
+            engine: "faster-whisper",
+            binary: cand.path,
+            source: cand.source,
+            modelHint: "small (int8 on CPU / float16 on CUDA)",
+            installCommand: `"${cand.path}" -m pip install faster-whisper`,
+            inAppAction: { ...DEFAULT_IN_APP_ACTION },
+            checked,
+          };
+        }
+        if (parsed.whisper && !fallbackWhisper) {
+          fallbackWhisper = cand;
+          ok = true;
+          detail = "openai-whisper installed";
+        } else {
+          detail = "no whisper package";
+        }
+      } else if (res?.error) {
+        detail = res.error.message || "spawn error";
+      } else if (res?.status !== 0) {
+        detail = `exit ${res?.status}`;
+      }
+    } catch (error) {
+      detail = error?.message || "probe failed";
+    }
+    checked.push({
+      kind: "python",
+      path: cand.path,
+      source: cand.source,
+      ok,
+      detail,
+    });
+  }
+
+  if (fallbackWhisper) {
+    return {
+      found: true,
+      engine: "openai-whisper",
+      binary: fallbackWhisper.path,
+      source: fallbackWhisper.source,
+      modelHint: "base / small",
+      installCommand: `"${fallbackWhisper.path}" -m pip install faster-whisper`,
+      inAppAction: { ...DEFAULT_IN_APP_ACTION },
+      checked,
+    };
+  }
+
+  return {
+    found: false,
+    engine: null,
+    binary: null,
+    source: null,
+    modelHint: DEFAULT_MODEL_HINT,
+    installCommand: DEFAULT_INSTALL_COMMAND,
+    inAppAction: { ...DEFAULT_IN_APP_ACTION },
+    checked,
+  };
+}
 
 const HINGLISH_MARKERS = new Set([
   "kholo",
@@ -405,5 +768,7 @@ module.exports = {
   buildVocabularyPrompt,
   normalizeConfidence,
   needsClarification,
+  listSttCandidates,
+  findLocalStt,
   SttEngine,
 };
