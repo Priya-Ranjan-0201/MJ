@@ -7,7 +7,7 @@
 - **Repository overhaul (Phases 1–2):**
   - Removed internal reports, unused branding explorations, duplicate assets, and dead scripts.
   - Consolidated packaging and build-only brand assets under `build/` (kept `config/` for `app.asar`).
-  - Renamed `benchmarks/doom/` to `benchmarks/` and preserved SHA-256 freeze guard.
+  - Renamed legacy benchmark subdirectory to `benchmarks/` and preserved SHA-256 freeze guard.
   - Limited `docs/` to `ARCHITECTURE.md`, `SECURITY-MODEL.md`, and `USAGE.md`.
   - Removed obsolete product comparisons and legacy wording while preserving all MIT copyright notices verbatim in `LICENSE` and `THIRD_PARTY_NOTICES.md`.
   - Added ESLint 10 (MIT), Prettier config, `.editorconfig`, clean `.gitignore`, and `dev`/`lint`/`build` scripts.

@@ -21,7 +21,7 @@ function entries({ tr, busy, listening, fix, keys, updates, settings }) {
   if (busy) list.push({ id: "stop", label: tr("Stop") });
   list.push({
     id: "show",
-    label: tr("Ask Opensky"),
+    label: tr("Ask MJ"),
     hint: keys.join(mac ? " " : " + "),
   });
   if (!busy && listening !== undefined)
@@ -121,7 +121,7 @@ class Presence {
       iconIndex: 0,
     });
     app.setUserTasks([
-      task("show", this.tr("Ask Opensky")),
+      task("show", this.tr("Ask MJ")),
       task("settings", this.tr("Settings…")),
       task("stop", this.tr("Stop")),
     ]);
