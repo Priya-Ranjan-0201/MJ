@@ -1,9 +1,9 @@
 {
   "name": "mj-voice-agent",
   "productName": "MJ",
-  "version": "2.0.0",
+  "version": "0.9.0-beta",
   "private": true,
-  "description": "MJ Voice Agent — Hindi, English, and Hinglish desktop voice & screen assistant with smart local-and-cloud model routing",
+  "description": "The free, private voice agent for Windows. Works offline. Speaks English, Hindi and Hinglish.",
   "author": "Priya Ranjan",
   "main": "app/main.js",
   "scripts": {

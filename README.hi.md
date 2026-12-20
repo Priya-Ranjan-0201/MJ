@@ -5,7 +5,7 @@
 <h1 align="center">MJ Voice Agent</h1>
 
 <p align="center">
-  <strong>English, Hindi या Hinglish में बोलिए — MJ आपका कंप्यूटर तेज़ और सुरक्षित तरीके से चलाता है।</strong>
+  <strong>The free, private voice agent for Windows. Works offline. Speaks English, Hindi and Hinglish.</strong>
 </p>
 
 <p align="center">
@@ -21,14 +21,14 @@
 
 ## डाउनलोड
 
-अभी केवल **Windows 11 (x64)** असली मशीन पर टेस्ट हुआ है। Windows 10, macOS और Linux अभी **untested / experimental** हैं।
+अभी केवल **Windows 11 (x64)** पर विकास और परीक्षण हो रहा है। **Windows 10, macOS और Linux अभी untested (अपरिचित / अनटेस्टेड) हैं।**
 
-- **फ़ाइल:** `MJ-2.0.0-win-x64-Setup.exe` (`122.33 MB`)
-- यह बिल्ड अभी **unsigned** है, इसलिए Windows SmartScreen चेतावनी दिखा सकता है। चलाने से पहले रिलीज़ पेज के `SHA256SUMS.txt` से `Get-FileHash .\MJ-2.0.0-win-x64-Setup.exe -Algorithm SHA256` द्वारा हैश मिलाएँ।
+- **फ़ाइल:** `MJ-0.9.0-beta-win-x64-Setup.exe`
+- यह बीटा बिल्ड अभी **unsigned** है, इसलिए Windows SmartScreen चेतावनी दिखा सकता है। चलाने से पहले रिलीज़ पेज के `SHA256SUMS.txt` से `Get-FileHash .\MJ-0.9.0-beta-win-x64-Setup.exe -Algorithm SHA256` द्वारा हैश मिलाएँ।
 
 ## 4 आसान स्टेप्स में शुरू करें
 
-1. **इंस्टॉल करें:** `MJ-2.0.0-win-x64-Setup.exe` चलाएँ।
+1. **इंस्टॉल करें:** `MJ-0.9.0-beta-win-x64-Setup.exe` चलाएँ।
 2. **मॉडल जोड़ें (मुफ़्त और ऑफ़लाइन):**
    - [Ollama](https://ollama.com/download) इंस्टॉल करके चालू करें (`ollama serve`)।
    - अपने लैपटॉप के हिसाब से मॉडल डाउनलोड करें (जैसे `ollama pull qwen2.5vl:7b` या `ollama pull qwen2.5:3b`)।

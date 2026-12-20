@@ -1,15 +1,17 @@
 # MJ Voice Agent — User Guide
 
-Welcome to **MJ**, a desktop voice and screen assistant supporting **English, Hindi, and Hinglish**, with local-first **Ollama** support and a default-ON safety gate.
+Welcome to **MJ** — *The free, private voice agent for Windows. Works offline. Speaks English, Hindi and Hinglish.*
+
+> **Platform status:** Built and tested on **Windows 11 (x64)**. **Windows 10, macOS, and Linux are currently untested.**
 
 ---
 
 ## 1. Install & Verify (Windows 11)
 
-1. Download `MJ-2.0.0-win-x64-Setup.exe` (`122.33 MB`).
+1. Download `MJ-0.9.0-beta-win-x64-Setup.exe`.
 2. Verify its SHA-256 checksum in PowerShell (compare with `SHA256SUMS.txt` from the release page):
    ```powershell
-   Get-FileHash .\MJ-2.0.0-win-x64-Setup.exe -Algorithm SHA256
+   Get-FileHash .\MJ-0.9.0-beta-win-x64-Setup.exe -Algorithm SHA256
    ```
 3. Run the installer. Because the beta build is unsigned, click **More info → Run anyway** if Windows SmartScreen appears.
 

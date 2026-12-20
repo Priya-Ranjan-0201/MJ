@@ -186,7 +186,7 @@ function tab(id) {
     b.classList.toggle("selected", b.dataset.tab === id);
 }
 function paintSettingsPage(d) {
-  const ver = d.version || "2.0.0";
+  const ver = d.version || "0.9.0-beta";
   $("settingsVersion").textContent = "v" + ver;
   const aiLine =
     ($("provider")?.textContent || "Local commands") +
