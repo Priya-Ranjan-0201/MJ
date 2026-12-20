@@ -60,10 +60,11 @@ Privacy modes in **Connections → Local models (Ollama)**:
 
 ## 4. Permission Modes & Safety
 
-Switch in **Settings → Safety & Approvals** (or **Connections → Full Permission**):
-- **Half Permission (default):** Routine actions run directly; closing tabs/windows and sensitive actions ask first.
-- **Full Permission (Hands-free):** Routine actions and closing tabs/windows run without prompts.
-- **Always-ask floor:** `pay`, `delete`, `send`, `run`, and `agree` **always** require confirmation in both modes.
+Switch in **Settings → Safety & Approvals**:
+- **Careful (default):** Routine actions run directly; closing tabs/windows and sensitive actions ask first.
+- **Smooth:** Streamlines reversible everyday actions with clear step previews while still confirming sensitive steps.
+- **Full Control (user-only toggle):** Broad automation access — untrusted sources (`model`, `plugin`, `mcp`, `voice`, `webpage`, `env`) cannot enable it.
+- **Mandatory `"yes, confirm"` gate:** Irreversible actions (`pay`, `delete`, `send`, `run`, and `agree`) **always** require explicit confirmation (with a 10 s timeout) in every mode.
 - **Emergency stop:** Say `"stop"` / `"ruko"` or press `Esc` twice.
 
 See [`docs/SECURITY-MODEL.md`](SECURITY-MODEL.md) for full details.
@@ -72,11 +73,13 @@ See [`docs/SECURITY-MODEL.md`](SECURITY-MODEL.md) for full details.
 
 ## 5. Dashboard Sections
 
-- **Home:** Command bar, live waveform, quick-action chips, and *"Enable Hey MJ"*.
-- **Voice:** Local microphone check, smart mouse preview, Space shortcuts, wake phrase, and sound toggles.
-- **Connections:** Active AI provider, API key setup, Full Permission toggle, screen context & encrypted 7-day memory, and **Local models (Ollama)**.
-- **Activity:** Live session log (cleared automatically on exit).
-- **Settings:** Startup (`Open at login`), `Show MJ in` (Tray/Taskbar/Both), Appearance (Light/Dark/Auto), Safety & Approvals, Language, Shortcut, OS Access & Permissions, and Updates.
+- **Home:** Composer, live waveform, bilingual quick-action chips, wake toggle, and task progress.
+- **Voice:** Microphone device picker, live level meter, no-speech diagnostic callout, and Hands-free toggle.
+- **Tasks:** Act / Guide / Ask selector, step-by-step plan with animated checkmarks, dry-run preview, and quick routines.
+- **Connections:** Active AI provider, API key setup, Ollama 4-state status, privacy mode, and cloud configuration.
+- **History:** Searchable action log, filters, JSON export, stats/cost transparency, and retention controls.
+- **Settings:** Inline settings for Permission modes (`Careful` / `Smooth` / `Full Control`), Appearance (Light / Dark / Auto / High Contrast), text size, speed mode, mouse speed, EN/HI language, memory view/erase, Health check (`npm run doctor`), Updates, and About (`v0.9.0-beta`).
+- **Command Palette (`Ctrl+K`):** Instant search across actions, views, and themes with full keyboard navigation.
 
 ---
 
@@ -90,3 +93,35 @@ See [`docs/SECURITY-MODEL.md`](SECURITY-MODEL.md) for full details.
 | Mic not picking up voice | Run **Voice → Test microphone** and verify Windows Microphone permission. |
 | Speaker echo interrupts Gemini Live | Use headphones if loud speakers break past the `1800` RMS double-talk gate. |
 | Stuck after clicking **Carry on** | Press `Esc`, then re-issue the command. |
+
+---
+
+## 7. Code Signing Setup (Phase 14)
+
+Current `v0.9.0-beta` Windows builds are **unsigned** and must be verified against `SHA256SUMS.txt` on each GitHub Release. `.github/workflows/release.yml` already wires optional signing placeholders (`CSC_LINK`, `CSC_KEY_PASSWORD`) so signing turns on automatically once secrets are added.
+
+### Option A — SignPath Foundation (Free for Open-Source)
+1. Apply at SignPath Foundation with your public GitHub repository, MIT license, and reproducible release workflow (`.github/workflows/release.yml`).
+2. After approval, configure a SignPath signing policy requiring maintainer review and signed commits/tags.
+3. Add the SignPath GitHub Actions step (or certificate export if applicable) and store credentials solely in **GitHub Repository Secrets** (`SIGNPATH_API_TOKEN`, or `CSC_LINK` + `CSC_KEY_PASSWORD` for PFX-based flows).
+
+### Option B — Azure Trusted Signing
+1. Create an **Azure Trusted Signing** account and validate your developer/organization identity.
+2. Create a **Public Trust** certificate profile in Azure.
+3. Store service principal credentials in GitHub Secrets (`AZURE_TENANT_ID`, `AZURE_CLIENT_ID`, `AZURE_CLIENT_SECRET`, plus endpoint/account/profile names) and invoke Trusted Signing during the Windows job in `.github/workflows/release.yml` before `SHA256SUMS.txt` is generated.
+4. Never commit `.pfx`, `.cer`, or secret tokens to the repository.
+
+---
+
+## 8. macOS & Linux Port Roadmap (Phase 30)
+
+> **Status:** Both **macOS** and **Linux** are currently **untested** on real hardware. Windows 11 (x64) is the only actively tested platform; Windows 10 (x64) is also **untested**.
+
+| Area | Windows 11 (Active) | macOS (**untested**) | Linux (**untested**) |
+| --- | --- | --- | --- |
+| Screen capture | Electron + Win32 capture | ScreenCaptureKit / TCC permission prompt | X11 / Wayland `xdg-desktop-portal` (`app/gnome-portal.py`) |
+| Accessibility & click grounding | Windows UI Automation + DPI scaling | macOS Accessibility (`AXUIElement`) + Retina scale | AT-SPI2 + per-monitor X11/Wayland scale |
+| Global hotkeys & stop | Win32 low-level hook (`Esc`×2) | CGEventTap / globalShortcut + Accessibility | X11 grab / portal shortcuts |
+| Speech synthesis (TTS) | Windows SAPI | AVSpeechSynthesizer / `say` | `espeak-ng` / `piper` |
+| Packaging & signing | NSIS `.exe` + portable `.zip` + `SHA256SUMS.txt` | `.dmg`/`.zip` + Developer ID + notarization | `AppImage` + `tar.gz` (x64) |
+| First verification milestone | Active QA (`npm run qa:checklist`) | Compile & smoke-test on Apple Silicon Mac | Verify Ubuntu LTS (X11 + Wayland) clean install |

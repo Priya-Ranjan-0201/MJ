@@ -33,7 +33,15 @@
     "verify:mac": "bash scripts/verify-mac.sh",
     "assets": "node scripts/assets.js",
     "demo-previews": "node scripts/start.js scripts/demo-previews.js",
-    "screenshots": "node scripts/start.js scripts/screenshots.js"
+    "screenshots": "node scripts/start.js scripts/screenshots.js",
+    "doctor": "node scripts/doctor.js",
+    "bench:wer": "node scripts/bench-wer.js",
+    "bench:clicks": "node scripts/click-accuracy-harness.js",
+    "bench:results": "node scripts/gen-benchmarks-md.js",
+    "perf": "node scripts/perf-budget.js",
+    "replay": "node scripts/replay.js",
+    "qa:checklist": "node scripts/qa-checklist.js",
+    "visuals": "node scripts/start.js scripts/capture-visuals.js"
   },
   "build": {
     "appId": "com.priyaranjan.mj",
