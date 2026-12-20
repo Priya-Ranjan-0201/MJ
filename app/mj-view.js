@@ -1,41 +1,223 @@
 const $ = (id) => document.getElementById(id),
   all = (q) => document.querySelectorAll(q);
+
 const icons = {
   home: "M3 10 12 3 21 10V21H15V14H9V21H3Z",
   mic: "M9 6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0ZM5 10a7 7 0 0 0 14 0M12 17v4",
+  list: "M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01",
   link: "M9 14l6-6M7 10l-2 2a5 5 0 0 0 7 7l2-2M10 7l2-2a5 5 0 0 1 7 7l-2 2",
   clock: "M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M12 7v5l4 2",
   float: "M2 5h20v14H2ZM11 11h8v5h-8Z",
   settings:
     "M3 7h4m4 0h10M3 17h10m4 0h4M7 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0M13 17a2 2 0 1 0 4 0 2 2 0 1 0-4 0",
   shield: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z",
-  globe: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18",
+  globe:
+    "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18",
   lock: "M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3",
   cpu: "M7 7h10v10H7zM9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4",
   arrow: "M12 20V4M5 11l7-7 7 7",
+  search: "M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3",
+  check: "M20 6 9 17l-5-5",
 };
-for (const i of all("[data-icon]"))
-  i.innerHTML =
-    '<svg viewBox="0 0 24 24"><path d="' + icons[i.dataset.icon] + '"/></svg>';
+
+for (const i of all("[data-icon]")) {
+  const path = icons[i.dataset.icon];
+  if (path) {
+    i.innerHTML =
+      '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' +
+      path +
+      '"/></svg>';
+  }
+}
 for (let i = 0; i < 5; i++) $("wave").append(document.createElement("b"));
+
 let modeChosen = false;
 let current = {},
   heard = "",
   toastTimer,
   lab = false,
   dictating = false;
+
+/* ── Local UI Preferences (persisted safely in localStorage) ────────────── */
+function loadPref(key, fallback) {
+  try {
+    return localStorage.getItem(key) || fallback;
+  } catch {
+    return fallback;
+  }
+}
+function savePref(key, val) {
+  try {
+    localStorage.setItem(key, val);
+  } catch {}
+}
+
+let activeThemeOverride = loadPref("mj.themeOverride", "");
+let textSize = loadPref("mj.textSize", "default");
+let assistMode = loadPref("mj.assistMode", "act");
+let speedMode = loadPref("mj.speedMode", "balanced");
+let mouseSpeed = loadPref("mj.mouseSpeed", "normal");
+let retention = loadPref("mj.retention", "7d");
+let historyFilter = "all";
+const historyItems = [];
+
+function applyThemeAttr(theme) {
+  if (theme === "high-contrast") {
+    activeThemeOverride = "high-contrast";
+    savePref("mj.themeOverride", "high-contrast");
+    document.documentElement.dataset.theme = "high-contrast";
+  } else {
+    activeThemeOverride = "";
+    savePref("mj.themeOverride", "");
+    if (theme === "light" || theme === "dark") {
+      document.documentElement.dataset.theme = theme;
+    } else {
+      delete document.documentElement.dataset.theme;
+    }
+  }
+  const active =
+    activeThemeOverride === "high-contrast"
+      ? "high-contrast"
+      : theme || current.theme || "system";
+  for (const b of all("[data-theme]")) {
+    b.classList.toggle("selected", b.dataset.theme === active);
+  }
+}
+
+function applyTextSize(size) {
+  textSize = size || "default";
+  savePref("mj.textSize", textSize);
+  document.documentElement.dataset.textSize = textSize;
+  for (const b of all("#textSizeSeg [data-size]")) {
+    b.classList.toggle("selected", b.dataset.size === textSize);
+  }
+}
+
+function applyAssistMode(m) {
+  assistMode = m || "act";
+  savePref("mj.assistMode", assistMode);
+  for (const b of all("#assistModeSeg [data-assist]")) {
+    b.classList.toggle("selected", b.dataset.assist === assistMode);
+  }
+  const hints = {
+    act: "Act mode: MJ carries out steps directly and pauses only for protected actions.",
+    guide: "Guide mode: MJ highlights where to click with arrows and callouts while you stay in control.",
+    ask: "Ask mode: MJ explains the planned steps first and waits before acting.",
+  };
+  $("assistModeHint").textContent = hints[assistMode] || hints.act;
+}
+
+function applySpeedMode(m) {
+  speedMode = m || "balanced";
+  savePref("mj.speedMode", speedMode);
+  for (const b of all("#speedModeSeg [data-speed]")) {
+    b.classList.toggle("selected", b.dataset.speed === speedMode);
+  }
+}
+
+function applyMouseSpeed(m) {
+  mouseSpeed = m || "normal";
+  savePref("mj.mouseSpeed", mouseSpeed);
+  for (const b of all("#mouseSpeedSeg [data-mouse]")) {
+    b.classList.toggle("selected", b.dataset.mouse === mouseSpeed);
+  }
+}
+
+function applyRetention(m) {
+  retention = m || "7d";
+  savePref("mj.retention", retention);
+  for (const b of all("#retentionSeg [data-retention]")) {
+    b.classList.toggle("selected", b.dataset.retention === retention);
+  }
+}
+
+applyTextSize(textSize);
+applyAssistMode(assistMode);
+applySpeedMode(speedMode);
+applyMouseSpeed(mouseSpeed);
+applyRetention(retention);
+if (activeThemeOverride === "high-contrast") applyThemeAttr("high-contrast");
+
+/* ── Mic Check + Device Picker + No-Speech Diagnostic ───────────────────── */
 const stopMicCheck = microphoneCheck(
   $("checkMic"),
   $("micLevel"),
   $("micResult"),
 );
+
+async function populateMicDevices() {
+  const sel = $("micDevice");
+  if (!navigator.mediaDevices?.enumerateDevices) return;
+  try {
+    const devices = await navigator.mediaDevices.enumerateDevices();
+    const inputs = devices.filter((d) => d.kind === "audioinput");
+    if (!inputs.length) {
+      $("micDeviceHint").textContent =
+        "No microphone detected. Connect an input device and refresh.";
+      return;
+    }
+    const prev = sel.value;
+    sel.replaceChildren();
+    inputs.forEach((d, idx) => {
+      const opt = document.createElement("option");
+      opt.value = d.deviceId || "default";
+      opt.textContent = d.label || `Microphone ${idx + 1}`;
+      sel.append(opt);
+    });
+    if ([...sel.options].some((o) => o.value === prev)) sel.value = prev;
+    $("micDeviceHint").textContent =
+      `${inputs.length} input device${inputs.length === 1 ? "" : "s"} available.`;
+  } catch {
+    $("micDeviceHint").textContent = "Grant mic permission to list device names.";
+  }
+}
+
+function updateMicDiagnostic(msg) {
+  const box = $("micDiagBox");
+  const lower = String(msg || "").toLowerCase();
+  if (!lower) {
+    box.hidden = true;
+    return;
+  }
+  if (lower.includes("no clear signal")) {
+    box.hidden = false;
+    $("micDiagTitle").textContent = "No clear speech detected";
+    $("micDiagFix").textContent =
+      "Check your hardware mute switch, raise input volume in Windows Sound settings, or pick another device above.";
+  } else if (lower.includes("allow microphone")) {
+    box.hidden = false;
+    $("micDiagTitle").textContent = "Microphone permission blocked";
+    $("micDiagFix").textContent =
+      "Open Windows Settings → Privacy & security → Microphone and allow desktop apps.";
+  } else if (lower.includes("no microphone found") || lower.includes("disconnected")) {
+    box.hidden = false;
+    $("micDiagTitle").textContent = "Microphone disconnected";
+    $("micDiagFix").textContent =
+      "Plug in or reconnect your headset/microphone, then run Test microphone again.";
+  } else if (lower.includes("picking up sound")) {
+    box.hidden = true;
+  }
+}
+
+const micObserver = new MutationObserver(() => {
+  updateMicDiagnostic($("micResult").textContent);
+});
+micObserver.observe($("micResult"), {
+  childList: true,
+  characterData: true,
+  subtree: true,
+});
+
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) stopMicCheck();
 });
 window.addEventListener("pagehide", () => stopMicCheck());
+
+/* ── Ollama Polling & Rendering ─────────────────────────────────────────── */
 let ollamaTimer = null,
   ollamaModels = [],
   ollamaPulling = false;
+
 function stopOllamaPoll() {
   clearInterval(ollamaTimer);
   ollamaTimer = null;
@@ -47,6 +229,7 @@ function startOllamaPoll() {
     if (!$("models").hidden && !ollamaPulling) refreshOllama(false);
   }, 30000);
 }
+
 function paintPrivacyMode(mode) {
   const active = mode || "ask-before-cloud";
   for (const b of all("#privacySeg [data-privacy]"))
@@ -58,13 +241,17 @@ function paintPrivacyMode(mode) {
         ? "Allowed cloud providers may be used when faster or better for a task."
         : "Ask before sending voice or screenshots to any cloud provider (default).";
 }
+
 function renderOllama(res) {
   if (!res) return;
   const labels = {
     not_installed: "Not installed",
     installed_not_running: "Not running",
     running_no_models: "No models",
-    running_with_models: (res.models?.length || 0) + " model" + ((res.models?.length || 0) === 1 ? "" : "s"),
+    running_with_models:
+      (res.models?.length || 0) +
+      " model" +
+      ((res.models?.length || 0) === 1 ? "" : "s"),
   };
   const badge = $("ollamaBadge");
   badge.textContent = labels[res.state] || "Offline";
@@ -134,6 +321,7 @@ function renderOllama(res) {
   }
   if (res.state === "running_no_models") $("ollamaRecsDetails").open = true;
 }
+
 async function refreshOllama(verifyLibrary = false) {
   try {
     const res = await pilot.send("ollamaStatus", {
@@ -141,11 +329,14 @@ async function refreshOllama(verifyLibrary = false) {
       verifyLibrary,
     });
     renderOllama(res);
+    return res;
   } catch {
     $("ollamaBadge").textContent = "Offline";
     $("ollamaBadge").classList.add("warn");
+    return null;
   }
 }
+
 async function startOllamaPull(model) {
   ollamaPulling = true;
   $("ollamaPullBox").hidden = false;
@@ -169,8 +360,11 @@ async function startOllamaPull(model) {
     $("ollamaPullBox").hidden = true;
   }
 }
+
+/* ── Navigation ─────────────────────────────────────────────────────────── */
 function tab(id) {
   if (id !== "voice") stopMicCheck();
+  if (id === "voice") populateMicDevices();
   if (id === "models") startOllamaPoll();
   else stopOllamaPoll();
   for (const s of all("section")) {
@@ -182,9 +376,119 @@ function tab(id) {
       s.classList.add("mj-enter");
     }
   }
-  for (const b of all("nav button, aside > [data-tab]"))
-    b.classList.toggle("selected", b.dataset.tab === id);
+  for (const b of all("nav button, aside > [data-tab]")) {
+    const selected = b.dataset.tab === id;
+    b.classList.toggle("selected", selected);
+    if (selected) b.setAttribute("aria-current", "page");
+    else b.removeAttribute("aria-current");
+  }
 }
+
+/* ── Tasks Plan & Dry-run Preview ───────────────────────────────────────── */
+function renderTaskPlan(plan) {
+  const list = $("taskStepsList");
+  const badge = $("tasksPlanBadge");
+  $("taskStepsSkeleton").hidden = false;
+  setTimeout(() => ($("taskStepsSkeleton").hidden = true), 120);
+  if (!plan) {
+    badge.textContent = "Idle";
+    badge.className = "mj-pill muted";
+    return;
+  }
+  badge.textContent = plan.stopped
+    ? "Stopped"
+    : plan.running
+      ? `Step ${plan.index} / ${plan.total}`
+      : "Complete";
+  badge.className = plan.stopped
+    ? "mj-pill warn"
+    : plan.running
+      ? "mj-pill"
+      : "mj-pill";
+  list.replaceChildren();
+  const total = Math.max(1, plan.total || 1);
+  const doneCount = plan.completed ?? Math.max(0, (plan.index || 1) - 1);
+  for (let i = 1; i <= total; i++) {
+    const li = document.createElement("li");
+    const isDone = i <= doneCount || (!plan.running && !plan.stopped);
+    const isActive = plan.running && i === plan.index;
+    li.className = "mj-step-item" + (isDone ? " done" : isActive ? " active" : "");
+    const mark = document.createElement("span");
+    mark.className = "mj-step-check";
+    mark.textContent = isDone ? "✓" : String(i);
+    const text = document.createElement("span");
+    text.textContent =
+      i === plan.index && plan.title ? plan.title : `Step ${i}`;
+    li.append(mark, text);
+    list.append(li);
+  }
+}
+
+function buildDryRunPreview(raw) {
+  const text = String(raw || "").trim();
+  const box = $("dryRunPreview");
+  if (!text) {
+    box.hidden = true;
+    return;
+  }
+  const lower = text.toLowerCase();
+  const risky = /\b(delete|remove|pay|buy|send|email|format|uninstall|shutdown|restart)\b/i.test(text);
+  const steps = [];
+  if (/youtube/.test(lower)) {
+    steps.push("Parse YouTube query locally (no cloud needed).");
+    steps.push("Open Chrome tab to YouTube search results.");
+  } else if (/notepad|calculator|calc|chrome|paint/.test(lower)) {
+    steps.push("Match application name against local Windows launchers.");
+    steps.push("Launch or focus the target application window.");
+  } else if (/number|label/.test(lower)) {
+    steps.push("Capture accessibility/screen targets locally.");
+    steps.push("Draw numbered overlay badges on clickable controls.");
+  } else {
+    steps.push("Classify command intent (local rule vs configured model).");
+    steps.push(`Execute in ${assistMode.toUpperCase()} mode with safety check.`);
+  }
+  if (risky) {
+    steps.push('Pause and ask for explicit "yes, confirm" before any irreversible step.');
+  } else {
+    steps.push("Verify the resulting window or UI state.");
+  }
+  box.replaceChildren();
+  const head = document.createElement("b");
+  head.textContent = `Preview (${assistMode.toUpperCase()} mode · nothing executed):`;
+  box.append(head);
+  steps.forEach((s, i) => {
+    const row = document.createElement("div");
+    row.textContent = `${i + 1}. ${s}`;
+    box.append(row);
+  });
+  box.hidden = false;
+}
+
+/* ── History Filtering & Export ─────────────────────────────────────────── */
+function renderHistory() {
+  const q = ($("historySearch").value || "").trim().toLowerCase();
+  const feed = $("feed");
+  feed.replaceChildren();
+  let errors = 0;
+  for (const item of historyItems) {
+    if (item.kind === "error") errors++;
+    if (historyFilter === "error" && item.kind !== "error") continue;
+    if (historyFilter === "done" && item.kind !== "done") continue;
+    if (q && !item.text.toLowerCase().includes(q)) continue;
+    const row = document.createElement("div");
+    row.className = item.kind || "";
+    const msg = document.createElement("span");
+    msg.textContent = item.text;
+    const time = document.createElement("time");
+    time.textContent = item.time;
+    row.append(msg, time);
+    feed.append(row);
+  }
+  $("statEvents").textContent = String(historyItems.length);
+  $("statErrors").textContent = String(errors);
+}
+
+/* ── Settings Painting ──────────────────────────────────────────────────── */
 function paintSettingsPage(d) {
   const ver = d.version || "0.9.0-beta";
   $("settingsVersion").textContent = "v" + ver;
@@ -197,7 +501,8 @@ function paintSettingsPage(d) {
   $("settingsShortcut").textContent =
     d.shortcut || (d.shortcutFixed ? "Managed by desktop" : "Not set");
   $("changeShortcut").disabled = !!d.shortcutFixed;
-  const places = d.platform === "darwin" ? ["Menu bar", "Dock"] : ["Tray", "Taskbar"];
+  const places =
+    d.platform === "darwin" ? ["Menu bar", "Dock"] : ["Tray", "Taskbar"];
   for (const btn of all("#showSeg [data-show]")) {
     if (btn.dataset.show === "bar") btn.textContent = places[0];
     if (btn.dataset.show === "dock") btn.textContent = places[1];
@@ -210,23 +515,42 @@ function paintSettingsPage(d) {
   if (d.startAtLoginError) $("loginInfo").textContent = d.startAtLoginError;
   else $("loginInfo").textContent = "Start MJ automatically when you sign in.";
 
-  $("reviewSelect").value = d.review || "matters";
+  const review = d.review || "matters";
+  $("reviewSelect").value = review;
   $("reviewSelect").disabled = !!d.active;
+  for (const b of all("#permModeSeg [data-perm]")) {
+    b.classList.toggle("selected", b.dataset.perm === review);
+    b.disabled = !!d.active;
+  }
   $("settingsReviewInfo").textContent =
-    d.review === "never"
-      ? "Full Permission is ON: routine actions & closing tabs run directly. Pay, delete, send, run, and agree always ask."
-      : "Critical actions (pay, delete, send, run, agree) always ask for your safety.";
+    review === "never"
+      ? "Full Control is ON: routine actions run directly. Pay, delete, send, run, and agree always ask."
+      : review === "all"
+        ? "Careful mode: MJ asks before every click and keystroke."
+        : "Smooth mode (default): critical actions (pay, delete, send, run, agree) always ask for your safety.";
   $("slowMode").checked = !!d.slow;
   $("slowMode").disabled = !!d.active;
 
+  $("settingsMemoryCount").textContent =
+    (d.canRemember ? "" : "Device encryption unavailable · ") +
+    (d.memoryCount || 0) +
+    " / 16 entries stored locally.";
+  $("settingsForgetMemory").disabled = !!d.active;
+
   const langSel = $("langSelect");
-  if (Array.isArray(d.languages) && langSel.options.length !== d.languages.length) {
+  if (
+    Array.isArray(d.languages) &&
+    langSel.options.length !== d.languages.length
+  ) {
     langSel.replaceChildren();
     for (const item of d.languages) {
       const opt = document.createElement("option");
       opt.value = item.id;
       opt.textContent = item.native
-        ? item.native + (item.label && item.label !== item.native ? " (" + item.label + ")" : "")
+        ? item.native +
+          (item.label && item.label !== item.native
+            ? " (" + item.label + ")"
+            : "")
         : item.label || item.id;
       langSel.append(opt);
     }
@@ -238,16 +562,16 @@ function paintSettingsPage(d) {
   $("settingsDaily").checked = !!(d.daily && d.packaged);
   const up = d.update || {};
   $("settingsUpdateInfo").textContent =
-    "MJ " +
+    "MJ v" +
     (up.version || ver) +
     " · " +
     (up.phase === "available"
-      ? "Update available!"
+      ? "Update available"
       : up.phase === "current"
         ? "Up to date"
         : up.phase === "downloading"
           ? "Downloading " + (up.percent || 0) + "%"
-          : "Chocolate truffle Edition");
+          : "Private offline-first voice agent");
 
   const perms = d.permissions || {};
   const list = [];
@@ -309,18 +633,50 @@ function paintSettingsPage(d) {
     box.append(row);
   }
 }
+
+async function runHealthCheck() {
+  const out = $("healthCheckResult");
+  out.replaceChildren();
+  const addRow = (label, status, ok) => {
+    const row = document.createElement("div");
+    row.className = "mj-health-row";
+    const k = document.createElement("span");
+    k.textContent = label;
+    const v = document.createElement("span");
+    v.className = "mj-pill" + (ok ? "" : " warn");
+    v.textContent = status;
+    row.append(k, v);
+    out.append(row);
+  };
+  addRow("UI & IPC bridge", typeof pilot?.send === "function" ? "OK" : "Unavailable", typeof pilot?.send === "function");
+  addRow("Theme contrast", activeThemeOverride === "high-contrast" ? "High Contrast" : "WCAG AA", true);
+  addRow("Media API", navigator.mediaDevices ? "Available" : "Missing", !!navigator.mediaDevices);
+  const ol = await refreshOllama(false);
+  addRow(
+    "Local Ollama",
+    ol?.state === "running_with_models"
+      ? `${ol.models.length} model(s)`
+      : ol?.state || "Offline",
+    ol?.state === "running_with_models",
+  );
+  addRow("Memory encryption", current.canRemember ? "Enabled" : "Session only", !!current.canRemember);
+}
+
+/* ── Toast & Helpers ────────────────────────────────────────────────────── */
 function toast(msg) {
   $("toast").hidden = false;
   $("toast").textContent = msg;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => ($("toast").hidden = true), 4500);
+  toastTimer = setTimeout(() => ($("toast").hidden = true), 4200);
 }
+
 function mode() {
   const live = $("mode").value === "live";
   $("modeInfo").textContent = live
-    ? "Say “Hey MJ, open Chrome” for a shortcut. For AI, say “Hey MJ” and wait for Listening. Your provider can receive audio and primary screen images. Charges may apply."
-    : "Only the listed commands run. No cloud audio. After 30 seconds of silence, say Hey MJ again.";
+    ? "Say “Hey MJ” to start AI voice and screen sharing. Charges may apply with cloud providers."
+    : "Only listed local commands run. No cloud audio leaves your device.";
 }
+
 function paintUpdate(d) {
   const { phase, version, percent } = d.update || {};
   const button = $("upgrade");
@@ -368,16 +724,13 @@ function paintUpdate(d) {
   $("updateBar").value = percent || 0;
   $("updateHint").textContent =
     "MJ " +
-    (version || d.version) +
+    (version || d.version || "0.9.0-beta") +
     (hints[phase] ? " · " + hints[phase] : "");
   $("daily").checked = d.daily && d.packaged;
   $("daily").parentElement.hidden = !d.packaged;
 }
-$("upgrade").onclick = () => {
-  const version = current?.update?.version;
-  return version ? action("install", version) : action("scan");
-};
-$("daily").onchange = () => action("daily", $("daily").checked);
+
+/* ── Main Paint Loop ────────────────────────────────────────────────────── */
 function paint(d) {
   if (d.kind === "ollamaProgress" && d.ollamaProgress) {
     const p = d.ollamaProgress;
@@ -390,6 +743,7 @@ function paint(d) {
   if (d.privacyMode) paintPrivacyMode(d.privacyMode);
   if (d.ollamaHost && !$("ollamaHost").value) $("ollamaHost").value = d.ollamaHost;
   paintUpdate(d);
+
   const plan = d.planProgress;
   $("taskPlan").hidden = !plan;
   if (plan) {
@@ -407,17 +761,16 @@ function paint(d) {
         ? "working"
         : "complete";
   }
+  renderTaskPlan(plan);
+
   $("routine").checked = d.review === "never";
   $("routine").disabled = !!d.active;
   $("spaceCard").hidden = !d.spaceSupported;
   $("macBarHint").hidden = d.macBarShortcut === undefined;
   if (d.macBarShortcut !== undefined)
     $("macBarHint").textContent = d.macBarShortcut
-      ? "Control + Space (⌃ Space) shows or hides the floating bar. Double Space works separately."
-      : "Control + Space is busy. Check Keyboard Shortcuts → Input Sources in macOS, then restart MJ. " +
-        (d.shortcut
-          ? "Current shortcut · " + d.shortcut
-          : "Use Floating bar in the sidebar.");
+      ? "Control + Space shows or hides the floating bar. Double Space works separately."
+      : "Control + Space is busy. Check Keyboard Shortcuts → Input Sources in macOS.";
   $("desktopCard").hidden = d.provider === "minicpm";
   $("pointerCard").hidden = d.smartMouse === undefined;
   for (const id of [
@@ -434,7 +787,7 @@ function paint(d) {
   $("memoryInfo").textContent =
     (d.canRemember ? "" : "Device encryption unavailable. Session only. ") +
     (d.memoryCount || 0) +
-    " / 16 entries · Try “What did I ask last?”";
+    " / 16 entries · Encrypted locally on this device.";
   $("chooseFile").disabled = !!d.active;
   $("forgetFile").disabled = !!d.active;
   $("showFile").disabled = !!d.active;
@@ -444,10 +797,11 @@ function paint(d) {
     "Saved screenshots and chosen files appear here until you clear them or quit.";
   $("routineInfo").textContent =
     d.review === "never"
-      ? "Full Permission is ON: routine actions and closing tabs/windows run in 1 click without prompts. Critical actions (send, delete, pay, install, security) still ask for safety. Press Esc to stop."
-      : "Half Permission is ON (safe default): routine actions run directly; closing tabs/windows, send, delete, pay, install, and security ask first. Press Esc to stop.";
+      ? "Full Control is ON: routine actions run directly. Critical actions (send, delete, pay, install, security) always ask. Press Esc to stop."
+      : "Smooth mode is ON (safe default): routine actions run directly; sensitive actions ask first. Press Esc to stop.";
   $("analyticsCard").hidden = !d.analyticsSupported;
   $("analytics").checked = !!d.analyticsEnabled;
+
   current = d;
   const names = {
     gemini: "Gemini Live",
@@ -468,7 +822,7 @@ function paint(d) {
         ? "Direct voice available"
         : "Text and screenshots · Local dictation")
     : "No API key required for built-in commands.";
-  $("hotkey").textContent = d.shortcut || "Use the sidebar";
+  $("hotkey").textContent = d.shortcut || "Sidebar toggle";
   for (const button of all('[data-op="bar"]')) {
     button.setAttribute("aria-pressed", String(!!d.barVisible));
     button.title = d.barVisible ? "Hide floating bar" : "Show floating bar";
@@ -476,18 +830,15 @@ function paint(d) {
   $("review").textContent =
     "Approvals: " +
     ({
-      all: "Clicks & keys",
+      all: "Careful",
       clicks: "Clicks",
-      never: "Never (hands-free)",
-      matters: "Sensitive actions",
+      never: "Full Control",
+      matters: "Smooth",
     }[d.review] || "Settings");
   $("hands").hidden = d.review !== "never";
-  // Hey MJ and local dictation use Windows speech; the offline lab test needs
-  // the developer's Python environment.
   for (const el of all("[data-windows]")) el.hidden = d.windows === false;
   $("demo").hidden = !d.lab;
   if (typeof d.sound === "boolean") $("sound").checked = d.sound;
-  // With a live voice model, Hey MJ should start the AI by default.
   if (
     !modeChosen &&
     d.direct &&
@@ -497,9 +848,13 @@ function paint(d) {
     $("mode").value = "live";
     mode();
   }
-  for (const b of all("[data-theme]"))
-    b.classList.toggle("selected", d.theme === b.dataset.theme);
+  if (activeThemeOverride === "high-contrast") {
+    applyThemeAttr("high-contrast");
+  } else {
+    applyThemeAttr(d.theme);
+  }
   paintSettingsPage(d);
+
   if (d.kind === "lab") lab = true;
   if (d.kind === "dictating") dictating = true;
   if (["stop", "error", "done", "dictated"].includes(d.kind)) {
@@ -508,12 +863,10 @@ function paint(d) {
   }
   const wake = d.wake !== "off",
     listening = d.voice || dictating || d.wake === "awake";
+  $("handsFreeToggle").checked = wake;
   const occupied = !!(d.active || wake || listening || d.startingMic);
   if (occupied) stopMicCheck();
   $("checkMic").disabled = occupied;
-  $("checkMic").title = occupied
-    ? "Stop listening and finish the current task first."
-    : "";
   $("chatAudioOption").hidden = d.provider !== "chatgpt";
   $("chatAudio").disabled = occupied;
   $("chatAudio").checked = !!d.chatAudio;
@@ -521,19 +874,19 @@ function paint(d) {
     d.voiceEnabled === false
       ? "Enable Voice in Settings first."
       : d.chatAudio
-        ? "Voice requests send audio and screen images to ChatGPT. MJ selects an audio-capable model for the mic."
-        : "Direct audio is off. Turning it on sends microphone audio to ChatGPT during voice requests." +
+        ? "Voice requests send audio and screen images to ChatGPT."
+        : "Direct audio is off." +
           (d.packagedSpeech
             ? ""
             : " This build has no bundled Whisper. You can still type.");
   $("privacy").textContent = d.startingMic
     ? "Mic starting"
     : d.muted
-      ? "Mic muted · Tap Space to unmute"
+      ? "Mic muted"
       : listening
-        ? "Mic on · Listening"
+        ? "Listening"
         : wake
-          ? "Mic on · Hey MJ"
+          ? "Hey MJ ready"
           : "Mic off";
   $("privacy").classList.toggle("on", wake || listening);
   $("state").textContent = d.startingMic
@@ -549,8 +902,7 @@ function paint(d) {
             : wake
               ? "Say “Hey MJ”"
               : "What can I do for you?";
-  // Parking the bar to capture a frame triggers a visibility sync. Keep the
-  // live transcript through that repaint, and clear it with the turn.
+
   if (
     !d.voice ||
     d.muted ||
@@ -567,23 +919,22 @@ function paint(d) {
   )
     heard = "";
   else if (d.kind === "heard") heard = d.text;
+
   $("hint").textContent = d.startingMic
     ? "Wait for Listening before speaking."
     : d.muted
-      ? "Nothing you say reaches the AI. Tap Space once to unmute."
+      ? "Tap Space once to unmute."
       : lab
         ? "Scripted offline session"
         : d.voice
           ? "Voice and screen sharing active"
           : dictating
-            ? "Speak one English command."
+            ? "Speak one command."
             : d.wake === "awake"
               ? "Try “open calculator” or “scroll down”."
               : wake
-                ? d.wake === "armed"
-                  ? "Wake to start AI voice and screen sharing."
-                  : "Follow up within 30 seconds without repeating Hey MJ."
-                : "Type a command or use the microphone.";
+                ? "Follow up within 30 seconds without repeating Hey MJ."
+                : "Type a command or use the microphone. English, Hindi, and Hinglish supported.";
   $("wave").classList.toggle("active", !!(listening || d.active || lab));
   const micModel =
     d.provider === "chatgpt" &&
@@ -593,7 +944,7 @@ function paint(d) {
     ? "Start voice and share screen with " + micModel
     : d.direct
       ? "Start AI voice and share screen"
-      : "Dictate one English command";
+      : "Dictate one command";
   if (micModel && micModel !== d.model)
     $("detail").textContent = "Text: " + d.model + " · Voice: " + micModel;
   for (const b of all("[data-start]"))
@@ -605,18 +956,18 @@ function paint(d) {
   if (d.kind === "dictating" && d.text.startsWith("Say your"))
     $("hint").textContent = d.text;
   if (d.text) {
-    const row = document.createElement("div"),
-      time = document.createElement("time");
-    row.textContent = d.text;
-    row.className = d.kind;
-    time.textContent = new Date().toLocaleTimeString("en-GB");
-    row.append(time);
-    $("feed").prepend(row);
-    if ($("feed").children.length > 60) $("feed").lastChild.remove();
-    $("latest").textContent = d.text + "  ›";
+    historyItems.unshift({
+      text: d.text,
+      kind: d.kind || "info",
+      time: new Date().toLocaleTimeString("en-GB"),
+    });
+    if (historyItems.length > 100) historyItems.pop();
+    renderHistory();
+    $("latest").textContent = d.text + " ›";
     if (d.kind === "error" || d.text.startsWith("Try open")) toast(d.text);
   }
 }
+
 async function action(op, data) {
   if (op !== "state") stopMicCheck();
   try {
@@ -632,7 +983,210 @@ async function action(op, data) {
     return false;
   }
 }
+
+/* ── Ctrl+K Command Palette ─────────────────────────────────────────────── */
+const paletteCommands = [
+  { label: "Go to Home", group: "Navigation", run: () => tab("home") },
+  { label: "Go to Voice", group: "Navigation", run: () => tab("voice") },
+  { label: "Go to Tasks & Plans", group: "Navigation", run: () => tab("tasks") },
+  { label: "Go to Connections", group: "Navigation", run: () => tab("models") },
+  { label: "Go to History", group: "Navigation", run: () => tab("history") },
+  { label: "Go to Settings", group: "Navigation", run: () => tab("settings") },
+  { label: "Toggle floating assistant bar", group: "Action", run: () => action("bar") },
+  { label: "Start dictation", group: "Action", run: () => action("dictate") },
+  { label: "Stop current session", group: "Action", run: () => action("stop") },
+  { label: "Run health check", group: "Diagnostics", run: () => { tab("settings"); runHealthCheck(); } },
+  { label: "Check for updates", group: "Action", run: () => action("scan") },
+  { label: "Test microphone", group: "Voice", run: () => { tab("voice"); $("checkMic").click(); } },
+  { label: "Theme: Light", group: "Appearance", run: () => { applyThemeAttr("light"); action("theme", "light"); } },
+  { label: "Theme: Dark", group: "Appearance", run: () => { applyThemeAttr("dark"); action("theme", "dark"); } },
+  { label: "Theme: Auto", group: "Appearance", run: () => { applyThemeAttr("system"); action("theme", "system"); } },
+  { label: "Theme: High Contrast", group: "Appearance", run: () => applyThemeAttr("high-contrast") },
+  { label: "Text size: Large", group: "Appearance", run: () => applyTextSize("large") },
+  { label: "Text size: Default", group: "Appearance", run: () => applyTextSize("default") },
+  { label: "Mode: Act", group: "Tasks", run: () => { tab("tasks"); applyAssistMode("act"); } },
+  { label: "Mode: Guide", group: "Tasks", run: () => { tab("tasks"); applyAssistMode("guide"); } },
+  { label: "Mode: Ask", group: "Tasks", run: () => { tab("tasks"); applyAssistMode("ask"); } },
+  { label: "Routine: Open Notepad (Notepad kholo)", group: "Routine", run: () => { tab("home"); $("prompt").value = "Notepad kholo"; $("prompt").focus(); } },
+  { label: "Routine: Show numbered controls", group: "Routine", run: () => { tab("home"); $("prompt").value = "show numbers"; $("prompt").focus(); } },
+  { label: "Routine: Search YouTube", group: "Routine", run: () => { tab("home"); $("prompt").value = "YouTube par AI tutorials search karo"; $("prompt").focus(); } },
+];
+
+let paletteOpen = false,
+  paletteIdx = 0,
+  paletteFiltered = [],
+  lastFocus = null;
+
+function renderPalette() {
+  const q = ($("paletteInput").value || "").trim().toLowerCase();
+  paletteFiltered = paletteCommands.filter(
+    (c) =>
+      !q ||
+      c.label.toLowerCase().includes(q) ||
+      c.group.toLowerCase().includes(q),
+  );
+  if (paletteIdx >= paletteFiltered.length) paletteIdx = 0;
+  const list = $("paletteList");
+  list.replaceChildren();
+  if (!paletteFiltered.length) {
+    const empty = document.createElement("div");
+    empty.className = "mj-palette-empty";
+    empty.textContent = "No matching commands.";
+    list.append(empty);
+    return;
+  }
+  paletteFiltered.forEach((cmd, idx) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "mj-palette-item";
+    btn.setAttribute("role", "option");
+    btn.setAttribute("aria-selected", String(idx === paletteIdx));
+    const title = document.createElement("span");
+    title.textContent = cmd.label;
+    const grp = document.createElement("small");
+    grp.textContent = cmd.group;
+    btn.append(title, grp);
+    btn.onmouseenter = () => {
+      paletteIdx = idx;
+      for (const [j, el] of [...list.children].entries()) {
+        el.setAttribute("aria-selected", String(j === idx));
+      }
+    };
+    btn.onclick = () => {
+      closePalette();
+      cmd.run();
+    };
+    list.append(btn);
+  });
+}
+
+function openPalette() {
+  lastFocus = document.activeElement;
+  paletteOpen = true;
+  paletteIdx = 0;
+  $("cmdPalette").hidden = false;
+  $("paletteInput").value = "";
+  renderPalette();
+  $("paletteInput").focus();
+}
+
+function closePalette() {
+  if (!paletteOpen) return;
+  paletteOpen = false;
+  $("cmdPalette").hidden = true;
+  if (lastFocus?.focus) lastFocus.focus();
+}
+
+$("openPalette").onclick = openPalette;
+$("cmdPalette").onclick = (e) => {
+  if (e.target === $("cmdPalette")) closePalette();
+};
+$("paletteInput").oninput = () => {
+  paletteIdx = 0;
+  renderPalette();
+};
+$("paletteInput").onkeydown = (e) => {
+  if (e.key === "ArrowDown") {
+    e.preventDefault();
+    if (paletteFiltered.length) {
+      paletteIdx = (paletteIdx + 1) % paletteFiltered.length;
+      renderPalette();
+    }
+  } else if (e.key === "ArrowUp") {
+    e.preventDefault();
+    if (paletteFiltered.length) {
+      paletteIdx =
+        (paletteIdx - 1 + paletteFiltered.length) % paletteFiltered.length;
+      renderPalette();
+    }
+  } else if (e.key === "Enter") {
+    e.preventDefault();
+    const chosen = paletteFiltered[paletteIdx];
+    if (chosen) {
+      closePalette();
+      chosen.run();
+    }
+  } else if (e.key === "Escape") {
+    e.preventDefault();
+    closePalette();
+  }
+};
+
+/* ── Event Bindings ─────────────────────────────────────────────────────── */
 pilot.watch(paint);
+pilot.transcript((s) => {
+  tab("home");
+  $("prompt").value = s;
+  $("prompt").focus();
+});
+
+for (const b of all("[data-tab]")) b.onclick = () => tab(b.dataset.tab);
+for (const b of all("[data-op]")) b.onclick = () => action(b.dataset.op);
+for (const b of all("[data-theme]")) {
+  b.onclick = () => {
+    const t = b.dataset.theme;
+    applyThemeAttr(t);
+    if (t !== "high-contrast") action("theme", t);
+  };
+}
+for (const b of all("[data-text]")) {
+  b.onclick = () => {
+    tab("home");
+    $("prompt").value = b.dataset.text;
+    $("prompt").focus();
+  };
+}
+for (const b of all("#textSizeSeg [data-size]"))
+  b.onclick = () => applyTextSize(b.dataset.size);
+for (const b of all("#assistModeSeg [data-assist]"))
+  b.onclick = () => applyAssistMode(b.dataset.assist);
+for (const b of all("#speedModeSeg [data-speed]"))
+  b.onclick = () => applySpeedMode(b.dataset.speed);
+for (const b of all("#mouseSpeedSeg [data-mouse]"))
+  b.onclick = () => applyMouseSpeed(b.dataset.mouse);
+for (const b of all("#retentionSeg [data-retention]"))
+  b.onclick = () => applyRetention(b.dataset.retention);
+for (const b of all("#permModeSeg [data-perm]")) {
+  b.onclick = () => action("reviewMode", b.dataset.perm);
+}
+
+$("dryRunBtn").onclick = () => buildDryRunPreview($("dryRunInput").value);
+$("dryRunInput").onkeydown = (e) => {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    buildDryRunPreview($("dryRunInput").value);
+  }
+};
+
+$("historySearch").oninput = renderHistory;
+for (const b of all("#historyFilterSeg [data-filter]")) {
+  b.onclick = () => {
+    historyFilter = b.dataset.filter;
+    for (const x of all("#historyFilterSeg [data-filter]"))
+      x.classList.toggle("selected", x === b);
+    renderHistory();
+  };
+}
+$("exportHistory").onclick = async () => {
+  const payload = JSON.stringify(historyItems, null, 2);
+  try {
+    await navigator.clipboard.writeText(payload);
+    toast(`Copied ${historyItems.length} event(s) as JSON.`);
+  } catch {
+    toast(`Ready to export ${historyItems.length} event(s).`);
+  }
+};
+$("clear").onclick = () => {
+  historyItems.length = 0;
+  renderHistory();
+  $("latest").textContent = "View history";
+};
+
+$("upgrade").onclick = () => {
+  const version = current?.update?.version;
+  return version ? action("install", version) : action("scan");
+};
+$("daily").onchange = () => action("daily", $("daily").checked);
 $("chatAudio").onchange = async () => {
   if (!(await action("chatAudio", $("chatAudio").checked)))
     await action("state");
@@ -653,22 +1207,9 @@ $("analytics").onchange = async () => {
     box.disabled = false;
   }
 };
-pilot.transcript((s) => {
-  tab("home");
-  $("prompt").value = s;
-  $("prompt").focus();
-});
-for (const b of all("[data-tab]")) b.onclick = () => tab(b.dataset.tab);
-for (const b of all("[data-op]")) b.onclick = () => action(b.dataset.op);
-for (const b of all("[data-theme]"))
-  b.onclick = () => action("theme", b.dataset.theme);
-for (const b of all("[data-text]"))
-  b.onclick = () => {
-    $("prompt").value = b.dataset.text;
-    $("prompt").focus();
-  };
+
 const dialog = document.querySelector("dialog");
-for (const b of all("[data-start]"))
+for (const b of all("[data-start]")) {
   b.onclick = () => {
     if (current.wake !== "off") return action("stop");
     if ($("mode").value === "live" && !current.direct) {
@@ -678,10 +1219,20 @@ for (const b of all("[data-start]"))
     }
     $("consent").textContent =
       $("mode").value === "live"
-        ? "Windows listens locally. Hey MJ followed by a listed shortcut runs it automatically. Nearby voices can trigger actions. Hey MJ alone starts sharing microphone audio and the primary display with your AI provider. Usage may cost money."
-        : "Your mic stays on locally until Stop. After “Hey MJ”, recognized app and navigation commands run automatically. Nearby voices can trigger actions. Say “go to sleep” for standby.";
+        ? "Windows listens locally. Hey MJ followed by a listed shortcut runs it automatically. Hey MJ alone starts sharing microphone audio and primary display with your AI provider."
+        : "Your mic stays on locally until Stop. After “Hey MJ”, recognized app and navigation commands run automatically. Say “go to sleep” for standby.";
     dialog.showModal();
   };
+}
+$("handsFreeToggle").onchange = () => {
+  const wantOn = $("handsFreeToggle").checked;
+  if (!wantOn && current.wake !== "off") {
+    action("stop");
+  } else if (wantOn && current.wake === "off") {
+    $("handsFreeToggle").checked = false;
+    document.querySelector("[data-start]")?.click();
+  }
+};
 $("cancel").onclick = () => dialog.close();
 $("allow").onclick = () => {
   dialog.close();
@@ -698,15 +1249,19 @@ $("speak").onchange = () => action("speak", $("speak").checked);
 $("forgetMemory").onclick = async () => {
   if (await action("forgetMemory")) toast("Local conversation memory cleared.");
 };
+$("settingsForgetMemory").onclick = async () => {
+  if (await action("forgetMemory")) toast("Encrypted local memory erased.");
+};
 for (const id of [
   "spaceShortcuts",
   "shareDesktop",
   "smartMouse",
   "rememberChats",
-])
+]) {
   $(id).onchange = async () => {
     if (!(await action(id, $(id).checked))) $(id).checked = !!current[id];
   };
+}
 $("liveReplies").onchange = () =>
   action("liveReplies", $("liveReplies").checked);
 $("copy").onclick = async () => {
@@ -731,12 +1286,15 @@ $("checkUpdatesBtn").onclick = () => {
   return version ? action("install", version) : action("scan");
 };
 $("settingsDaily").onchange = () => action("daily", $("settingsDaily").checked);
-for (const b of all("#privacySeg [data-privacy]"))
+$("healthCheckBtn").onclick = runHealthCheck;
+
+for (const b of all("#privacySeg [data-privacy]")) {
   b.onclick = async () => {
     const res = await pilot.send("privacyMode", b.dataset.privacy);
     paintPrivacyMode(res?.privacyMode || b.dataset.privacy);
     toast(`Privacy mode: ${b.textContent}`);
   };
+}
 $("ollamaRefreshBtn").onclick = () => refreshOllama(true);
 $("ollamaInstallBtn").onclick = () => pilot.send("ollamaOpenInstall");
 $("ollamaCancelPullBtn").onclick = () => pilot.send("ollamaCancelPull");
@@ -750,25 +1308,36 @@ $("ollamaTestBtn").onclick = async () => {
   if (res?.ok) {
     $("ollamaTestResult").textContent =
       `Connected (Ollama v${res.version || "?"}) · TTFT ${res.ttftMs} ms` +
-      (res.model ? ` · ${res.model} replied "${res.reply}"` : ` · ${res.modelCount} model(s)`);
+      (res.model
+        ? ` · ${res.model} replied "${res.reply}"`
+        : ` · ${res.modelCount} model(s)`);
     $("ollamaWarning").hidden = !res.warning;
     $("ollamaWarning").textContent = res.warning || "";
     refreshOllama(false);
   } else {
-    $("ollamaTestResult").textContent = `${res?.error || "Connection failed."} ${res?.fix || ""}`.trim();
+    $("ollamaTestResult").textContent =
+      `${res?.error || "Connection failed."} ${res?.fix || ""}`.trim();
   }
 };
-$("clear").onclick = () => {
-  $("feed").replaceChildren();
-  $("latest").textContent = "View activity";
-};
+
 document.querySelector("form").onsubmit = async (e) => {
   e.preventDefault();
   const v = $("prompt").value;
   if (v.trim() && (await action("send", v)) && $("prompt").value === v)
     $("prompt").value = "";
 };
+
 document.onkeydown = (e) => {
-  if (e.key === "Escape" && !dialog.open) action("stop");
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+    e.preventDefault();
+    if (paletteOpen) closePalette();
+    else openPalette();
+    return;
+  }
+  if (e.key === "Escape") {
+    if (paletteOpen) closePalette();
+    else if (!dialog.open) action("stop");
+  }
 };
+
 action("state");

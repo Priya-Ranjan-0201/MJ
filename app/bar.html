@@ -7,14 +7,15 @@
       content="default-src 'self'; media-src 'self' blob:; style-src 'self' 'unsafe-inline'"
     />
     <title>MJ</title>
+    <link rel="stylesheet" href="design-tokens.css" />
     <link rel="stylesheet" href="tokens.css" />
     <link rel="stylesheet" href="ui.css" />
     <link rel="stylesheet" href="bar.css" />
     <link rel="stylesheet" href="brand.css" />
-      <link rel="stylesheet" href="mj-palette.css" />
+    <link rel="stylesheet" href="mj-palette.css" />
   </head>
   <body>
-    <main id="bar" class="surface">
+    <main id="bar" class="surface orb" data-state="idle">
       <form id="command">
         <img class="mj-logo-dark" src="mj-dark.png" alt="MJ" title="Drag to move MJ" />
         <img class="mj-logo-light" src="mj-light.png" alt="MJ" title="Drag to move MJ" />
@@ -29,6 +30,7 @@
           aria-label="Ask MJ"
         />
         <span id="words" dir="auto" hidden></span>
+        <span id="stepPill" class="step-pill" hidden></span>
         <i id="mark" class="st" hidden></i>
         <button id="carry" type="button" class="btn pri sm" hidden>
           Carry on

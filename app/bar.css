@@ -1,38 +1,84 @@
-/* The bar and the sheet that opens below it. See design/COMPONENTS.md. */
+/* Floating MJ Orb -> Glass Bar & expandable sheet (unified design tokens). */
 #bar {
-  border-radius: var(--radius-sheet);
+  background: var(--bg-surface);
+  backdrop-filter: var(--blur-popover);
+  -webkit-backdrop-filter: var(--blur-popover);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-window);
+  box-shadow: var(--shadow-lg), var(--shadow-highlight);
   margin: 0 auto;
   overflow: hidden;
-  transition: width var(--motion-move) var(--ease-out);
+  transition:
+    width var(--duration-slow) var(--ease-spring),
+    border-radius var(--duration-base) var(--ease-spring),
+    border-color var(--duration-fast) var(--ease-spring),
+    box-shadow var(--duration-base) var(--ease-spring);
   width: 240px;
 }
+
+/* State accent borders for clear live feedback */
+#bar[data-state="listening"] {
+  border-color: var(--accent-text);
+  box-shadow: var(--shadow-lg), 0 0 0 3px var(--accent-ring);
+}
+#bar[data-state="thinking"],
+#bar[data-state="acting"] {
+  border-color: var(--accent-border);
+}
+#bar[data-state="confirming"] {
+  border-color: var(--status-warn);
+  box-shadow: var(--shadow-lg), 0 0 0 3px var(--status-warn-soft);
+}
+#bar[data-state="recording"] {
+  border-color: var(--status-error);
+}
+
+/* Compact floating orb feel when completely idle */
+#bar.orb {
+  border-radius: 999px;
+}
+
 #command {
   align-items: center;
   display: flex;
-  gap: 9px;
-  height: 42px;
-  padding: 0 6px 0 7px;
+  gap: 8px;
+  height: 44px;
+  padding: 0 7px;
 }
+
 #command img {
   -webkit-app-region: drag;
-  border-radius: var(--radius-small);
+  border-radius: 50%;
   flex: none;
   height: 28px;
   width: 28px;
+  transition: transform var(--duration-fast) var(--ease-spring);
 }
+
+#bar[data-state="listening"] #command img {
+  animation: orbPulse 1.6s ease-in-out infinite;
+}
+
+@keyframes orbPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.07); }
+}
+
 #prompt {
   background: none;
   border: 0;
   flex: 1;
   min-width: 0;
   outline: 0;
+  color: var(--text-primary);
   text-overflow: ellipsis;
   user-select: text;
 }
 #prompt::placeholder {
-  color: var(--color-text-3);
+  color: var(--text-tertiary);
   opacity: 1;
 }
+
 #words {
   flex: 1;
   letter-spacing: -0.01em;
@@ -40,39 +86,56 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  color: var(--text-primary);
 }
+
+.step-pill {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  padding: 2px 7px;
+  border-radius: var(--radius-pill);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  border: 1px solid var(--accent-border);
+  white-space: nowrap;
+}
+
 #wave {
   flex: none;
   height: 26px;
-  width: 104px;
+  width: 96px;
 }
 .listening:not(.heard) #wave {
   flex: 1;
 }
 .heard #wave {
-  width: 56px;
+  width: 52px;
 }
 .muted #words {
-  color: var(--color-stop);
+  color: var(--status-error);
 }
+
 #rec {
-  background: var(--color-stop);
+  background: var(--status-error);
   border-radius: 50%;
   flex: none;
   height: 9px;
   margin: 0 2px;
   width: 9px;
+  animation: orbPulse 1.2s ease-in-out infinite;
 }
-/* Always in the Tab order, but it takes no room until it’s needed. */
+
+/* Keep secondary buttons in Tab order while tucked cleanly away until hovered */
 #gear,
 #hideBar {
-  margin-left: -9px;
+  margin-left: -8px;
   opacity: 0;
   overflow: hidden;
   transition:
-    margin var(--motion-quick) var(--ease-out),
-    opacity var(--motion-quick),
-    width var(--motion-quick) var(--ease-out);
+    margin var(--duration-fast) var(--ease-spring),
+    opacity var(--duration-fast),
+    width var(--duration-fast) var(--ease-spring);
   width: 0;
 }
 .wide #gear,
@@ -84,16 +147,17 @@
   width: 30px;
 }
 #hideBar {
-  color: var(--color-text-2);
+  color: var(--text-secondary);
   background: transparent;
 }
 #hideBar:hover {
-  background: var(--color-fill-hover);
+  background: var(--bg-hover);
 }
+
 #barHint {
   display: flex;
   justify-content: center;
-  padding-top: 5px;
+  padding-top: 6px;
   pointer-events: none;
 }
 #barHint .surface {
@@ -102,38 +166,29 @@
   gap: 8px;
   border-radius: 12px;
   padding: 4px 10px 4px 5px;
-  font-size: 11px;
+  font-size: var(--text-xs);
   line-height: 16px;
-  color: var(--color-text-2);
+  background: var(--bg-surface-elevated);
+  backdrop-filter: var(--blur-popover);
+  border: 1px solid var(--border-hairline);
+  color: var(--text-secondary);
   white-space: nowrap;
   animation: barHint 2s ease both;
 }
 #barHint kbd {
-  font: inherit;
+  font-family: var(--font-mono);
   font-weight: 600;
-  color: var(--color-text);
+  color: var(--text-primary);
   padding: 1px 6px;
   border-radius: 7px;
-  background: var(--color-fill);
-  box-shadow: inset 0 0 0 1px var(--color-line);
+  background: var(--bg-well);
+  border: 1px solid var(--border-hairline);
 }
 @keyframes barHint {
-  0%,
-  100% {
-    opacity: 0;
-    transform: translateY(-3px);
-  }
-  9%,
-  88% {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  0%, 100% { opacity: 0; transform: translateY(-3px); }
+  9%, 88% { opacity: 1; transform: translateY(0); }
 }
-@media (prefers-reduced-motion: reduce) {
-  #barHint .surface {
-    animation: none;
-  }
-}
+
 #carry {
   white-space: nowrap;
 }
@@ -142,10 +197,10 @@
 #settings {
   overflow: auto;
   overscroll-behavior: contain;
-  padding: 4px 16px 16px;
+  padding: 6px 16px 16px;
 }
 #settings {
-  padding-bottom: 8px;
+  padding-bottom: 10px;
 }
 .paged #command {
   display: none;
@@ -155,7 +210,7 @@
   background: inherit;
   display: flex;
   font-size: var(--size-heading);
-  font-weight: 630;
+  font-weight: 600;
   gap: 8px;
   height: 46px;
   letter-spacing: -0.012em;
@@ -165,10 +220,10 @@
   background: none;
 }
 .head .rnd:hover {
-  background: var(--color-fill);
+  background: var(--bg-hover);
 }
 .reply {
-  line-height: 1.45;
+  line-height: 1.48;
   max-height: 262px;
   overflow: auto;
   overflow-wrap: anywhere;
@@ -185,11 +240,11 @@
   margin-top: 4px;
 }
 .reply a {
-  color: var(--color-ice);
+  color: var(--accent-text);
   cursor: pointer;
 }
 .cmds > div {
-  border-top: 1px solid var(--color-line);
+  border-top: 1px solid var(--border-hairline);
   display: flex;
   font-weight: 560;
   gap: 12px;
@@ -199,18 +254,30 @@
   border: 0;
 }
 .cmds span {
-  color: var(--color-text-2);
+  color: var(--text-secondary);
   font-size: var(--size-caption);
   font-weight: 400;
   margin-left: auto;
   text-align: right;
 }
 .problem {
-  color: var(--color-warn);
+  color: var(--status-warn);
   font-size: var(--size-caption);
   padding: 6px 0 8px;
 }
-/* Focus moves to the title when a page opens. It isn't a control. */
 .head [role="heading"]:focus {
   outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #barHint .surface,
+  #bar[data-state="listening"] #command img,
+  #rec {
+    animation: none !important;
+  }
+  #bar,
+  #gear,
+  #hideBar {
+    transition: none !important;
+  }
 }

@@ -107,6 +107,17 @@ function refresh() {
   const recording = mode === "recording";
   // Muted while listening: it says so in place of the voice.
   const quiet = muted && mode === "listening";
+  const sheetOpen = !$("sheet").hidden || !$("settings").hidden;
+  const barState =
+    mode === "waiting"
+      ? "confirming"
+      : mode === "working"
+        ? /click|type|open|scroll|drag/i.test(said)
+          ? "acting"
+          : "thinking"
+        : mode;
+  panel.dataset.state = barState;
+  panel.classList.toggle("orb", idle && !over && !typed && !sheetOpen && !hint);
   panel.classList.toggle("wide", idle && (over || typed));
   panel.classList.toggle("listening", mode === "listening");
   panel.classList.toggle("heard", mode === "listening" && !!said);
@@ -115,9 +126,15 @@ function refresh() {
   input.placeholder =
     !$("sheet").hidden && $("sheet").dataset.kind === "reply"
       ? tr("Ask a follow-up…")
-      : hint || tr("Ask Opensky…");
+      : hint || tr("Ask MJ…");
   $("words").hidden = idle || (mode === "listening" && !said && !quiet);
   $("words").textContent = quiet ? tr("Muted · Tap Space to unmute") : said;
+  const stepMatch = !idle && /\b(\d+)\s*\/\s*(\d+)\b/.exec(said);
+  const pill = $("stepPill");
+  if (pill) {
+    pill.hidden = !stepMatch;
+    pill.textContent = stepMatch ? `${stepMatch[1]}/${stepMatch[2]}` : "";
+  }
   $("rec").hidden = !recording;
   $("wave").hidden = mode !== "listening" || quiet;
   $("gear").hidden = !idle || !!prefs?.wayland;
