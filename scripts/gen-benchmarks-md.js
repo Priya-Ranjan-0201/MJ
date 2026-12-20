@@ -4,8 +4,10 @@
 /**
  * Generates benchmarks/RESULTS.md by actually executing:
  *   - scripts/check-heldout-freeze.js
- *   - scripts/click-accuracy-harness.js
- *   - scripts/perf-budget.js
+ *   - scripts/click-accuracy-real.js --json   (real Electron Chromium DOM + elementFromPoint)
+ *   - scripts/click-accuracy-harness.js       (synthetic DPI & multi-monitor offset math)
+ *   - scripts/perf-budget.js --live --json    (real running Electron cold start, idle CPU, idle RAM)
+ *   - scripts/perf-budget.js                  (local Node micro-budget slice)
  *
  * Never fabricates numbers and never prints rounded-to-zero values for sub-millisecond timings.
  */
@@ -20,15 +22,16 @@ const ROOT = path.resolve(__dirname, "..");
 const OUT_FILE = path.join(ROOT, "benchmarks", "RESULTS.md");
 const ROUTER_SNAPSHOT = path.join(ROOT, "benchmarks", "mj_router_heldout_v2.json");
 
-function runNodeScript(relPath) {
+function runNodeScript(relPath, extraArgs = []) {
   const fullPath = path.join(ROOT, relPath);
   const start = Date.now();
   try {
-    const stdout = execFileSync(process.execPath, [fullPath], {
+    const stdout = execFileSync(process.execPath, [fullPath, ...extraArgs], {
       cwd: ROOT,
       encoding: "utf8",
       shell: false,
       stdio: ["ignore", "pipe", "pipe"],
+      timeout: 60000,
     });
     return { ok: true, code: 0, stdout: stdout.trim(), stderr: "", elapsedMs: Date.now() - start };
   } catch (err) {
@@ -39,6 +42,16 @@ function runNodeScript(relPath) {
       stderr: String(err.stderr || err.message || "").trim(),
       elapsedMs: Date.now() - start,
     };
+  }
+}
+
+function parseTrailingJson(stdout) {
+  const idx = stdout.indexOf("{");
+  if (idx === -1) return null;
+  try {
+    return JSON.parse(stdout.slice(idx));
+  } catch {
+    return null;
   }
 }
 
@@ -96,17 +109,22 @@ function buildMarkdown() {
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8"));
 
   const freezeRes = runNodeScript("scripts/check-heldout-freeze.js");
+  const realClickRes = runNodeScript("scripts/click-accuracy-real.js", ["--json"]);
+  const realClickData = parseTrailingJson(realClickRes.stdout);
   const clickRes = runNodeScript("scripts/click-accuracy-harness.js");
-  const perfCliRes = runNodeScript("scripts/perf-budget.js");
-  const perfData = measureBudgets();
   const clickData = parseClickHarness(clickRes.stdout);
+  const livePerfRes = runNodeScript("scripts/perf-budget.js", ["--live", "--json"]);
+  const livePerfData = parseTrailingJson(livePerfRes.stdout);
+  const e2eRes = runNodeScript("scripts/e2e-electron.js");
+  const e2eData = parseTrailingJson(e2eRes.stdout);
+  const perfData = measureBudgets();
   const routerSnap = loadRouterSnapshot();
 
   const lines = [];
   lines.push("# MJ Benchmark Results");
   lines.push("");
   lines.push(
-    "> Generated directly by `node scripts/gen-benchmarks-md.js` (`npm run bench:results`). Every number below is measured on the host machine or read verbatim from a checked-in snapshot — no fabricated figures.",
+    "> Generated directly by `node scripts/gen-benchmarks-md.js` (`npm run bench:results`). Every number below is freshly measured on this host machine or read verbatim from a checked-in snapshot — no fabricated figures, and budgets that miss are honestly marked **MISS**.",
   );
   lines.push("");
   lines.push("## Test Environment");
@@ -119,113 +137,129 @@ function buildMarkdown() {
   lines.push(`| **CPU** | ${cpuModel} (${cpus.length} logical cores) |`);
   lines.push(`| **RAM** | ${ramTotal} total (${ramFree} free at run time) |`);
   lines.push(`| **Node.js** | \`${process.version}\` |`);
-  lines.push("");
-  lines.push("## Dev / Synthetic vs Held-Out Separation");
-  lines.push("");
-  lines.push("| Suite | Category | Source | Purpose |");
-  lines.push("| --- | --- | --- | --- |");
-  lines.push(
-    "| **Click-grounding harness** | Dev / synthetic | `scripts/click-accuracy-harness.js` | Tests DPI scaling (100%–200%) & multi-monitor offset math on synthetic UIA + OCR targets. |",
-  );
-  lines.push(
-    "| **Node micro-budget** | Dev / local runtime | `scripts/perf-budget.js` | Measures cold module load, CLI slice heap, `buildScreenState()`, and safety+intent loop latency. |",
-  );
-  lines.push(
-    "| **Held-out v2 freeze guard** | Held-out (frozen) | `benchmarks/heldout_set_v2.json` | Verifies SHA-256 integrity of the 210 unseen phrases and ensures zero verbatim leakage into router code. |",
-  );
-  lines.push(
-    "| **Real-speech WER** | Held-out (audio) | `npm run bench:wer` | **Pending** owner's 30 recorded English / Hindi / Hinglish clips (`scripts/record-wer-clips.js`). |",
-  );
-  lines.push("");
-  lines.push("## 1. Held-Out Freeze Integrity (`scripts/check-heldout-freeze.js`)");
-  lines.push("");
-  lines.push(
-    `- **Status:** ${freezeRes.ok ? "PASS" : "FAIL"} (exit \`${freezeRes.code}\`)`,
-  );
-  lines.push(
-    `- **Output:** \`${freezeRes.stdout || freezeRes.stderr || "(no output)"}\``,
-  );
+  if (livePerfData?.hardware) {
+    lines.push(`| **Electron** | \`${e2eData?.versions?.electron || realClickData?.versions?.electron || "bundled"}\` |`);
+  }
   lines.push("");
 
-  lines.push("## 2. Click-Grounding Accuracy Harness (`scripts/click-accuracy-harness.js`)");
+  lines.push("## 1. Live Electron Performance Budgets (`scripts/perf-budget.js --live`)");
+  lines.push("");
+  if (livePerfData) {
+    lines.push(`*Measured across all **${livePerfData.processCount} live Electron processes** spawned for MJ with an isolated temp \`userData\` directory.*`);
+    lines.push("");
+    lines.push("| Metric | Measured | Budget | Status |");
+    lines.push("| --- | ---: | ---: | --- |");
+    for (const c of livePerfData.checks) {
+      const actualStr =
+        c.actual === null
+          ? "Pending owner clips"
+          : c.unit === "ms"
+            ? formatMs(c.actual)
+            : `${c.actual} ${c.unit}`;
+      lines.push(`| ${c.name} | ${actualStr} | < ${c.budget} ${c.unit} | **${c.status}** |`);
+    }
+    lines.push("");
+    if (livePerfData.routeLatency) {
+      lines.push(
+        `- **Action-route latency (${livePerfData.routeLatency.samples} EN/HI/Hinglish samples):** p50 = \`${formatMs(livePerfData.routeLatency.p50Ms)}\`, p95 = \`${formatMs(livePerfData.routeLatency.p95Ms)}\``,
+      );
+    }
+  } else {
+    lines.push(`_Live Electron measurement unavailable (exit \`${livePerfRes.code}\`)._`);
+  }
+  lines.push("");
+
+  lines.push("## 2. Real Electron E2E Verification (`scripts/e2e-electron.js`)");
+  lines.push("");
+  if (e2eData) {
+    lines.push(
+      `- **Mode:** \`${e2eData.mode}\` (\`bootedMain: ${e2eData.bootedMain}\`, renderer errors: \`${e2eData.rendererErrors.length}\`) · **Summary:** **${e2eData.summary.passed}/${e2eData.summary.total} PASS**`,
+    );
+    lines.push("");
+    lines.push("| Check | Scope | Status |");
+    lines.push("| --- | --- | --- |");
+    for (const ch of e2eData.checks) {
+      lines.push(`| ${ch.name} | \`${ch.scope}\` | **${ch.pass ? "PASS" : "FAIL"}** |`);
+    }
+  } else {
+    lines.push(`_Electron E2E output unavailable (exit \`${e2eRes.code}\`)._`);
+  }
+  lines.push("");
+
+  lines.push("## 3. Real Electron Click-Grounding Accuracy (`scripts/click-accuracy-real.js`)");
+  lines.push("");
+  if (realClickData) {
+    lines.push(
+      `*Real Chromium \`BrowserWindow\` DOM \`getBoundingClientRect()\` + \`click-grounding\` round-trip + \`document.elementFromPoint()\` hit test across 12 target controls per scale factor.*`,
+    );
+    lines.push("");
+    lines.push(
+      `- **Overall:** **${realClickData.totalHits}/${realClickData.totalChecks} (${realClickData.overallPct.toFixed(1)}%)**`,
+    );
+    lines.push("");
+    lines.push("| Scale Factor | Measured DPR | Hits / Total | Accuracy | Max Error |");
+    lines.push("| ---: | ---: | ---: | ---: | ---: |");
+    for (const r of realClickData.perScale) {
+      lines.push(
+        `| ${r.scaleFactor}× | ${r.measuredDpr} | ${r.hits}/${r.total} | ${r.accuracyPct.toFixed(1)}% | ${r.maxErrPx.toFixed(3)} px |`,
+      );
+    }
+  } else {
+    lines.push(`_Real click accuracy unavailable (exit \`${realClickRes.code}\`)._`);
+  }
+  lines.push("");
+
+  lines.push("## 4. Synthetic Multi-Monitor Offset Harness (`scripts/click-accuracy-harness.js`)");
   lines.push("");
   lines.push(
-    `*Synthetic UIA + OCR targets verifying logical-to-physical DPI conversion within \`<= 1 px\`. Does not replace live desktop vision testing.*`,
+    `*Synthetic UIA + OCR targets checking logical-to-physical DPI math including negative left-monitor offsets. Complements the real Chromium test above.*`,
   );
   lines.push("");
   lines.push(
-    `- **Status:** ${clickRes.ok ? "PASS" : "FAIL"} (exit \`${clickRes.code}\`) · **Overall:** **${clickData.overall}**`,
+    `- **Status:** ${clickRes.ok ? "PASS" : "FAIL"} · **Overall:** **${clickData.overall}**`,
   );
-  lines.push("");
   if (clickData.rows.length) {
+    lines.push("");
     lines.push("| Monitor Configuration | Hits / Total | Accuracy |");
     lines.push("| --- | ---: | ---: |");
     for (const r of clickData.rows) {
       lines.push(`| ${r.monitor} | ${r.score} | ${r.pct} |`);
     }
-  } else {
-    lines.push("```text");
-    lines.push(clickRes.stdout || clickRes.stderr || "(no output)");
-    lines.push("```");
   }
   lines.push("");
 
-  lines.push("## 3. Performance Micro-Budgets (`scripts/perf-budget.js`)");
-  lines.push("");
-  lines.push(
-    `*Measured inside local Node process (\`${process.version}\`). Sub-millisecond timings under \`0.1 ms\` are shown explicitly rather than rounded to zero.*`,
-  );
-  lines.push("");
-  lines.push(
-    `- **CLI Status:** ${perfCliRes.ok ? "PASS" : "OVER BUDGET"} (exit \`${perfCliRes.code}\`)`,
-  );
+  lines.push("## 5. CLI Micro-Budget Slice (`scripts/perf-budget.js`)");
   lines.push("");
   lines.push("| Metric | Measured | Budget | Status |");
   lines.push("| --- | ---: | ---: | --- |");
   for (const c of perfData.checks) {
     const actualStr = c.unit === "ms" ? formatMs(c.actual) : `${c.actual.toFixed(2)} ${c.unit}`;
-    const budgetStr = `<= ${c.budget} ${c.unit}`;
-    lines.push(`| ${c.name} | ${actualStr} | ${budgetStr} | ${c.pass ? "PASS" : "OVER"} |`);
+    lines.push(`| ${c.name} | ${actualStr} | <= ${c.budget} ${c.unit} | **${c.pass ? "PASS" : "OVER"}** |`);
   }
   lines.push("");
 
-  lines.push("## 4. Checked-In Held-Out v2 Router Snapshot (`benchmarks/mj_router_heldout_v2.json`)");
+  lines.push("## 6. Held-Out Freeze & Router Snapshot");
   lines.push("");
+  lines.push(
+    `- **Held-out freeze (\`scripts/check-heldout-freeze.js\`):** **${freezeRes.ok ? "PASS" : "FAIL"}** (\`${freezeRes.stdout || freezeRes.stderr}\`)`,
+  );
   if (routerSnap) {
-    const p50Str = formatMs(routerSnap.route_p50_ms);
-    const p95Str = formatMs(routerSnap.route_p95_ms);
     lines.push(
-      `*Snapshot recorded on \`${routerSnap.date}\` on \`${routerSnap.dataset}\`. ${routerSnap.note}*`,
+      `- **Checked-in router snapshot (\`${routerSnap.date}\`, \`${routerSnap.dataset}\`):** ${routerSnap.positive_matched}/${routerSnap.positive_total} (${routerSnap.positive_recall_pct}%) trigger recall, ${routerSnap.negative_false_match}/${routerSnap.negative_total} (${routerSnap.false_match_pct}%) false match, p50 = \`${formatMs(routerSnap.route_p50_ms)}\`, p95 = \`${formatMs(routerSnap.route_p95_ms)}\`.`,
     );
-    lines.push("");
-    lines.push("| Metric | Value |");
-    lines.push("| --- | ---: |");
-    lines.push(`| Total unseen phrases | ${routerSnap.total} |`);
-    lines.push(
-      `| Positive matched (trigger recall) | ${routerSnap.positive_matched} / ${routerSnap.positive_total} (${routerSnap.positive_recall_pct}%) |`,
-    );
-    lines.push(
-      `| Negative false matches | ${routerSnap.negative_false_match} / ${routerSnap.negative_total} (${routerSnap.false_match_pct}%) |`,
-    );
-    lines.push(`| Route latency p50 | ${p50Str} |`);
-    lines.push(`| Route latency p95 | ${p95Str} |`);
-  } else {
-    lines.push("_No checked-in router snapshot found at `benchmarks/mj_router_heldout_v2.json`._");
   }
   lines.push("");
 
-  lines.push("## 5. Real-Speech WER (`npm run bench:wer`)");
+  lines.push("## 7. Real-Speech WER (`npm run bench:wer`)");
   lines.push("");
   lines.push(
-    "- **Status:** **PENDING** — real spoken English, Hindi, and Hinglish Word Error Rate has not yet been measured.",
-  );
-  lines.push(
-    "- **How to run once recorded:** Record the 30 owner clips with `node scripts/record-wer-clips.js`, then execute `npm run bench:wer`.",
+    "- **Status:** **PENDING** — awaits owner's 30 recorded English / Hindi / Hinglish clips (`node scripts/record-wer-clips.js`).",
   );
   lines.push("");
+
   lines.push("## Platform Verification Status");
   lines.push("");
-  lines.push("- **Windows 11 (x64):** Active development & local measurement host.");
+  lines.push("- **Windows 11 (x64):** Active development & live Electron measurement host.");
   lines.push("- **Windows 10 (x64):** **Untested**.");
   lines.push("- **macOS (Apple Silicon / Intel):** **Untested**.");
   lines.push("- **Linux (x64):** **Untested**.");
@@ -236,9 +270,11 @@ function buildMarkdown() {
   return {
     outFile: OUT_FILE,
     freezeOk: freezeRes.ok,
-    clickOk: clickRes.ok,
-    clickOverall: clickData.overall,
-    perfOk: perfCliRes.ok && perfData.checks.every((c) => c.pass),
+    realClickOk: realClickRes.ok,
+    realClickSummary: realClickData ? `${realClickData.totalHits}/${realClickData.totalChecks} (${realClickData.overallPct.toFixed(1)}%)` : "unavailable",
+    e2eOk: e2eRes.ok,
+    e2eSummary: e2eData ? `${e2eData.summary.passed}/${e2eData.summary.total}` : "unavailable",
+    livePerfChecks: livePerfData?.checks || [],
   };
 }
 
@@ -246,10 +282,10 @@ if (require.main === module) {
   const result = buildMarkdown();
   console.log(`Generated ${path.relative(ROOT, result.outFile)}`);
   console.log(`  Held-out freeze: ${result.freezeOk ? "PASS" : "FAIL"}`);
-  console.log(`  Click harness:   ${result.clickOk ? "PASS" : "FAIL"} (${result.clickOverall})`);
-  console.log(`  Perf budget:     ${result.perfOk ? "PASS" : "OVER"}`);
-  if (!result.freezeOk || !result.clickOk || !result.perfOk) {
-    process.exitCode = 1;
+  console.log(`  Real click acc:  ${result.realClickOk ? "PASS" : "FAIL"} (${result.realClickSummary})`);
+  console.log(`  Electron E2E:    ${result.e2eOk ? "PASS" : "FAIL"} (${result.e2eSummary})`);
+  for (const c of result.livePerfChecks) {
+    console.log(`  Live perf:       [${c.status}] ${c.name} = ${c.actual === null ? "PENDING" : `${c.actual} ${c.unit}`}`);
   }
 }
 

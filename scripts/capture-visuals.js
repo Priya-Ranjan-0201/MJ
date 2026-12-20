@@ -211,7 +211,13 @@ async function main() {
   await captureWithElectron(opts, shots);
 }
 
-if (require.main === module) {
+const isDirectRun =
+  require.main === module ||
+  (Boolean(process.versions.electron) &&
+    Boolean(process.argv[1]) &&
+    path.resolve(process.argv[1]) === path.resolve(__filename));
+
+if (isDirectRun) {
   main().catch((err) => {
     console.error("Visual capture failed:", err.message || err);
     process.exitCode = 1;

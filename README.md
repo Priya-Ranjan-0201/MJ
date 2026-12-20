@@ -180,9 +180,17 @@ Detailed diagram &amp; module map: [**docs/ARCHITECTURE.md**](docs/ARCHITECTURE.
 
 ## Benchmarks
 
-Real measured results (hardware, OS, dev/synthetic vs held-out separation, click harness across 100%–200% DPI &amp; multi-monitor offsets, and Node micro-budgets) are generated directly into [**benchmarks/RESULTS.md**](benchmarks/RESULTS.md) via `npm run bench:results`.
+All numbers below are freshly measured on **Windows 11 (`10.0.26300`, x64), AMD Ryzen 7 7445HS (12 cores), 15.2 GB RAM** — full live report in [**benchmarks/RESULTS.md**](benchmarks/RESULTS.md) (`npm run bench:results`).
 
-- **Real-speech WER (`npm run bench:wer`):** Pending owner's 30 recorded English / Hindi / Hinglish audio clips (`scripts/record-wer-clips.js`).
+| Measurement | Result | Budget | Status |
+| --- | ---: | ---: | --- |
+| Cold start (launch → `mj.html` ready) | `1149 ms` | `< 2500 ms` | **PASS** |
+| Idle CPU (2 s window, 7 Electron processes) | `0 %` | `< 3 %` | **PASS** |
+| Idle RAM (working set, 7 Electron processes) | `677.3 MB` | `< 400 MB` | **MISS** |
+| Real Electron E2E (`scripts/e2e-electron.js`) | `6/6 PASS` (`0` renderer errors) | all checks | **PASS** |
+| Real Chromium click accuracy (`1×`–`2×` scale, 48 checks) | `48/48 (100.0%)` | `<= 1 px` hit | **PASS** |
+| Action-route latency (50 EN/HI/Hinglish samples) | p50 `0.030 ms (< 0.1 ms)` · p95 `0.47 ms` | — | **Measured** |
+| Real-speech `speech-end → action-start` p95 (`npm run bench:wer`) | *Pending* | `< 1500 ms` | **PENDING** (awaiting 30 owner clips) |
 
 ---
 

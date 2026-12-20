@@ -92,9 +92,15 @@ npm start
 
 ## बेंचमार्क और रोडमैप
 
-- वास्तविक मापे गए आँकड़े [`benchmarks/RESULTS.md`](benchmarks/RESULTS.md) में हैं (`npm run bench:results`)।
-- **असली आवाज़ का WER (`npm run bench:wer`):** मालिक की 30 रिकॉर्ड की गई English/Hindi/Hinglish क्लिप्स (`scripts/record-wer-clips.js`) अभी **pending** हैं।
-- **अगले कदम:** लाइव लाइट/डार्क स्क्रीनशॉट व डेमो GIF (`npm run visuals`), Windows कोड साइनिंग (SignPath Foundation OSS / Azure Trusted Signing), और **Windows 10**, **macOS**, **Linux** (**untested**) पर साफ़ इंस्टॉल टेस्ट।
+ताज़ा वास्तविक माप (**Windows 11 `10.0.26300`, AMD Ryzen 7 7445HS, 15.2 GB RAM**) — पूरी रिपोर्ट [`benchmarks/RESULTS.md`](benchmarks/RESULTS.md) (`npm run bench:results`) में है:
+
+- **Cold start:** `1149 ms` (बजट `< 2500 ms`) — **PASS**
+- **Idle CPU (7 Electron processes):** `0 %` (बजट `< 3 %`) — **PASS**
+- **Idle RAM (working set, 7 Electron processes):** `677.3 MB` (बजट `< 400 MB`) — **MISS**
+- **Real Electron E2E (`scripts/e2e-electron.js`):** `6/6 PASS` (`0` renderer errors) — **PASS**
+- **Real Chromium click accuracy (`1×`–`2×`, 48 checks):** `48/48 (100.0%)` — **PASS**
+- **असली आवाज़ का WER / `speech-end → action-start` p95 (`npm run bench:wer`):** मालिक की 30 रिकॉर्ड की गई English/Hindi/Hinglish क्लिप्स (`scripts/record-wer-clips.js`) अभी **pending** हैं।
+- **अगले कदम:** लाइव लाइट/डार्क स्क्रीनशॉट व डेमो GIF (`npm run visuals`), Windows कोड साइनिंग (SignPath Foundation OSS / Azure Trusted Signing), RAM घटाने पर काम, और **Windows 10**, **macOS**, **Linux** (**untested**) पर साफ़ इंस्टॉल टेस्ट।
 
 ---
 
