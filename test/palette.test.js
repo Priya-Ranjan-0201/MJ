@@ -6,7 +6,7 @@ const path = require("node:path");
 const ROOT = path.resolve(__dirname, "..");
 
 test("Chocolate truffle tokens pass all WCAG contrast thresholds", () => {
-  const tokens = JSON.parse(fs.readFileSync(path.join(ROOT, "branding", "tokens.json"), "utf8"));
+  const tokens = JSON.parse(fs.readFileSync(path.join(ROOT, "build", "brand", "tokens.json"), "utf8"));
   assert.equal(tokens.palette, "Chocolate truffle");
   assert.deepEqual(tokens.base, {
     brown: "#713600",
@@ -40,7 +40,7 @@ test("every MJ HTML window loads mj-palette.css", () => {
 });
 
 test("MJ master SVG uses only Chocolate truffle hex colors", () => {
-  const svg = fs.readFileSync(path.join(ROOT, "branding", "source", "mj-mark.svg"), "utf8");
+  const svg = fs.readFileSync(path.join(ROOT, "build", "brand", "source", "mj-mark.svg"), "utf8");
   const allowed = new Set(["#38240D", "#713600", "#C05800", "#FDFBD4"]);
   const found = (svg.match(/#[0-9A-Fa-f]{6}/g) || []).map((c) => c.toUpperCase());
   assert.ok(found.length > 0);

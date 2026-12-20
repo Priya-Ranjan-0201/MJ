@@ -59,7 +59,7 @@ const script = (name) =>
     .join(__dirname, name)
     .replace("app.asar" + path.sep, "app.asar.unpacked" + path.sep);
 const windows = process.platform === "win32";
-// The offline Freefall test needs the developer's Python environment.
+// The offline lab test needs the developer's Python environment.
 const labPython = path.resolve(__dirname, "../../.mj-env/Scripts/python.exe");
 function start(adapter) {
   const { nativeTheme } = require("electron");
@@ -477,7 +477,7 @@ function start(adapter) {
       ["-B", path.join(__dirname, "lab.py")],
       { env, windowsHide: true, stdio: ["ignore", "pipe", "ignore"] },
     ));
-    notify("lab", "Freefall • starting offline test");
+    notify("lab", "Offline lab • starting offline test");
     require("node:readline")
       .createInterface({ input: child.stdout })
       .on("line", (s) => {
@@ -486,7 +486,7 @@ function start(adapter) {
     child.on("error", () => {
       if (lab === child) {
         lab = null;
-        notify("error", "Freefall environment unavailable");
+        notify("error", "Offline test environment unavailable");
       }
     });
     child.on("exit", (code) => {
@@ -494,7 +494,7 @@ function start(adapter) {
         lab = null;
         notify(
           code ? "error" : "done",
-          code ? "Freefall test failed" : "Offline test completed",
+          code ? "Offline test failed" : "Offline test completed",
         );
       }
     });

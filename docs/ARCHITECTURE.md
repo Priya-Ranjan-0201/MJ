@@ -5,7 +5,7 @@ This diagram shows how MJ's Electron main process, renderer windows, smart local
 ```mermaid
 flowchart TD
   subgraph UI["Renderer Windows (Chocolate truffle UI)"]
-    DASH["Dashboard (app/jiwa.html)<br/>Home · Voice · Connections · Activity · Settings"]
+    DASH["Dashboard (app/mj.html)<br/>Home · Voice · Connections · Activity · Settings"]
     BAR["Floating Bar (app/bar.html)<br/>Quick prompt, mic, Carry on, Stop"]
     OVL["Screen Overlay (app/overlay.html)<br/>Pointer preview & click ripple"]
     REV["Approval Dialog (app/controls/review.html)<br/>Default: Deny / No"]
@@ -13,7 +13,7 @@ flowchart TD
     PLS["Pulse Toast (app/pulse.html)"]
   end
 
-  subgraph MAIN["Electron Main Process (app/main.js & app/jiwa.js)"]
+  subgraph MAIN["Electron Main Process (app/main.js & app/mj.js)"]
     IPC["Strict IPC Handlers<br/>(sender & mainFrame verified)"]
     WAKE["Wake Word & Dictation<br/>(wake.ps1 / dictate.ps1 / speak.ps1)"]
     RTR["Smart Model Router<br/>(app/router/router.js & registry.js)"]

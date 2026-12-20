@@ -1,6 +1,6 @@
 # Third-Party Notices (`THIRD_PARTY_NOTICES.md`)
 
-DOOM DOOM 2.0 (`v2/doom-on-jiwa`) builds upon open-source software credited below. All original MIT copyright and permission notices are preserved in full.
+MJ (formerly DOOM DOOM 2.0) builds upon open-source software credited below. All original MIT copyright and permission notices are preserved in full.
 
 ## Primary Upstream Projects
 
@@ -8,7 +8,7 @@ DOOM DOOM 2.0 (`v2/doom-on-jiwa`) builds upon open-source software credited belo
 | --- | --- | --- | --- | :---: | :---: |
 | **Jiwa** | `v0.8.0` (`8ce5784b93d13d0a112bca8b5a330ebc5e1358a5`) | MIT (`Copyright (c) 2026 Aryabandhu and Yashu Developer (Jiwa)`) | https://github.com/AryaBandhu/jiwa | Yes | Yes |
 | **Opensky** | Bundled inside Jiwa | MIT (`Copyright (c) 2026 Saad Kamal and Opensky contributors`) | Upstream base inside Jiwa | Yes | Yes |
-| **Freefall** *(for any DOOM DOOM 1.x safety/benchmark logic ported in Phase 4)* | `MIT` | MIT (`Copyright (c) 2026 Freefall contributors`) | https://github.com/walidboulanouar/freefall | Yes | Yes |
+| **Freefall** *(historical safety-rule heritage; no Freefall test labels remain in UI)* | `MIT` | MIT (`Copyright (c) 2026 Freefall contributors`) | https://github.com/walidboulanouar/freefall | Yes | Yes |
 
 ## Runtime npm Dependencies (from `package.json`)
 
@@ -21,7 +21,19 @@ DOOM DOOM 2.0 (`v2/doom-on-jiwa`) builds upon open-source software credited belo
 | `ws` | `^8.23.2` | MIT | https://www.npmjs.com/package/ws | Yes | Yes |
 | `electron` *(runtime shell, devDep)* | `^45.7.0` | MIT | https://www.npmjs.com/package/electron | Yes | Yes |
 
-## Optional / Bundled Local Models (Verified before shipping)
+## Development Tooling (devDependencies)
+
+| Package | Version | License | Purpose |
+| --- | --- | --- | --- |
+| `eslint` | `^10.17.0` | MIT | Static code linting (`npm run lint`) |
+| `prettier` | `^3.10.3` | MIT | Code formatting (`npm run format`) |
+| `@electron/asar` | `4.3.4` | MIT | ASAR archive inspection |
+| `@resvg/resvg-js` | `^2.6.2` | MPL-2.0 | SVG-to-PNG icon/brand export (`npm run build`) |
+| `electron-builder` | `^26.18.0` | MIT | Desktop installer packaging (`npm run dist`) |
+| `js-yaml` | `4.3.3` | MIT | YAML parsing in scripts |
+| `marked` | `18.4.1` | MIT | Markdown rendering in scripts |
+
+## Optional / Bundled Local Models
 
 | Model | License | Source URL | Redistribution | Commercial Use |
 | --- | --- | --- | :---: | :---: |

@@ -1,4 +1,4 @@
-/* Chocolate truffle brand theme — dark default & light mode, generated from branding/tokens.json */
+/* Chocolate truffle brand theme — dark default & light mode, generated from build/brand/tokens.json */
 :root {
   color-scheme: dark;
   --color-surface-top: var(--mj-cocoa-elevated, #4A3219);

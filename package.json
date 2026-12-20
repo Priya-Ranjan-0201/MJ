@@ -8,7 +8,12 @@
   "main": "app/main.js",
   "scripts": {
     "start": "node scripts/start.js",
+    "dev": "node scripts/start.js",
     "test": "node --test",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "build": "node scripts/build-palette.js && node scripts/build-brand.js",
     "pack": "electron-builder --dir --config.appId=com.priyaranjan.mj.dev --publish never",
     "dist": "electron-builder --publish never",
     "servers": "node scripts/whisper.js && node scripts/llama.js",
@@ -55,8 +60,8 @@
         "zip"
       ],
       "hardenedRuntime": true,
-      "entitlements": "packaging/entitlements.mac.plist",
-      "entitlementsInherit": "packaging/entitlements.mac.plist",
+      "entitlements": "build/entitlements.mac.plist",
+      "entitlementsInherit": "build/entitlements.mac.plist",
       "signIgnore": [
         "\\.(pak|bin|dat|car|asar|icns)$"
       ],
@@ -111,7 +116,6 @@
         "!node_modules/@koromix/**"
       ],
       "extraResources": [
-        "packaging/omarchy/opensky.lua",
         "assets/icon.png"
       ]
     },
@@ -138,6 +142,7 @@
     "@resvg/resvg-js": "^2.6.2",
     "electron": "^45.7.0",
     "electron-builder": "^26.18.0",
+    "eslint": "^10.17.0",
     "js-yaml": "4.3.3",
     "marked": "18.4.1",
     "prettier": "^3.10.3"

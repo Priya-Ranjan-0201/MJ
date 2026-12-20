@@ -10,9 +10,9 @@
 
 <p align="center">
   <a href="README.md">English README</a> ·
-  <a href="GUIDE.md">पूरा गाइड (GUIDE.md)</a> ·
-  <a href="docs/reports/OLLAMA_CHECK.md">Ollama लाइव चेक (8/8 PASS)</a> ·
-  <a href="docs/QA_MATRIX.md">QA मैट्रिक्स</a>
+  <a href="docs/USAGE.md">पूरा गाइड (USAGE.md)</a> ·
+  <a href="docs/ARCHITECTURE.md">आर्किटेक्चर</a> ·
+  <a href="docs/SECURITY-MODEL.md">सुरक्षा मॉडल</a>
 </p>
 
 > **नोट:** MIT License · [LICENSE](LICENSE) · [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) · मेंटेनर: Priya Ranjan।
@@ -21,11 +21,10 @@
 
 ## डाउनलोड
 
-अभी केवल **Windows 11 (x64)** असली मशीन पर टेस्ट हुआ है। macOS और Linux अभी **untested / experimental** हैं ([PLATFORMS.md](docs/PLATFORMS.md))।
+अभी केवल **Windows 11 (x64)** असली मशीन पर टेस्ट हुआ है। Windows 10, macOS और Linux अभी **untested / experimental** हैं।
 
 - **फ़ाइल:** `MJ-2.0.0-win-x64-Setup.exe` (`122.33 MB`)
-- **SHA-256:** `d7b292ed59f75c0a1758efc9dbe4e3125e45692a09da62fa48a0333311b8ede3`
-- यह बिल्ड अभी **unsigned** है, इसलिए Windows SmartScreen चेतावनी दिखा सकता है। चलाने से पहले `Get-FileHash .\MJ-2.0.0-win-x64-Setup.exe -Algorithm SHA256` से हैश मिलाएँ।
+- यह बिल्ड अभी **unsigned** है, इसलिए Windows SmartScreen चेतावनी दिखा सकता है। चलाने से पहले रिलीज़ पेज के `SHA256SUMS.txt` से `Get-FileHash .\MJ-2.0.0-win-x64-Setup.exe -Algorithm SHA256` द्वारा हैश मिलाएँ।
 
 ## 4 आसान स्टेप्स में शुरू करें
 
@@ -54,7 +53,7 @@
 - **दो मोड:** **Half Permission** (डिफ़ॉल्ट) और **Full Permission**। Full Permission में भी **पेमेंट (`pay`), डिलीट (`delete`), सेंड (`send`), कमांड रन (`run`), और सहमति (`agree`) हमेशा पहले पूछेंगे**।
 - **तुरंत रोकें:** दो बार `Esc` दबाएँ या `"stop"` / `"ruko"` बोलें।
 - **`local-only` मोड:** ऑन करने पर कोई भी डेटा किसी क्लाउड सर्वर पर नहीं जाता ([router.test.js](test/router.test.js))।
-- **मापे गए नतीजे** (HP Victus 15, RTX 3050 6GB, Windows 11, 2026-12-20): Ollama `qwen2.5vl:7b` warm TTFT **`254.4 ms`**, स्टार्टअप **`1,519 ms`**, idle RAM **`457.2 MB`** ([OLLAMA_CHECK.md](docs/reports/OLLAMA_CHECK.md), [POLISH_PHASE_2_REPORT.md](docs/reports/POLISH_PHASE_2_REPORT.md))।
+- पूरी जानकारी के लिए [`docs/SECURITY-MODEL.md`](docs/SECURITY-MODEL.md) और [`docs/USAGE.md`](docs/USAGE.md) देखें।
 
 ## लाइसेंस और श्रेय
 

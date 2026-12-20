@@ -1,17 +1,16 @@
 # MJ Voice Agent — User Guide
 
-Welcome to **MJ**, a desktop voice and screen assistant supporting **English, Hindi, and Hinglish**, with local-first **Ollama** support and strict safety defaults.
+Welcome to **MJ**, a desktop voice and screen assistant supporting **English, Hindi, and Hinglish**, with local-first **Ollama** support and a default-ON safety gate.
 
 ---
 
 ## 1. Install & Verify (Windows 11)
 
 1. Download `MJ-2.0.0-win-x64-Setup.exe` (`122.33 MB`).
-2. Verify its SHA-256 hash in PowerShell:
+2. Verify its SHA-256 checksum in PowerShell (compare with `SHA256SUMS.txt` from the release page):
    ```powershell
    Get-FileHash .\MJ-2.0.0-win-x64-Setup.exe -Algorithm SHA256
    ```
-   Expected: `d7b292ed59f75c0a1758efc9dbe4e3125e45692a09da62fa48a0333311b8ede3`
 3. Run the installer. Because the beta build is unsigned, click **More info → Run anyway** if Windows SmartScreen appears.
 
 ---
@@ -25,18 +24,35 @@ Welcome to **MJ**, a desktop voice and screen assistant supporting **English, Hi
    - **Medium (12 GB+ RAM):** `ollama pull qwen2.5:3b` or `ollama pull qwen2.5vl:3b` (vision)
    - **High (16 GB RAM + 6 GB+ GPU):** `ollama pull qwen2.5vl:7b` (vision) or `ollama pull qwen2.5:7b`
 4. Open MJ → **Connections → Local models (Ollama)**:
-   - Confirm the badge reads **1 model** (or more).
+   - Confirm the status badge shows your downloaded model(s).
    - Click **Test connection** to measure live time to first token (TTFT).
-   - Recommended models show right below with click-to-download progress bars and a **Cancel** button.
+   - Recommended models appear below with download progress bars and a **Cancel** button.
+
+CLI check:
+```powershell
+node scripts/mj-models.js check
+```
+MJ uses official Ollama endpoints: `GET /api/tags`, `GET /api/ps`, `POST /api/show`, and `POST /api/chat` (`keep_alive: "15m"`). Remote Ollama hosts are blocked unless explicitly enabled.
 
 ---
 
-## 3. Privacy Modes
+## 3. Smart Model Routing & Privacy Modes
 
-Choose in **Connections → Local models (Ollama)**:
-- **Local-only:** Strict offline. Zero outbound cloud calls.
-- **Ask first (`ask-before-cloud`, default):** MJ asks before sending voice or screenshots to any cloud provider.
-- **Cloud OK (`cloud-allowed`):** Uses your allowed cloud providers when faster or more capable.
+MJ routes requests in a 5-lane order (`app/router/router.js`):
+1. **Instant lane (no model):** Direct local commands.
+2. **Small local model (Ollama):** Intent/slot filling, short replies, translation.
+3. **Local vision model (Ollama):** Only when screen context is needed.
+4. **Larger local model (Ollama):** Multi-step planning when memory headroom allows (`1.25×` model size, or `1.4×` on battery).
+5. **Cloud model (Gemini Live, OpenAI, OpenRouter, etc.):** Only when allowed by privacy mode and limits.
+
+Scoring weights (`config/router-policy.json`):
+`latency (0.40) + accuracy (0.35) + privacy (0.15) + cost (0.10) + warmBonus (0.08 if loaded)`.
+Models failing `3` times enter a `60 s` circuit-breaker cooldown.
+
+Privacy modes in **Connections → Local models (Ollama)**:
+- **`local-only`:** Strict offline. Zero outbound cloud calls.
+- **`ask-before-cloud` *(default)*:** Asks before sending voice or screenshots to any cloud provider.
+- **`cloud-allowed`:** Uses allowed cloud providers when faster or more capable.
 
 ---
 
@@ -47,6 +63,8 @@ Switch in **Settings → Safety & Approvals** (or **Connections → Full Permiss
 - **Full Permission (Hands-free):** Routine actions and closing tabs/windows run without prompts.
 - **Always-ask floor:** `pay`, `delete`, `send`, `run`, and `agree` **always** require confirmation in both modes.
 - **Emergency stop:** Say `"stop"` / `"ruko"` or press `Esc` twice.
+
+See [`docs/SECURITY-MODEL.md`](SECURITY-MODEL.md) for full details.
 
 ---
 
@@ -64,9 +82,9 @@ Switch in **Settings → Safety & Approvals** (or **Connections → Full Permiss
 
 | Problem | Fix |
 |---|---|
-| Ollama shows **Not running** | Start Ollama app or run `ollama serve`, then click **Refresh**. |
+| Ollama shows **Not running** | Start the Ollama app or run `ollama serve`, then click **Refresh**. |
 | Ollama shows **No models** | Click **Download** on a recommended model or run `ollama pull qwen2.5:3b`. |
 | Non-local Ollama URL blocked | Use `http://localhost:11434` unless you explicitly allow remote hosts. |
 | Mic not picking up voice | Run **Voice → Test microphone** and verify Windows Microphone permission. |
-| Speaker echo interrupts Gemini Live | Use headphones if loud speakers still break past the `1800` RMS double-talk gate. |
+| Speaker echo interrupts Gemini Live | Use headphones if loud speakers break past the `1800` RMS double-talk gate. |
 | Stuck after clicking **Carry on** | Press `Esc`, then re-issue the command. |

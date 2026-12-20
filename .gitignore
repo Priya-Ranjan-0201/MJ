@@ -5,6 +5,7 @@ release/
 out/
 vendor/
 coverage/
+.eslintcache
 
 # Secrets: never commit keys, tokens or certificates
 .env
@@ -22,10 +23,12 @@ credentials.json
 preferences.json
 preferences.json.*
 
-# Archives and logs
+# Archives, temp files and logs
 *.zip
 *.7z
 *.log
+*.tmp
+*.bak
 npm-debug.log*
 
 # OS and editor files
@@ -35,5 +38,4 @@ desktop.ini
 .vscode/
 .idea/
 __pycache__/
-
-jiwa-tests.txt
+*.pyc
