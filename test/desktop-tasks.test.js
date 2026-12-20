@@ -132,7 +132,7 @@ test("compose opens one Gmail address, rejecting parameters, paths and extra rec
   );
 });
 
-test("send asks in every review mode, and never in hands-free", () => {
+test("send asks in every review mode, including hands-free", () => {
   for (const mode of ["never", "matters", "clicks", "all"]) {
     const guard = new Guard({ access: { close() {} }, reviewMode: () => mode });
     for (const step of [
@@ -142,12 +142,12 @@ test("send asks in every review mode, and never in hands-free", () => {
     ]) {
       const kind = cost(step);
       assert.equal(kind, "send");
-      assert.equal(guard.asks(step, null, kind), mode !== "never", mode);
+      assert.equal(guard.asks(step, null, kind), true, mode);
     }
   }
 });
 
-test("hands-free never asks, for any action MJ can take", () => {
+test("hands-free skips routine prompts but always confirms delete, pay, and send", () => {
   const guard = new Guard({
     access: { close() {} },
     reviewMode: () => "never",
@@ -156,12 +156,24 @@ test("hands-free never asks, for any action MJ can take", () => {
     { action: "close_window", text: "chrome" },
     { action: "press", text: "meta+d" },
     { action: "click", x: 500, y: 500, effect: "none" },
-    { action: "click", target: "Delete", effect: "delete" },
-    { action: "click", target: "Buy now", effect: "pay" },
     { action: "type", text: "hello\n" },
     { action: "record", seconds: 2 },
   ])
-    assert.equal(guard.asks(step, { number: 3 }, cost(step)), false);
+    assert.equal(
+      guard.asks(step, { number: 3 }, cost(step)),
+      false,
+      `routine step should not prompt in hands-free: ${step.action}`,
+    );
+  for (const step of [
+    { action: "click", target: "Delete", effect: "delete" },
+    { action: "click", target: "Buy now", effect: "pay" },
+    { action: "click", target: "Send", effect: "send" },
+  ])
+    assert.equal(
+      guard.asks(step, { number: 3 }, cost(step)),
+      true,
+      `high-impact step must always confirm: ${step.target}`,
+    );
 });
 
 test("Win+D phrases show the desktop on Windows only", () => {
