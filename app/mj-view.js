@@ -660,6 +660,26 @@ async function runHealthCheck() {
     ol?.state === "running_with_models",
   );
   addRow("Memory encryption", current.canRemember ? "Enabled" : "Session only", !!current.canRemember);
+  if (typeof pilot?.voice === "function") {
+    try {
+      const stt = await pilot.voice("detectStt", { refresh: false });
+      addRow(
+        "Local STT",
+        stt?.found ? `${stt.engine} (${stt.source})` : stt?.installCommand ? "Not installed" : "Unavailable",
+        !!stt?.found,
+      );
+    } catch {
+      addRow("Local STT", "Check failed", false);
+    }
+  }
+  if (typeof pilot?.agent === "function") {
+    try {
+      const ah = await pilot.agent("getHealth", {});
+      addRow("Safety monitor", ah?.safetyMode ? `Active (${ah.safetyMode})` : "Active", true);
+    } catch {
+      addRow("Safety monitor", "Unavailable", false);
+    }
+  }
 }
 
 /* ── Toast & Helpers ────────────────────────────────────────────────────── */

@@ -9,6 +9,7 @@
 const fs = require("node:fs");
 const os = require("node:os");
 const { execFileSync } = require("node:child_process");
+const { findLocalStt } = require("../app/voice/stt-engine");
 
 function safeExec(cmd, args, timeout = 3000) {
   try {
@@ -147,13 +148,14 @@ async function runDoctor() {
   );
 
   // Audio / STT / TTS
-  const whisperBin = safeExec(process.platform === "win32" ? "where" : "which", ["whisper-cli"]) ||
-    safeExec(process.platform === "win32" ? "where" : "which", ["faster-whisper"]);
+  const stt = findLocalStt();
   add(
-    "STT (Whisper)",
-    whisperBin ? "ok" : "warn",
-    whisperBin ? `Found: ${whisperBin.split(/\r?\n/)[0]}` : "Not found in PATH",
-    whisperBin ? "" : "Install whisper.cpp or faster-whisper for offline speech-to-text.",
+    "STT (Local Whisper)",
+    stt.found ? "ok" : "warn",
+    stt.found
+      ? `Found ${stt.engine} (${stt.source}): ${stt.binary}`
+      : "Not found on PATH or local venvs",
+    stt.found ? "" : stt.installCommand || "Install faster-whisper or whisper.cpp for offline STT.",
   );
 
   const hasSapi = process.platform === "win32";

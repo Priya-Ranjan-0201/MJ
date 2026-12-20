@@ -3603,6 +3603,7 @@ function windowFor(file, options) {
       preload: path.join(__dirname, "preload.js"),
       sandbox: true,
       contextIsolation: true,
+      nodeIntegration: false,
       backgroundThrottling: false,
     },
     ...options,

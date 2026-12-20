@@ -161,6 +161,7 @@ class Presence {
         preload: path.join(__dirname, "menu-preload.js"),
         sandbox: true,
         contextIsolation: true,
+        nodeIntegration: false,
       },
     }));
     menu.setAlwaysOnTop(true, "pop-up-menu");

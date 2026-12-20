@@ -10,6 +10,8 @@ const {
   splitCommand,
   followUp,
 } = require("./mj-commands");
+const { createVoiceBridge } = require("./voice/bridge");
+const { createAgentBridge, VALID_CHANNELS } = require("./agent/bridge");
 function chrome() {
   for (const key of ["ProgramFiles", "ProgramFiles(x86)", "LOCALAPPDATA"]) {
     const root = process.env[key];
@@ -266,6 +268,70 @@ function start(adapter) {
   w.removeMenu();
   w.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
   w.webContents.on("will-navigate", (e) => e.preventDefault());
+  const voiceBridge = createVoiceBridge({
+    emit: (evt) => notify("voice", typeof evt === "string" ? evt : evt?.type || "update"),
+    onStop: () => halt(),
+  });
+  const agentBridge = createAgentBridge({
+    userDataDir: app.getPath("userData"),
+    privacyMode: "ask-before-cloud",
+    safetyMode: "smooth",
+    emit: (evt) => {
+      if (!w.isDestroyed())
+        w.webContents.send("MJ:event", {
+          ...state(),
+          kind: "agentEvent",
+          agentEvent: evt,
+        });
+    },
+  });
+  const isTrustedSender = (e) =>
+    !w.isDestroyed() &&
+    e.sender === w.webContents &&
+    e.senderFrame === w.webContents.mainFrame;
+  ipcMain.handle("MJ:voice", async (e, op, data) => {
+    if (!isTrustedSender(e) || typeof op !== "string") return { ok: false, error: "forbidden" };
+    if (op === "listDevices") return voiceBridge.listDevices();
+    if (op === "diagnose") return voiceBridge.diagnose(data?.deviceId ?? null);
+    if (op === "testMic") return voiceBridge.testMic(data?.deviceId ?? null);
+    if (op === "detectStt") return voiceBridge.detectStt({ refresh: data?.refresh === true });
+    if (op === "startLoop") return voiceBridge.startLoop();
+    if (op === "stopLoop") return voiceBridge.stopLoop(typeof data?.reason === "string" ? data.reason : "user_stop");
+    if (op === "stopSpeaking") return voiceBridge.stopSpeaking("user_stop");
+    if (op === "normalize" && typeof data?.text === "string" && data.text.length <= 5000)
+      return voiceBridge.normalize(data.text);
+    if (op === "getState") return voiceBridge.getState();
+    return { ok: false, error: "unknown_voice_op" };
+  });
+  ipcMain.handle("MJ:agent", async (e, op, data) => {
+    if (!isTrustedSender(e) || typeof op !== "string" || !VALID_CHANNELS.has(op))
+      return { ok: false, error: "forbidden_or_unknown_channel" };
+    const check = agentBridge.validateIpcPayload(op, data ?? {});
+    if (!check.valid) return { ok: false, error: check.reason };
+    const payload = data ?? {};
+    if (op === "reviewAndRun") return agentBridge.reviewAndRun(payload.action, payload.ctx);
+    if (op === "runTool") return agentBridge.runTool(payload.toolName, payload.args, payload.ctx);
+    if (op === "runPlan") return agentBridge.runPlan(payload.steps, payload.ctx);
+    if (op === "runPluginTool")
+      return agentBridge.runPluginTool(payload.pluginName, payload.actionName, payload.args, payload.meta);
+    if (op === "executeAction") return agentBridge.executeAction(payload.action, payload.ctx);
+    if (op === "buildScreenState") return agentBridge.buildScreenState(payload);
+    if (op === "findTarget") return agentBridge.findTarget(payload.query, payload.state, payload.opts);
+    if (op === "searchLocal") return agentBridge.searchLocal(payload.query, payload.opts);
+    if (op === "searchWeb") return agentBridge.searchWeb(payload.query, payload.opts);
+    if (op === "writerAction") return agentBridge.writerAction(payload.op, payload.payload);
+    if (op === "memoryOp") return agentBridge.memoryOp(payload.op, payload.payload);
+    if (op === "getUsageSummary") return agentBridge.getUsageSummary();
+    if (op === "getActionLog") return agentBridge.getActionLog(payload.limit);
+    if (op === "confirmAction") return agentBridge.confirmAction(payload.token, payload.phrase);
+    if (op === "cancelAction") return agentBridge.cancelAction(payload.token);
+    if (op === "dryRun") return agentBridge.dryRun(payload.goal);
+    if (op === "undoLast") return agentBridge.undoLast();
+    if (op === "setMode") return agentBridge.setMode(payload.mode, "user");
+    if (op === "setActMode") return agentBridge.setActMode(payload.actMode);
+    if (op === "getHealth") return agentBridge.getHealth();
+    return { ok: false, error: "unsupported_channel" };
+  });
   let generation = 0,
     lab,
     openingPage = false,
@@ -729,6 +795,9 @@ function start(adapter) {
   });
   w.once("closed", () => {
     disableWake();
+    voiceBridge.stopLoop("window_closed");
+    ipcMain.removeHandler("MJ:voice");
+    ipcMain.removeHandler("MJ:agent");
     if (speaker) speaker.kill();
     if (dictation) dictation.kill();
     if (lab) lab.kill();
