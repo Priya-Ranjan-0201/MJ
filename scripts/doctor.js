@@ -1,0 +1,213 @@
+#!/usr/bin/env node
+"use strict";
+
+/**
+ * MJ Doctor — checks Node, OS, RAM, disk, Ollama, models, GPU, audio/STT/TTS,
+ * and network availability with plain-language fixes.
+ */
+
+const fs = require("node:fs");
+const os = require("node:os");
+const { execFileSync } = require("node:child_process");
+
+function safeExec(cmd, args, timeout = 3000) {
+  try {
+    return execFileSync(cmd, args, {
+      encoding: "utf8",
+      timeout,
+      stdio: ["ignore", "pipe", "ignore"],
+    }).trim();
+  } catch {
+    return null;
+  }
+}
+
+async function checkOllama(host = "http://127.0.0.1:11434") {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 1500);
+  try {
+    const res = await fetch(`${host}/api/tags`, { signal: controller.signal });
+    if (!res.ok) return { running: false, models: [], error: `HTTP ${res.status}` };
+    const data = await res.json();
+    const models = Array.isArray(data?.models) ? data.models.map((m) => m.name) : [];
+    return { running: true, models };
+  } catch {
+    return { running: false, models: [] };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function checkNetwork() {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 1500);
+  try {
+    const res = await fetch("https://api.github.com", {
+      method: "HEAD",
+      signal: controller.signal,
+    });
+    return res.ok || res.status < 500;
+  } catch {
+    return false;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function getDiskInfo(targetPath = process.cwd()) {
+  try {
+    if (typeof fs.statfsSync === "function") {
+      const stat = fs.statfsSync(targetPath);
+      const freeGb = (stat.bavail * stat.bsize) / 1024 ** 3;
+      const totalGb = (stat.blocks * stat.bsize) / 1024 ** 3;
+      return { freeGb: Number(freeGb.toFixed(1)), totalGb: Number(totalGb.toFixed(1)) };
+    }
+  } catch {
+    // Fallback below.
+  }
+  return null;
+}
+
+async function runDoctor() {
+  const checks = [];
+  const add = (name, status, detail, fix = "") =>
+    checks.push({ name, status, detail, fix });
+
+  // Node
+  const major = Number(process.versions.node.split(".")[0]);
+  add(
+    "Node.js",
+    major >= 22 ? "ok" : "fail",
+    `v${process.versions.node}`,
+    major >= 22 ? "" : "Install Node.js 22.13+ from https://nodejs.org.",
+  );
+
+  // OS
+  add(
+    "OS",
+    process.platform === "win32" ? "ok" : "warn",
+    `${os.platform()} ${os.release()} (${os.arch()})`,
+    process.platform === "win32"
+      ? ""
+      : "MJ targets Windows 11 first. macOS and Linux are currently untested.",
+  );
+
+  // RAM
+  const totalRamGb = os.totalmem() / 1024 ** 3;
+  const freeRamGb = os.freemem() / 1024 ** 3;
+  add(
+    "RAM",
+    totalRamGb >= 8 ? "ok" : "warn",
+    `${totalRamGb.toFixed(1)} GB total, ${freeRamGb.toFixed(1)} GB free`,
+    totalRamGb >= 8 ? "" : "Use a small 1B-3B local model or close heavy apps.",
+  );
+
+  // Disk
+  const disk = getDiskInfo();
+  if (disk) {
+    add(
+      "Disk",
+      disk.freeGb >= 10 ? "ok" : "warn",
+      `${disk.freeGb} GB free of ${disk.totalGb} GB`,
+      disk.freeGb >= 10 ? "" : "Free at least 10 GB for local voice and LLM models.",
+    );
+  } else {
+    add("Disk", "warn", "Unable to inspect free disk space", "Check drive space manually.");
+  }
+
+  // GPU
+  const gpuOut = safeExec("nvidia-smi", [
+    "--query-gpu=name,memory.total",
+    "--format=csv,noheader",
+  ]);
+  add(
+    "GPU",
+    gpuOut ? "ok" : "warn",
+    gpuOut || "No NVIDIA GPU detected (CPU fallback will be used)",
+    gpuOut ? "" : "CPU mode works with smaller quantized models (int8 / Q4).",
+  );
+
+  // Ollama & models
+  const ollama = await checkOllama();
+  add(
+    "Ollama",
+    ollama.running ? "ok" : "warn",
+    ollama.running ? "Running at http://127.0.0.1:11434" : "Not reachable",
+    ollama.running ? "" : "Start Ollama or install it from https://ollama.com.",
+  );
+  add(
+    "Local models",
+    ollama.models.length > 0 ? "ok" : "warn",
+    ollama.models.length > 0
+      ? ollama.models.join(", ")
+      : "No Ollama models reported",
+    ollama.models.length > 0
+      ? ""
+      : "Run `ollama pull qwen2.5:3b` (or a vision model) after starting Ollama.",
+  );
+
+  // Audio / STT / TTS
+  const whisperBin = safeExec(process.platform === "win32" ? "where" : "which", ["whisper-cli"]) ||
+    safeExec(process.platform === "win32" ? "where" : "which", ["faster-whisper"]);
+  add(
+    "STT (Whisper)",
+    whisperBin ? "ok" : "warn",
+    whisperBin ? `Found: ${whisperBin.split(/\r?\n/)[0]}` : "Not found in PATH",
+    whisperBin ? "" : "Install whisper.cpp or faster-whisper for offline speech-to-text.",
+  );
+
+  const hasSapi = process.platform === "win32";
+  const piperBin = safeExec(process.platform === "win32" ? "where" : "which", ["piper"]);
+  add(
+    "TTS",
+    hasSapi || piperBin ? "ok" : "warn",
+    piperBin
+      ? `Piper found: ${piperBin.split(/\r?\n/)[0]}`
+      : hasSapi
+        ? "Windows SAPI available"
+        : "No local TTS binary found",
+    hasSapi || piperBin ? "" : "Install Piper TTS for offline speech output.",
+  );
+
+  add(
+    "Microphone",
+    "info",
+    "Audio capture probe runs inside the Electron app (Voice -> Test Mic).",
+    "Ensure Windows Settings -> Privacy -> Microphone allows desktop apps.",
+  );
+
+  // Network
+  const online = await checkNetwork();
+  add(
+    "Network",
+    online ? "ok" : "info",
+    online ? "Internet reachable (optional for cloud models)" : "Offline (local-only mode works)",
+    online ? "" : "Offline is fine; only optional cloud models/updates need internet.",
+  );
+
+  return checks;
+}
+
+function formatReport(checks) {
+  const icons = { ok: "[OK]  ", warn: "[WARN]", fail: "[FAIL]", info: "[INFO]" };
+  const lines = ["MJ Doctor — System & Local AI Check", "==================================="];
+  for (const c of checks) {
+    lines.push(`${icons[c.status] || "[INFO]"} ${c.name.padEnd(14)} ${c.detail}`);
+    if (c.fix) lines.push(`       Fix: ${c.fix}`);
+  }
+  return lines.join("\n");
+}
+
+if (require.main === module) {
+  runDoctor()
+    .then((checks) => {
+      console.log(formatReport(checks));
+      if (checks.some((c) => c.status === "fail")) process.exitCode = 1;
+    })
+    .catch((err) => {
+      console.error(err);
+      process.exitCode = 1;
+    });
+}
+
+module.exports = { runDoctor, formatReport };
