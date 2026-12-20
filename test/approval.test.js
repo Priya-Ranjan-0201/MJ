@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { cost, named, needsHand } = require("../app/controls/cost");
+const { cost, needsHand } = require("../app/controls/cost");
 const { question, visible } = require("../app/controls/question");
 const { Answer, spokenAnswer } = require("../app/controls/answer");
 const { Guard } = require("../app/controls/guard");

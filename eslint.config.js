@@ -109,4 +109,27 @@ module.exports = [
       ],
     },
   },
+  // Browser-loaded <script> libraries whose top-level symbols are consumed by sibling HTML scripts.
+  {
+    files: [
+      "app/i18n.js",
+      "app/label.js",
+      "app/mic-check.js",
+      "app/settings.js",
+      "app/sky.js",
+      "app/ui.js",
+      "app/wave.js",
+    ],
+    rules: {
+      "no-unused-vars": [
+        "warn",
+        {
+          argsIgnorePattern: "^_",
+          varsIgnorePattern:
+            "^(_|tr$|setUiLanguage$|placeLabel$|placeCaption$|microphoneCheck$|settingsBack$|Sky$|Wave$|setPlatform$|btn$|two$|round$|opens$|row$|toggles$|choices$|segments$|tip$|safe$|caps$|reason$)",
+          caughtErrors: "none",
+        },
+      ],
+    },
+  },
 ];

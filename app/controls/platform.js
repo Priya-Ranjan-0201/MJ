@@ -11,7 +11,7 @@ function macAdapter() {
     timeout.unref();
     old.once("exit", () => clearTimeout(timeout));
   }
-  function invoke(method, { signal, check, ...target }) {
+  function invoke(method, { signal, check: _check, ...target }) {
     if (signal.aborted || (!worker && !["snapshot", "tabs"].includes(method)))
       return null;
     if (!worker) {

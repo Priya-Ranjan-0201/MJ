@@ -115,7 +115,7 @@ test("share once, remember the permission and reuse the session", async () => {
   assert.equal(fake.started.length, 1);
   assert.deepEqual(saved, ["next"]);
   assert.deepEqual(
-    fake.sent.map(({ id, ...rest }) => rest),
+    fake.sent.map(({ id: _id, ...rest }) => rest),
     [
       { op: "start", token: "old" },
       { op: "move", x: 1, y: 2 },
@@ -156,7 +156,7 @@ test("approving an action clears the review click without pausing for new input"
   await driver.release();
   await driver.reviewed();
   assert.deepEqual(
-    fake.sent.slice(1).map(({ id, ...rest }) => rest),
+    fake.sent.slice(1).map(({ id: _id, ...rest }) => rest),
     [{ op: "settle" }, { op: "settle", reviewed: true }],
   );
   driver.close();
