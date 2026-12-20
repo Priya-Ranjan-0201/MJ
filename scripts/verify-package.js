@@ -26,7 +26,7 @@ module.exports = async ({
       : [],
   );
   const extra = entries.find(
-    (s) => !/^\/(app|assets|node_modules|package\.json)(\/|$)/.test(s),
+    (s) => !/^\/(app|assets|config|node_modules|package\.json)(\/|$)/.test(s),
   );
   if (extra || !entries.includes("/app/main.js"))
     throw Error(
@@ -58,6 +58,8 @@ module.exports = async ({
     "/app/controls/linux.js",
     "/app/controls/windows.js",
     "/app/label-worker.js",
+    "/config/model-recommendations.json",
+    "/config/router-policy.json",
     "/node_modules/tesseract-wasm/dist/tesseract-core.wasm",
     "/node_modules/tesseract-wasm/dist/tesseract-core-fallback.wasm",
     "/node_modules/@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz",
