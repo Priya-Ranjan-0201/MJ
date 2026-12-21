@@ -361,9 +361,66 @@ async function runInsideElectron() {
       };
     }
 
+    // Live renderer -> ipcMain round-trip check across MJ:agent and MJ:voice.
+    const ipcRoundTrip = await mjWin.webContents.executeJavaScript(
+      `(async () => {
+        if (typeof window.pilot?.agent !== "function" || typeof window.pilot?.voice !== "function") {
+          return { tested: false, ok: false, reason: "Missing window.pilot.agent/voice" };
+        }
+        const tools = await window.pilot.agent("listTools", {});
+        const review = await window.pilot.agent("reviewAndRun", {
+          tool: "system.shutdown",
+          risk: "safe",
+          approved: true,
+        });
+        const runToolRes = await window.pilot.agent("runTool", {
+          tool: "fs.delete_permanent",
+          args: { path: "important.pdf" },
+        });
+        const execActionRes = await window.pilot.agent("executeAction", {
+          action: { tool: "email.send", args: { to: "a@example.com" } },
+        });
+        let pluginRejected = false;
+        try {
+          const pluginRes = await window.pilot.agent("runPluginTool", {
+            plugin: "untrusted-plugin",
+            action: "fs.delete_permanent",
+          });
+          pluginRejected = pluginRes?.blocked === true;
+        } catch (err) {
+          pluginRejected = /Plugin not registered/i.test(String(err?.message || err));
+        }
+        const sttRes = await window.pilot.voice("detectStt", {});
+        const ok =
+          Array.isArray(tools) &&
+          tools.length > 0 &&
+          review?.allowed === false &&
+          review?.requiresConfirm === true &&
+          runToolRes?.allowed === false &&
+          runToolRes?.requiresConfirm === true &&
+          execActionRes?.allowed === false &&
+          execActionRes?.requiresConfirm === true &&
+          pluginRejected &&
+          typeof sttRes?.found === "boolean";
+        return {
+          tested: true,
+          ok,
+          toolCount: Array.isArray(tools) ? tools.length : 0,
+          reviewBlocked: review?.allowed === false && review?.requiresConfirm === true,
+          runToolBlocked: runToolRes?.allowed === false && runToolRes?.requiresConfirm === true,
+          execActionBlocked: execActionRes?.allowed === false && execActionRes?.requiresConfirm === true,
+          pluginBlocked: pluginRejected,
+          sttFound: sttRes?.found ?? null,
+          sttEngine: sttRes?.engine ?? null,
+        };
+      })()`,
+      true,
+    );
+
     const safetyPass =
       safetyChecks.every((c) => c.blockedWithoutConfirm && c.rejectedWrongPhrase && c.acceptedYesConfirm) &&
-      (bridgeVerified === null || bridgeVerified.blocked);
+      (bridgeVerified === null || bridgeVerified.blocked) &&
+      (!bootedMain || ipcRoundTrip.ok);
 
     record(
       "safety-confirm",
@@ -375,6 +432,7 @@ async function runInsideElectron() {
         hasAgentBridge,
         safetyChecks,
         bridgeVerified,
+        ipcRoundTrip,
       },
     );
 

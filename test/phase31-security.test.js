@@ -5,7 +5,11 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 
-const { createAgentBridge, validateIpcPayload } = require("../app/agent/bridge");
+const {
+  VALID_CHANNELS,
+  createAgentBridge,
+  validateIpcPayload,
+} = require("../app/agent/bridge");
 
 const REPO_ROOT = path.resolve(__dirname, "..");
 
@@ -227,6 +231,29 @@ describe("Phase 31 Item 2: Mandatory safety-monitor routing", () => {
     assert.equal(validateIpcPayload("reviewAndRun", deep).valid, false);
     assert.equal(validateIpcPayload("confirmAction", { token: "", phrase: "yes, confirm" }).valid, false);
     assert.equal(validateIpcPayload("confirmAction", { token: "tok", phrase: "yes, confirm" }).valid, true);
+    assert.equal(validateIpcPayload("reviewAndRun", { tool: "system.shutdown" }).valid, true);
+    assert.equal(
+      validateIpcPayload("executeAction", { action: { tool: "email.send", args: {} } }).valid,
+      true,
+    );
+    assert.equal(validateIpcPayload("executeAction", { action: {} }).valid, false);
+    assert.equal(
+      validateIpcPayload("runPluginTool", { plugin: "demo", action: "fs.delete_permanent" }).valid,
+      true,
+    );
+    assert.equal(validateIpcPayload("runPluginTool", { plugin: "demo", action: "" }).valid, false);
+
+    // Ensure app/mj.js handles every single channel declared in VALID_CHANNELS and matches field names.
+    const mjSrc = fs.readFileSync(path.join(REPO_ROOT, "app", "mj.js"), "utf8");
+    for (const channel of VALID_CHANNELS) {
+      assert.ok(
+        mjSrc.includes(`op === "${channel}"`),
+        `app/mj.js is missing IPC handler branch for VALID_CHANNELS entry "${channel}"`,
+      );
+    }
+    assert.ok(!mjSrc.includes("payload.toolName"), "app/mj.js must use payload.tool, not payload.toolName");
+    assert.ok(!mjSrc.includes("payload.pluginName"), "app/mj.js must use payload.plugin, not payload.pluginName");
+    assert.ok(!mjSrc.includes("payload.actionName"), "app/mj.js must use payload.action, not payload.actionName");
   });
 });
 

@@ -167,7 +167,9 @@ function validateIpcPayload(channel, payload = {}) {
       return { valid: false, reason: "invalid_memory_op" };
     }
   } else if (channel === "reviewAndRun" || channel === "executeAction") {
-    const actionName = p.tool || p.action;
+    const nestedAction =
+      p.action && typeof p.action === "object" && !Array.isArray(p.action) ? p.action : null;
+    const actionName = nestedAction ? nestedAction.tool || nestedAction.action : p.tool || p.action;
     if (typeof actionName !== "string" || !actionName.trim()) {
       return { valid: false, reason: "missing_action_name" };
     }
@@ -180,7 +182,12 @@ function validateIpcPayload(channel, payload = {}) {
       return { valid: false, reason: "invalid_plan_steps" };
     }
   } else if (channel === "runPluginTool") {
-    if (typeof p.plugin !== "string" || typeof p.action !== "string") {
+    if (
+      typeof p.plugin !== "string" ||
+      !p.plugin.trim() ||
+      typeof p.action !== "string" ||
+      !p.action.trim()
+    ) {
       return { valid: false, reason: "invalid_plugin_call" };
     }
   } else if (channel === "dryRun") {

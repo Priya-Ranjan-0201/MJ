@@ -663,11 +663,51 @@ async function runHealthCheck() {
   if (typeof pilot?.voice === "function") {
     try {
       const stt = await pilot.voice("detectStt", { refresh: false });
-      addRow(
-        "Local STT",
-        stt?.found ? `${stt.engine} (${stt.source})` : stt?.installCommand ? "Not installed" : "Unavailable",
-        !!stt?.found,
-      );
+      const row = document.createElement("div");
+      row.className = "mj-health-row";
+      const k = document.createElement("span");
+      k.textContent = "Local STT";
+      const right = document.createElement("span");
+      right.style.display = "inline-flex";
+      right.style.alignItems = "center";
+      right.style.gap = "8px";
+      const v = document.createElement("span");
+      v.className = "mj-pill" + (stt?.found ? "" : " warn");
+      v.textContent = stt?.found
+        ? `${stt.engine} (${stt.source})`
+        : stt?.installCommand
+          ? "Not installed"
+          : "Unavailable";
+      right.append(v);
+      if (!stt?.found) {
+        const fixCmd = stt?.installCommand || "pip install faster-whisper";
+        const fixBtn = document.createElement("button");
+        fixBtn.type = "button";
+        fixBtn.className = "mj-btn";
+        fixBtn.id = "fixSttBtn";
+        fixBtn.textContent = "Fix STT";
+        fixBtn.title = fixCmd;
+        fixBtn.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard?.writeText(fixCmd);
+            toast(`Copied install command: ${fixCmd}`);
+          } catch {
+            toast(`Run in terminal: ${fixCmd}`);
+          }
+        });
+        const recheckBtn = document.createElement("button");
+        recheckBtn.type = "button";
+        recheckBtn.className = "mj-btn";
+        recheckBtn.id = "recheckSttBtn";
+        recheckBtn.textContent = "Re-check";
+        recheckBtn.addEventListener("click", async () => {
+          await pilot.voice("detectStt", { refresh: true });
+          await runHealthCheck();
+        });
+        right.append(fixBtn, recheckBtn);
+      }
+      row.append(k, right);
+      out.append(row);
     } catch {
       addRow("Local STT", "Check failed", false);
     }

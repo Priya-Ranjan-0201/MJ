@@ -309,12 +309,19 @@ function start(adapter) {
     const check = agentBridge.validateIpcPayload(op, data ?? {});
     if (!check.valid) return { ok: false, error: check.reason };
     const payload = data ?? {};
-    if (op === "reviewAndRun") return agentBridge.reviewAndRun(payload.action, payload.ctx);
-    if (op === "runTool") return agentBridge.runTool(payload.toolName, payload.args, payload.ctx);
+    const toActionObj = (p) => {
+      if (p.action && typeof p.action === "object" && !Array.isArray(p.action)) {
+        return p.action;
+      }
+      const { ctx: _ctx, ...rest } = p;
+      return { ...rest, tool: p.tool || p.action };
+    };
+    if (op === "reviewAndRun") return agentBridge.reviewAndRun(toActionObj(payload), payload.ctx);
+    if (op === "runTool") return agentBridge.runTool(payload.tool, payload.args, payload.ctx);
     if (op === "runPlan") return agentBridge.runPlan(payload.steps, payload.ctx);
     if (op === "runPluginTool")
-      return agentBridge.runPluginTool(payload.pluginName, payload.actionName, payload.args, payload.meta);
-    if (op === "executeAction") return agentBridge.executeAction(payload.action, payload.ctx);
+      return agentBridge.runPluginTool(payload.plugin, payload.action, payload.args, payload.meta);
+    if (op === "executeAction") return agentBridge.executeAction(toActionObj(payload), payload.ctx);
     if (op === "buildScreenState") return agentBridge.buildScreenState(payload);
     if (op === "findTarget") return agentBridge.findTarget(payload.query, payload.state, payload.opts);
     if (op === "searchLocal") return agentBridge.searchLocal(payload.query, payload.opts);
@@ -330,6 +337,7 @@ function start(adapter) {
     if (op === "setMode") return agentBridge.setMode(payload.mode, "user");
     if (op === "setActMode") return agentBridge.setActMode(payload.actMode);
     if (op === "getHealth") return agentBridge.getHealth();
+    if (op === "listTools") return agentBridge.listTools();
     return { ok: false, error: "unsupported_channel" };
   });
   let generation = 0,
