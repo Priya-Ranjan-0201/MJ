@@ -55,7 +55,7 @@
     "publish": {
       "provider": "github",
       "owner": "Priya-Ranjan-0201",
-      "repo": "mj-voice-agent",
+      "repo": "MJ",
       "releaseType": "draft"
     },
     "mac": {
@@ -161,11 +161,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Priya-Ranjan-0201/mj-voice-agent.git"
+    "url": "git+https://github.com/Priya-Ranjan-0201/MJ.git"
   },
-  "homepage": "https://github.com/Priya-Ranjan-0201/mj-voice-agent",
+  "homepage": "https://github.com/Priya-Ranjan-0201/MJ",
   "bugs": {
-    "url": "https://github.com/Priya-Ranjan-0201/mj-voice-agent/issues"
+    "url": "https://github.com/Priya-Ranjan-0201/MJ/issues"
   },
   "engines": {
     "node": ">=22.13.0"
