@@ -8,19 +8,19 @@
 
 <br />
 
-[![CI](https://github.com/Priya-Ranjan-0201/mj-voice-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/Priya-Ranjan-0201/mj-voice-agent/actions/workflows/ci.yml)
-[![Version](https://img.shields.io/badge/version-0.9.0--beta-0066CC?style=flat-square)](https://github.com/Priya-Ranjan-0201/mj-voice-agent/releases)
-[![License: MIT](https://img.shields.io/badge/license-MIT-1a7f37?style=flat-square)](LICENSE)
-[![Downloads](https://img.shields.io/github/downloads/Priya-Ranjan-0201/mj-voice-agent/total?style=flat-square&color=0066CC)](https://github.com/Priya-Ranjan-0201/mj-voice-agent/releases)
+[![CI](https://github.com/Priya-Ranjan-0201/MJ/actions/workflows/ci.yml/badge.svg)](https://github.com/Priya-Ranjan-0201/MJ/actions/workflows/ci.yml)
+[![Version](https://img.shields.io/badge/version-0.9.0--beta-C05800?style=flat-square)](https://github.com/Priya-Ranjan-0201/MJ/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-444D19?style=flat-square)](LICENSE)
+[![Downloads](https://img.shields.io/github/downloads/Priya-Ranjan-0201/MJ/total?style=flat-square&color=C05800)](https://github.com/Priya-Ranjan-0201/MJ/releases)
 
-[![Windows 11](https://img.shields.io/badge/Windows%2011-active%20beta-0066CC?style=flat-square&logo=windows&logoColor=white)](https://github.com/Priya-Ranjan-0201/mj-voice-agent/releases/latest)
+[![Windows 11](https://img.shields.io/badge/Windows%2011-active%20beta-C05800?style=flat-square&logo=windows&logoColor=white)](https://github.com/Priya-Ranjan-0201/MJ/releases/latest)
 [![Windows 10](https://img.shields.io/badge/Windows%2010-untested-6e7781?style=flat-square)](docs/USAGE.md#8-macos--linux-port-roadmap-phase-30)
 [![macOS](https://img.shields.io/badge/macOS-untested-6e7781?style=flat-square)](docs/USAGE.md#8-macos--linux-port-roadmap-phase-30)
 [![Linux](https://img.shields.io/badge/Linux-untested-6e7781?style=flat-square)](docs/USAGE.md#8-macos--linux-port-roadmap-phase-30)
 
 <br />
 
-<sub><a href="README.hi.md">हिन्दी में पढ़ें</a> · <a href="docs/USAGE.md">User Guide</a> · <a href="docs/ARCHITECTURE.md">Architecture</a> · <a href="docs/SECURITY-MODEL.md">Security Model</a> · <a href="benchmarks/RESULTS.md">Benchmarks</a> · <a href="https://github.com/Priya-Ranjan-0201/mj-voice-agent/releases">Releases</a></sub>
+<sub><a href="README.hi.md">हिन्दी में पढ़ें</a> · <a href="docs/USAGE.md">User Guide</a> · <a href="docs/ARCHITECTURE.md">Architecture</a> · <a href="docs/SECURITY-MODEL.md">Security Model</a> · <a href="benchmarks/RESULTS.md">Benchmarks</a> · <a href="https://github.com/Priya-Ranjan-0201/MJ/releases">Releases</a></sub>
 
 </div>
 
@@ -67,9 +67,9 @@ Light, Dark, Auto, and High-Contrast themes with adjustable text sizes, <code>Ho
 
 | Platform | Package | Status | Notes |
 | --- | --- | --- | --- |
-| **Windows 11 (x64)** | [Installer (`.exe`)](https://github.com/Priya-Ranjan-0201/mj-voice-agent/releases/latest/download/MJ-0.9.0-beta-win-x64-Setup.exe) | **Active Beta** | One-click installer with Desktop &amp; Start Menu shortcuts |
-| **Windows 11 (x64)** | [Portable (`.zip`)](https://github.com/Priya-Ranjan-0201/mj-voice-agent/releases/latest/download/MJ-0.9.0-beta-win-x64.zip) | **Active Beta** | Unzip anywhere and run `MJ.exe` |
-| **Checksums** | [`SHA256SUMS.txt`](https://github.com/Priya-Ranjan-0201/mj-voice-agent/releases/latest/download/SHA256SUMS.txt) | **On release** | Verify before running unsigned beta builds |
+| **Windows 11 (x64)** | [Installer (`.exe`)](https://github.com/Priya-Ranjan-0201/MJ/releases/latest/download/MJ-0.9.0-beta-win-x64-Setup.exe) | **Active Beta** | One-click installer with Desktop &amp; Start Menu shortcuts |
+| **Windows 11 (x64)** | [Portable (`.zip`)](https://github.com/Priya-Ranjan-0201/MJ/releases/latest/download/MJ-0.9.0-beta-win-x64.zip) | **Active Beta** | Unzip anywhere and run `MJ.exe` |
+| **Checksums** | [`SHA256SUMS.txt`](https://github.com/Priya-Ranjan-0201/MJ/releases/latest/download/SHA256SUMS.txt) | **On release** | Verify before running unsigned beta builds |
 | **Windows 10 (x64)** | [Build from source](#build-from-source) | **Untested** | Not yet tested on Windows 10 hardware |
 | **macOS** (Apple Silicon / Intel) | [Build from source](#build-from-source) | **Untested** | Experimental — see [port roadmap](docs/USAGE.md#8-macos--linux-port-roadmap-phase-30) |
 | **Linux (x64)** | [Build from source](#build-from-source) | **Untested** | Experimental — see [port roadmap](docs/USAGE.md#8-macos--linux-port-roadmap-phase-30) |
@@ -93,8 +93,8 @@ Code signing setup (SignPath Foundation OSS &amp; Azure Trusted Signing) is docu
 Requires **Node.js `>= 22.13.0`**.
 
 ```bash
-git clone https://github.com/Priya-Ranjan-0201/mj-voice-agent.git
-cd mj-voice-agent
+git clone https://github.com/Priya-Ranjan-0201/MJ.git
+cd MJ
 npm ci
 npm run lint
 npm test

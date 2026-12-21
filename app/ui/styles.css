@@ -64,7 +64,15 @@ button, input, select, textarea { font: inherit; color: inherit; }
   font-size: var(--fs-sm);
   color: var(--fg);
 }
-.mj-tb-brand img { width: 18px; height: 18px; border-radius: 5px; }
+.mj-tb-brand img, .mj-tb-logo { width: 20px; height: 20px; border-radius: 6px; object-fit: cover; box-shadow: 0 1px 4px rgba(15, 9, 3, 0.35); }
+.mj-logo-light { display: none; }
+.mj-logo-dark { display: block; }
+:root[data-theme="light"] .mj-logo-dark { display: none; }
+:root[data-theme="light"] .mj-logo-light { display: block; }
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]):not([data-theme="high-contrast"]) .mj-logo-dark { display: none; }
+  :root:not([data-theme="dark"]):not([data-theme="high-contrast"]) .mj-logo-light { display: block; }
+}
 .mj-tb-ver { font-size: var(--fs-xs); color: var(--fg-3); font-variant-numeric: tabular-nums; }
 .mj-tb-spacer { flex: 1; }
 .mj-tb-center {
@@ -450,15 +458,39 @@ button, input, select, textarea { font: inherit; color: inherit; }
   background: radial-gradient(circle at 32% 26%, #E8C15A 0%, #C05800 54%, #713600 100%);
   box-shadow: 0 14px 38px rgba(212, 160, 62, 0.42), inset 0 2px 6px rgba(253, 251, 212, 0.45);
   overflow: hidden;
+  padding: 0;
 }
 .mj-orb-gloss {
   position: absolute;
-  top: 10%;
-  left: 18%;
-  width: 58%;
+  top: 4%;
+  left: 16%;
+  width: 68%;
   height: 30%;
   border-radius: 50%;
-  background: linear-gradient(180deg, rgba(253, 251, 212, 0.46), transparent);
+  background: linear-gradient(180deg, rgba(253, 251, 212, 0.34), transparent);
+  z-index: 2;
+  pointer-events: none;
+}
+.mj-orb-logo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  transform: scale(1.06);
+  pointer-events: none;
+  z-index: 1;
+}
+.mj-orb-sm .mj-orb-logo { transform: scale(1.08); }
+.mj-orb[data-state="listening"] .mj-orb-core {
+  box-shadow: 0 0 0 3px var(--ok), 0 12px 32px rgba(91, 214, 142, 0.38);
+}
+.mj-orb[data-state="confirming"] .mj-orb-core {
+  box-shadow: 0 0 0 3px var(--warn), 0 12px 32px rgba(232, 193, 90, 0.45);
+}
+.mj-orb[data-state="error"] .mj-orb-core {
+  box-shadow: 0 0 0 3px var(--err), 0 12px 32px rgba(206, 127, 96, 0.45);
 }
 .mj-orb-label {
   position: relative;

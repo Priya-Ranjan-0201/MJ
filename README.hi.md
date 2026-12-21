@@ -8,10 +8,10 @@
 
 <br />
 
-[![CI](https://github.com/Priya-Ranjan-0201/mj-voice-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/Priya-Ranjan-0201/mj-voice-agent/actions/workflows/ci.yml)
-[![Version](https://img.shields.io/badge/version-0.9.0--beta-0066CC?style=flat-square)](https://github.com/Priya-Ranjan-0201/mj-voice-agent/releases)
-[![License: MIT](https://img.shields.io/badge/license-MIT-1a7f37?style=flat-square)](LICENSE)
-[![Downloads](https://img.shields.io/github/downloads/Priya-Ranjan-0201/mj-voice-agent/total?style=flat-square&color=0066CC)](https://github.com/Priya-Ranjan-0201/mj-voice-agent/releases)
+[![CI](https://github.com/Priya-Ranjan-0201/MJ/actions/workflows/ci.yml/badge.svg)](https://github.com/Priya-Ranjan-0201/MJ/actions/workflows/ci.yml)
+[![Version](https://img.shields.io/badge/version-0.9.0--beta-C05800?style=flat-square)](https://github.com/Priya-Ranjan-0201/MJ/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-444D19?style=flat-square)](LICENSE)
+[![Downloads](https://img.shields.io/github/downloads/Priya-Ranjan-0201/MJ/total?style=flat-square&color=C05800)](https://github.com/Priya-Ranjan-0201/MJ/releases)
 
 <br />
 
@@ -39,15 +39,15 @@
 
 > **प्लेटफ़ॉर्म स्थिति:** अभी **Windows 11 (x64)** पर सक्रिय विकास और परीक्षण हो रहा है। **Windows 10, macOS और Linux अभी untested (अनटेस्टेड) हैं।**
 
-- **Windows 11 Installer:** [`MJ-0.9.0-beta-win-x64-Setup.exe`](https://github.com/Priya-Ranjan-0201/mj-voice-agent/releases/latest/download/MJ-0.9.0-beta-win-x64-Setup.exe)
-- **Windows 11 Portable:** [`MJ-0.9.0-beta-win-x64.zip`](https://github.com/Priya-Ranjan-0201/mj-voice-agent/releases/latest/download/MJ-0.9.0-beta-win-x64.zip)
-- **सुरक्षा जाँच:** यह `v0.9.0-beta` बिल्ड अभी **unsigned** है, इसलिए Windows SmartScreen चेतावनी दिखा सकता है। चलाने से पहले रिलीज़ पेज के [`SHA256SUMS.txt`](https://github.com/Priya-Ranjan-0201/mj-voice-agent/releases/latest/download/SHA256SUMS.txt) से PowerShell में `Get-FileHash .\MJ-0.9.0-beta-win-x64-Setup.exe -Algorithm SHA256` द्वारा हैश मिलाएँ।
+- **Windows 11 Installer:** [`MJ-0.9.0-beta-win-x64-Setup.exe`](https://github.com/Priya-Ranjan-0201/MJ/releases/latest/download/MJ-0.9.0-beta-win-x64-Setup.exe)
+- **Windows 11 Portable:** [`MJ-0.9.0-beta-win-x64.zip`](https://github.com/Priya-Ranjan-0201/MJ/releases/latest/download/MJ-0.9.0-beta-win-x64.zip)
+- **सुरक्षा जाँच:** यह `v0.9.0-beta` बिल्ड अभी **unsigned** है, इसलिए Windows SmartScreen चेतावनी दिखा सकता है। चलाने से पहले रिलीज़ पेज के [`SHA256SUMS.txt`](https://github.com/Priya-Ranjan-0201/MJ/releases/latest/download/SHA256SUMS.txt) से PowerShell में `Get-FileHash .\MJ-0.9.0-beta-win-x64-Setup.exe -Algorithm SHA256` द्वारा हैश मिलाएँ।
 
 ### सोर्स से बिल्ड करें (`Node.js >= 22.13.0`)
 
 ```bash
-git clone https://github.com/Priya-Ranjan-0201/mj-voice-agent.git
-cd mj-voice-agent
+git clone https://github.com/Priya-Ranjan-0201/MJ.git
+cd MJ
 npm ci
 npm run lint
 npm test

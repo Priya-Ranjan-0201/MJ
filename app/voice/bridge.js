@@ -71,7 +71,10 @@ function createVoiceBridge({
   const loop = new HandsFreeLoop({
     onStopTts: (reason) => activeTts.stop(reason),
     onCancelStt: () => activeStt.cancel(),
-    onCancelAction: (reason) => onStop(reason),
+    onCancelAction: (reason) => {
+      if (reason === "wake_disabled" || reason === "window_closed") return;
+      onStop(reason);
+    },
   });
 
   loop.on("state", (entry) => {

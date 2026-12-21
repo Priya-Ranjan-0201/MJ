@@ -125,7 +125,12 @@ function start(adapter) {
         listener.kill();
         listener = null;
       }
-      if (voiceBridge) voiceBridge.stopLoop("wake_disabled");
+      if (voiceBridge && !stoppingFromHalt) {
+        const st = voiceBridge.getState?.();
+        if (st?.running || (st?.state && st.state !== "idle")) {
+          voiceBridge.stopLoop("wake_disabled");
+        }
+      }
     } finally {
       stoppingWake = false;
     }
@@ -290,7 +295,7 @@ function start(adapter) {
     frame: false,
     titleBarStyle: "hidden",
     roundedCorners: true,
-    backgroundColor: nativeTheme.shouldUseDarkColors ? "#111114" : "#F2F2F5",
+    backgroundColor: nativeTheme.shouldUseDarkColors ? "#281A09" : "#FDFBD4",
     ...(windows ? { backgroundMaterial: "mica" } : {}),
     autoHideMenuBar: true,
     title: "MJ",
@@ -309,6 +314,7 @@ function start(adapter) {
   let voiceBridge = null;
   let agentBridge = null;
   let agentValidChannels = null;
+  let stoppingFromHalt = false;
   function getVoiceBridge() {
     if (!voiceBridge) {
       const { createVoiceBridge } = require("./voice/bridge");
@@ -323,7 +329,11 @@ function start(adapter) {
             });
           }
         },
-        onStop: () => halt(),
+        onStop: (reason) => {
+          if (stoppingFromHalt) return;
+          if (reason === "wake_disabled" || reason === "window_closed") return;
+          halt();
+        },
       });
     }
     return voiceBridge;
@@ -516,23 +526,30 @@ function start(adapter) {
   w.on("restore", () => {
     if (pulse && !pulse.isDestroyed()) pulse.hide();
   });
+  let lastAutoWakeAt = 0;
   const notify = (kind, text = "") => {
     if (kind === "voice" || kind === "stop") disableWake();
+    if (kind === "stop") wakeMode = null;
     if (kind === "voice") chime("on");
     if (kind === "mute" || kind === "unmute") chime(kind);
     if (kind === "ended") {
       chime("off");
-      // Hands-free: listen for Hey MJ again once the AI voice session ends.
-      if (wakeMode && !listener && !w.isDestroyed())
+      const now = Date.now();
+      // Hands-free: only re-arm wake listening after a real session (never in a tight restart loop).
+      if (wakeMode && !listener && !w.isDestroyed() && now - lastAutoWakeAt > 4000) {
+        lastAutoWakeAt = now;
+        const modeToRestore = wakeMode;
         setTimeout(() => {
           if (
-            wakeMode &&
+            wakeMode === modeToRestore &&
             !listener &&
             !w.isDestroyed() &&
-            !adapter.state().voice
+            !adapter.state().voice &&
+            !adapter.state().active
           )
-            enableWake(wakeMode === "live");
-        }, 900);
+            enableWake(modeToRestore === "live");
+        }, 1200);
+      }
     }
     if (!w.isDestroyed())
       w.webContents.send("MJ:event", { kind, text, ...state() });
@@ -583,24 +600,29 @@ function start(adapter) {
     }
   };
   function halt() {
-    wakeMode = null;
-    expires = 0;
-    disableWake();
-    generation++;
-    if (speaker) {
-      speaker.kill();
-      speaker = null;
+    stoppingFromHalt = true;
+    try {
+      wakeMode = null;
+      expires = 0;
+      disableWake();
+      generation++;
+      if (speaker) {
+        speaker.kill();
+        speaker = null;
+      }
+      if (dictation) {
+        dictation.kill();
+        dictation = null;
+      }
+      if (lab) {
+        lab.kill();
+        lab = null;
+      }
+      adapter.stop();
+      notify("stop", "Session stopped");
+    } finally {
+      stoppingFromHalt = false;
     }
-    if (dictation) {
-      dictation.kill();
-      dictation = null;
-    }
-    if (lab) {
-      lab.kill();
-      lab = null;
-    }
-    adapter.stop();
-    notify("stop", "Session stopped");
   }
   function dictate(prefix = "") {
     const { SystemRoot, APPDATA, LOCALAPPDATA, USERPROFILE, TEMP, PATH } =
@@ -925,6 +947,11 @@ function start(adapter) {
     // Minimizing first can hand the keyboard to an unrelated window.
     if (op === "send" && adapter.directOpen(text)) {
       await adapter.dispatch(op, text);
+      return;
+    }
+    if (op === "voice") {
+      // Do not minimize the dashboard when starting live voice — keep UI & mic visible.
+      if (id === generation && !w.isDestroyed()) await adapter.dispatch(op, text);
       return;
     }
     w.minimize();

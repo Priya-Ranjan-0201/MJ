@@ -31,8 +31,13 @@ fs.writeFileSync(path.join(ASSETS, "icon.svg"), masterSvg, "utf8");
 fs.writeFileSync(path.join(APP, "mj-mark.svg"), masterSvg, "utf8");
 fs.writeFileSync(path.join(APP, "mj.svg"), masterSvg, "utf8");
 
-// Master PNGs & tray icons
-renderPng(masterSvg, 1024, path.join(ASSETS, "icon.png"));
+// Master PNGs & tray icons (preserve owner-chosen mj-dark.png as assets/icon.png if present)
+const chosenDark = path.join(ASSETS, "mj-dark.png");
+if (fs.existsSync(chosenDark)) {
+  fs.copyFileSync(chosenDark, path.join(ASSETS, "icon.png"));
+} else {
+  renderPng(masterSvg, 1024, path.join(ASSETS, "icon.png"));
+}
 renderPng(masterSvg, 16, path.join(ASSETS, "tray.png"));
 renderPng(masterSvg, 32, path.join(ASSETS, "tray@2x.png"));
 renderPng(monoDarkSvg, 32, path.join(ASSETS, "tray-mono-dark@2x.png"));

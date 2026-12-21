@@ -96,6 +96,7 @@
     if (!d) return;
     state.backend = { ...state.backend, ...d };
     if (d.privacyMode) state.privacyMode = d.privacyMode;
+    if (typeof d.legacyPsVoice === "boolean") state.legacyPsFallback = d.legacyPsVoice;
     if (d.review) state.reviewMode = d.review;
     if (d.provider) state.provider = d.provider;
     if (d.model) state.modelName = d.model;
@@ -164,13 +165,18 @@
           id: "homeOrb",
           state: state.orbState,
           size: "lg",
-          onClick: () => runAction("voice"),
+          onClick: () => runAction(state.orbState === "listening" ? "stop" : "voice"),
         }),
         el("h1", { class: "mj-hero-greet", text: "Good to see you" }),
         el("p", { class: "mj-hero-sub", text: "Hold Space or say Hey MJ — works offline in English, Hindi & Hinglish." }),
         el("div", { class: "mj-composer" }, [
           promptInput,
-          Button({ variant: "ghost", iconName: "mic", ariaLabel: "Voice command", onClick: () => runAction("voice") }),
+          Button({
+            variant: state.orbState === "listening" ? "danger" : "ghost",
+            iconName: state.orbState === "listening" ? "stop" : "mic",
+            ariaLabel: state.orbState === "listening" ? "Stop listening" : "Voice command",
+            onClick: () => runAction(state.orbState === "listening" ? "stop" : "voice"),
+          }),
           Button({ variant: "primary", iconName: "send", ariaLabel: "Send command", onClick: send }),
         ]),
       ]),
@@ -246,7 +252,11 @@
         title: "Live listening",
         subtitle: "Speech is processed locally when Whisper is installed.",
         iconName: "mic",
-        actions: Button({ label: state.orbState === "listening" ? "Stop" : "Start listening", variant: "primary", onClick: () => runAction("voice") }),
+        actions: Button({
+          label: state.orbState === "listening" ? "Stop" : "Start listening",
+          variant: state.orbState === "listening" ? "danger" : "primary",
+          onClick: () => runAction(state.orbState === "listening" ? "stop" : "voice"),
+        }),
         body: el("div", { class: "mj-stack" }, [
           Waveform({ active: state.orbState === "listening", bars: 9 }),
           el("div", { class: "mj-between" }, [
@@ -307,7 +317,11 @@
             Toggle({
               checked: state.legacyPsFallback,
               label: "Legacy PowerShell fallback",
-              onChange: (on) => { state.legacyPsFallback = on; Toast(on ? "Legacy fallback enabled." : "Legacy fallback disabled."); },
+              onChange: async (on) => {
+                state.legacyPsFallback = on;
+                await runAction("legacyPsVoice", on);
+                Toast(on ? "Legacy PowerShell voice fallback enabled." : "New voice pipeline active.");
+              },
             }),
           ]),
         ]),
@@ -707,7 +721,8 @@
     root.replaceChildren(
       el("header", { class: "mj-titlebar" }, [
         el("div", { class: "mj-tb-brand" }, [
-          el("span", { style: "width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#E8C15A,#C05800 62%,#713600);display:inline-block;box-shadow:0 0 8px rgba(212,160,62,0.5)", "aria-hidden": "true" }),
+          el("img", { class: "mj-tb-logo mj-logo-dark", src: "../mj-dark.png", alt: "MJ" }),
+          el("img", { class: "mj-tb-logo mj-logo-light", src: "../mj-light.png", alt: "MJ" }),
           el("span", { text: "MJ" }),
           el("span", { class: "mj-tb-ver", text: "v0.9.0-beta" }),
         ]),
