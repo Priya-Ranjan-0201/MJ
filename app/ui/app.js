@@ -721,7 +721,8 @@
     root.replaceChildren(
       el("header", { class: "mj-titlebar" }, [
         el("div", { class: "mj-tb-brand" }, [
-          el("span", { style: "width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#E8C15A,#C05800 62%,#713600);display:inline-block;box-shadow:0 0 8px rgba(212,160,62,0.5)", "aria-hidden": "true" }),
+          el("img", { class: "mj-tb-logo mj-logo-dark", src: "../mj-dark.png", alt: "MJ" }),
+          el("img", { class: "mj-tb-logo mj-logo-light", src: "../mj-light.png", alt: "MJ" }),
           el("span", { text: "MJ" }),
           el("span", { class: "mj-tb-ver", text: "v0.9.0-beta" }),
         ]),

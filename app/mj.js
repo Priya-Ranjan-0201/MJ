@@ -295,7 +295,7 @@ function start(adapter) {
     frame: false,
     titleBarStyle: "hidden",
     roundedCorners: true,
-    backgroundColor: nativeTheme.shouldUseDarkColors ? "#111114" : "#F2F2F5",
+    backgroundColor: nativeTheme.shouldUseDarkColors ? "#281A09" : "#FDFBD4",
     ...(windows ? { backgroundMaterial: "mica" } : {}),
     autoHideMenuBar: true,
     title: "MJ",

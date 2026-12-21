@@ -147,7 +147,8 @@
       el("span", { class: "mj-orb-ring", "aria-hidden": "true" }),
       el("span", { class: "mj-orb-core", "aria-hidden": "true" }, [
         el("span", { class: "mj-orb-gloss" }),
-        el("span", { class: "mj-orb-label", text: "MJ" }),
+        el("img", { class: "mj-orb-logo mj-logo-dark", src: "../mj-dark.png", alt: "" }),
+        el("img", { class: "mj-orb-logo mj-logo-light", src: "../mj-light.png", alt: "" }),
       ]),
     ]);
     node.setState = (next) => {
