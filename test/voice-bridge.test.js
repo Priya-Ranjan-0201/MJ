@@ -31,7 +31,7 @@ function makeConstant(sampleRate, durationMs, value = 0) {
 }
 
 function createMockFs(files, dirs = {}) {
-  const norm = (p) => path.normalize(p).toLowerCase();
+  const norm = (p) => path.win32.normalize(p).toLowerCase();
   const fileSet = new Set(files.map(norm));
   const dirMap = new Map(
     Object.entries(dirs).map(([k, v]) => [norm(k), v]),

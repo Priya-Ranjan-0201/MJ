@@ -39,21 +39,22 @@ function listVenvPythonCandidates({
   depth = 1,
 }) {
   const found = [];
+  const platformPath = platform === "win32" ? path.win32 : path.posix;
   const exeRel =
     platform === "win32"
-      ? path.join("Scripts", "python.exe")
-      : path.join("bin", "python");
+      ? platformPath.join("Scripts", "python.exe")
+      : platformPath.join("bin", "python");
 
   const checkDir = (dir, remainingDepth) => {
     for (const venvName of [".venv", "venv"]) {
-      const candidate = path.join(dir, venvName, exeRel);
+      const candidate = platformPath.join(dir, venvName, exeRel);
       if (safeExists(candidate, fsImpl)) found.push(candidate);
     }
     if (remainingDepth <= 0) return;
     for (const entry of safeReadDirs(dir, fsImpl)) {
       if (!entry.isDirectory?.()) continue;
       if (entry.name.startsWith(".") || entry.name === "node_modules") continue;
-      checkDir(path.join(dir, entry.name), remainingDepth - 1);
+      checkDir(platformPath.join(dir, entry.name), remainingDepth - 1);
     }
   };
 
@@ -75,6 +76,7 @@ function listSttCandidates({
   fsImpl = fs,
   spawnSyncImpl = childProcess.spawnSync,
 } = {}) {
+  const platformPath = platform === "win32" ? path.win32 : path.posix;
   const pythonCandidates = [];
   const whisperCandidates = [];
   const seenPy = new Set();
@@ -105,17 +107,17 @@ function listSttCandidates({
     platform === "win32"
       ? ["whisper-server.exe", "whisper-server-compat.exe", "whisper-cli.exe"]
       : ["whisper-server", "whisper-cli"];
-  for (const sub of ["vendor", "bin", path.join("resources", "whisper")]) {
-    const dir = path.join(repoRoot, sub);
+  for (const sub of ["vendor", "bin", platformPath.join("resources", "whisper")]) {
+    const dir = platformPath.join(repoRoot, sub);
     for (const name of whNames) {
-      const p = path.join(dir, name);
+      const p = platformPath.join(dir, name);
       if (safeExists(p, fsImpl)) addWh(p, "vendor");
     }
     if (safeExists(dir, fsImpl)) {
       for (const entry of safeReadDirs(dir, fsImpl)) {
         if (!entry.isDirectory?.()) continue;
         for (const name of whNames) {
-          const nested = path.join(dir, entry.name, name);
+          const nested = platformPath.join(dir, entry.name, name);
           if (safeExists(nested, fsImpl)) addWh(nested, "vendor");
         }
       }
@@ -131,33 +133,35 @@ function listSttCandidates({
   }
 
   // 3. AppData / LocalAppData whisper.cpp installs.
-  const localAppData = env.LOCALAPPDATA || path.join(homeDir, "AppData", "Local");
-  const appData = env.APPDATA || path.join(homeDir, "AppData", "Roaming");
+  const localAppData =
+    env.LOCALAPPDATA || platformPath.join(homeDir, "AppData", "Local");
+  const appData =
+    env.APPDATA || platformPath.join(homeDir, "AppData", "Roaming");
   const whSearchBases =
     platform === "win32"
       ? [
-          path.join(localAppData, "Programs"),
-          path.join(appData, "mj-voice-agent"),
-          path.join(appData, "MJ"),
+          platformPath.join(localAppData, "Programs"),
+          platformPath.join(appData, "mj-voice-agent"),
+          platformPath.join(appData, "MJ"),
           "C:\\dev",
         ]
       : [
-          path.join(homeDir, ".local", "bin"),
-          path.join(homeDir, ".local", "share", "mj-voice-agent"),
+          platformPath.join(homeDir, ".local", "bin"),
+          platformPath.join(homeDir, ".local", "share", "mj-voice-agent"),
           "/usr/local/bin",
         ];
 
   for (const base of whSearchBases) {
     if (!safeExists(base, fsImpl)) continue;
     for (const name of whNames) {
-      const direct = path.join(base, name);
+      const direct = platformPath.join(base, name);
       if (safeExists(direct, fsImpl)) addWh(direct, "appdata");
     }
     for (const entry of safeReadDirs(base, fsImpl)) {
       if (!entry.isDirectory?.()) continue;
       if (!/whisper/i.test(entry.name)) continue;
       for (const name of whNames) {
-        const p = path.join(base, entry.name, name);
+        const p = platformPath.join(base, entry.name, name);
         if (safeExists(p, fsImpl)) addWh(p, "appdata");
       }
     }
@@ -169,13 +173,13 @@ function listSttCandidates({
       ? [
           { dir: homeDir, depth: 0 },
           { dir: "C:\\dev", depth: 1 },
-          { dir: path.join(homeDir, "Desktop"), depth: 1 },
-          { dir: path.join(homeDir, "OneDrive", "Desktop"), depth: 2 },
+          { dir: platformPath.join(homeDir, "Desktop"), depth: 1 },
+          { dir: platformPath.join(homeDir, "OneDrive", "Desktop"), depth: 2 },
         ]
       : [
           { dir: homeDir, depth: 0 },
-          { dir: path.join(homeDir, "dev"), depth: 1 },
-          { dir: path.join(homeDir, "Projects"), depth: 1 },
+          { dir: platformPath.join(homeDir, "dev"), depth: 1 },
+          { dir: platformPath.join(homeDir, "Projects"), depth: 1 },
         ];
   for (const { dir, depth } of venvBases) {
     for (const p of listVenvPythonCandidates({
@@ -189,10 +193,10 @@ function listSttCandidates({
   }
 
   if (platform === "win32") {
-    const pyRoot = path.join(localAppData, "Programs", "Python");
+    const pyRoot = platformPath.join(localAppData, "Programs", "Python");
     for (const entry of safeReadDirs(pyRoot, fsImpl)) {
       if (!entry.isDirectory?.() || !/^Python/i.test(entry.name)) continue;
-      const pyExe = path.join(pyRoot, entry.name, "python.exe");
+      const pyExe = platformPath.join(pyRoot, entry.name, "python.exe");
       if (safeExists(pyExe, fsImpl)) addPy(pyExe, "system");
     }
   }
