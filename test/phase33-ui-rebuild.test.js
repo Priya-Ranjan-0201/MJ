@@ -76,4 +76,12 @@ test("Phase 33: all 15 UI primitives, 7 screens, 6 orb states, Ctrl+K, i18n EN/H
   const hiKeys = Object.keys(enWin.MJI18N?.hi || {}).sort();
   assert.ok(enKeys.length >= 25, "expected rich EN i18n dictionary");
   assert.deepEqual(hiKeys, enKeys, "EN and HI i18n dictionaries must have identical keys");
+
+  // Phase C UI parity checks: halt recovery (C5), speed/mouse (C6), usage transparency (C9).
+  assert.match(appJs, /pausedAfterStop/);
+  assert.match(appJs, /continue, undo, or cancel\?/i);
+  assert.match(appJs, /Speed mode/);
+  assert.match(appJs, /Mouse speed/);
+  assert.match(appJs, /getUsageSummary/);
+  assert.match(appJs, /Session usage/);
 });

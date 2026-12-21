@@ -22,6 +22,10 @@
     textSize: localStorage.getItem("mj.textSize") || "default",
     orbState: "idle",
     actMode: localStorage.getItem("mj.actMode") || "act",
+    speedMode: localStorage.getItem("mj.speedMode") || "balanced",
+    mouseSpeed: localStorage.getItem("mj.mouseSpeed") || "normal",
+    pausedAfterStop: false,
+    usage: null,
     privacyMode: "ask-before-cloud",
     reviewMode: "matters",
     language: "hinglish",
@@ -409,9 +413,44 @@
     ]);
   }
 
+  async function refreshUsage() {
+    try {
+      const u = await pilot.agent("getUsageSummary");
+      if (u && typeof u === "object") {
+        state.usage = u;
+        render();
+      }
+    } catch {}
+  }
+
   function viewTasks() {
     const dryInput = el("input", { class: "mj-input", style: "flex:1;min-width:0", placeholder: "Preview what MJ would do (nothing runs)…", "aria-label": "Dry-run goal" });
     const dryOut = el("div", { class: "mj-muted", style: "margin-top:8px" });
+    const haltBanner = state.pausedAfterStop
+      ? Card({
+        title: "Paused — continue, undo, or cancel?",
+        subtitle: "Execution stopped immediately. Choose your next step.",
+        iconName: "alert",
+        badge: Badge({ text: "Halted", tone: "warn", dot: true }),
+        actions: el("div", { class: "mj-row" }, [
+          Button({ label: "Continue", variant: "primary", onClick: () => { state.pausedAfterStop = false; Toast("Resumed task state."); render(); } }),
+          Button({ label: "Undo", iconName: "undo", onClick: async () => { await pilot.agent("undoLast").catch(() => {}); state.pausedAfterStop = false; Toast("Undo requested."); render(); } }),
+          Button({ label: "Cancel", variant: "danger", onClick: () => { state.pausedAfterStop = false; state.plan = state.plan.map((s) => ({ ...s, status: s.status === "active" ? "pending" : s.status })); Toast("Task cancelled."); render(); } }),
+        ]),
+      })
+      : null;
+    const u = state.usage;
+    const usageCard = Card({
+      title: "Session usage",
+      subtitle: `Active model: ${state.modelName} · Speed: ${state.speedMode} · Mouse: ${state.mouseSpeed}`,
+      iconName: "activity",
+      actions: Button({ label: "Refresh", variant: "ghost", iconName: "refresh", onClick: refreshUsage }),
+      body: el("div", { class: "mj-between" }, [
+        el("span", { class: "mj-muted", text: `Steps recorded: ${u?.eventCount ?? 0}` }),
+        el("span", { class: "mj-muted", text: `Today: $${Number(u?.dailyUsd ?? 0).toFixed(4)} / $${Number(u?.dailyLimitUsd ?? 1).toFixed(2)}` }),
+        el("span", { class: "mj-muted", text: `Week: $${Number(u?.weeklyUsd ?? 0).toFixed(4)} / $${Number(u?.weeklyLimitUsd ?? 5).toFixed(2)}` }),
+      ]),
+    });
     return el("div", { class: "mj-page" }, [
       el("div", { class: "mj-page-head" }, [
         el("div", {}, [
@@ -429,16 +468,18 @@
           onChange: (v) => { state.actMode = v; localStorage.setItem("mj.actMode", v); pilot.agent("setActMode", v).catch(() => {}); render(); },
         }),
       ]),
+      haltBanner,
       Card({
         title: "Running plan",
         subtitle: state.plan.find((s) => s.status === "active")?.title || "Waiting for next command",
         iconName: "tasks",
         actions: el("div", { class: "mj-row" }, [
           Button({ label: "Undo", iconName: "undo", onClick: async () => { await pilot.agent("undoLast").catch(() => {}); Toast("Undo requested."); } }),
-          Button({ label: "Stop", variant: "danger", iconName: "stop", onClick: () => runAction("stop") }),
+          Button({ label: "Stop", variant: "danger", iconName: "stop", onClick: () => { state.pausedAfterStop = true; runAction("stop"); render(); } }),
         ]),
         body: Stepper({ steps: state.plan }),
       }),
+      usageCard,
       Card({
         title: "Dry-run preview",
         subtitle: "Inspect planned steps before anything touches your screen.",
@@ -596,6 +637,35 @@
                 { label: "Full", value: "never" },
               ],
               onChange: (v) => { state.reviewMode = v; runAction("reviewMode", v); render(); },
+            }),
+          ]),
+          el("hr", { class: "mj-sep" }),
+          el("div", { class: "mj-set-row" }, [
+            el("div", { class: "mj-set-copy" }, [el("b", { text: "Speed mode" }), el("small", { text: "Balance response speed vs extra verification." })]),
+            Segmented({
+              ariaLabel: "Speed mode",
+              value: state.speedMode,
+              options: [
+                { label: "Fast", value: "fast" },
+                { label: "Balanced", value: "balanced" },
+                { label: "Accurate", value: "accurate" },
+              ],
+              onChange: (v) => { state.speedMode = v; localStorage.setItem("mj.speedMode", v); Toast(`Speed mode: ${v}`); render(); },
+            }),
+          ]),
+          el("hr", { class: "mj-sep" }),
+          el("div", { class: "mj-set-row" }, [
+            el("div", { class: "mj-set-copy" }, [el("b", { text: "Mouse speed" }), el("small", { text: "Controls cursor glide speed during visible actions." })]),
+            Segmented({
+              ariaLabel: "Mouse speed",
+              value: state.mouseSpeed,
+              options: [
+                { label: "Slow", value: "slow" },
+                { label: "Normal", value: "normal" },
+                { label: "Fast", value: "fast" },
+                { label: "Instant", value: "instant" },
+              ],
+              onChange: (v) => { state.mouseSpeed = v; localStorage.setItem("mj.mouseSpeed", v); Toast(`Mouse speed: ${v}`); render(); },
             }),
           ]),
         ]),
@@ -893,6 +963,7 @@
     state.tab = id;
     render();
     if ((id === "settings" || id === "debug") && !state.health) refreshHealth();
+    if (id === "tasks") refreshUsage();
   }
 
   function render() {
@@ -968,7 +1039,7 @@
     } else if (e.key === "Escape") {
       if (state.paletteOpen) closePalette();
       else if (state.onboardingOpen) closeOnboarding();
-      else runAction("stop");
+      else { state.pausedAfterStop = true; runAction("stop"); render(); }
     }
   });
 
