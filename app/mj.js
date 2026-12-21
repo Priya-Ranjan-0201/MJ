@@ -59,7 +59,7 @@ const script = (name) =>
     .join(__dirname, name)
     .replace("app.asar" + path.sep, "app.asar.unpacked" + path.sep);
 const windows = process.platform === "win32";
-// The offline Freefall test needs the developer's Python environment.
+// The offline lab test needs the developer's Python environment.
 const labPython = path.resolve(__dirname, "../../.mj-env/Scripts/python.exe");
 function start(adapter) {
   const { nativeTheme } = require("electron");
@@ -75,6 +75,15 @@ function start(adapter) {
   try {
     sound = fs.readFileSync(soundPath, "utf8") !== "off";
   } catch {}
+  // New modular voice pipeline is the default. Legacy PowerShell voice scripts
+  // (wake.ps1 / speak.ps1 / dictate.ps1) stay off unless explicitly opted in.
+  const voiceEnginePath = path.join(app.getPath("userData"), "mj-voice-engine.txt");
+  let legacyPsVoice = false;
+  try {
+    legacyPsVoice = fs.readFileSync(voiceEnginePath, "utf8").trim() === "legacy-powershell";
+  } catch {}
+  const activeVoicePath = () => (legacyPsVoice ? "legacy-powershell" : "new-pipeline");
+  console.log(`[MJ voice] active path: ${activeVoicePath()}`);
   let listener,
     wakeState = "off",
     // "live" or "local" while the person wants Hey MJ. An AI voice session
@@ -87,29 +96,56 @@ function start(adapter) {
     theme: nativeTheme.themeSource,
     wake: wakeState,
     sound,
+    legacyPsVoice,
+    voicePath: activeVoicePath(),
     // Hey MJ, dictation and spoken replies use Windows speech.
     windows,
     lab: windows && fs.existsSync(labPython),
   });
   let chimed = 0;
   function chime(kind = "on") {
-    if (!sound || pulse.isDestroyed()) return;
+    if (!sound) return;
     const now = Date.now();
     // Hey MJ followed by the voice session starting is one moment, one sound.
     if (kind === "on" && now - chimed < 1500) return;
     chimed = now;
-    pulse.webContents.send("MJ:chime", kind);
+    const p = ensurePulse();
+    if (!p || p.isDestroyed()) return;
+    p.webContents.send("MJ:chime", kind);
+    schedulePulseDispose();
   }
+  let stoppingWake = false;
   function disableWake() {
-    clearTimeout(idle);
-    wakeState = "off";
-    if (listener) {
-      listener.kill();
-      listener = null;
+    if (stoppingWake) return;
+    stoppingWake = true;
+    try {
+      clearTimeout(idle);
+      wakeState = "off";
+      if (listener) {
+        listener.kill();
+        listener = null;
+      }
+      if (voiceBridge) voiceBridge.stopLoop("wake_disabled");
+    } finally {
+      stoppingWake = false;
     }
   }
   function enableWake(cloud) {
     wakeMode = cloud ? "live" : "local";
+    if (!legacyPsVoice) {
+      const vb = getVoiceBridge();
+      vb.startLoop();
+      wakeState = cloud ? "armed" : "standby";
+      console.log("[MJ voice] wake listening via new-pipeline (voiceBridge)");
+      notify(
+        "wake",
+        cloud
+          ? "New voice pipeline ready (Hey MJ)"
+          : "New voice pipeline listening",
+      );
+      return;
+    }
+    console.log("[MJ voice] wake listening via legacy-powershell (wake.ps1)");
     const { Listener } = require("./wake");
     const session = new Listener();
     const { SystemRoot, APPDATA, LOCALAPPDATA, USERPROFILE, TEMP, PATH } =
@@ -251,7 +287,11 @@ function start(adapter) {
     minHeight: Math.min(600, height),
     show: false,
     skipTaskbar: !!adapter.trayOnly,
-    backgroundColor: "#38240D",
+    frame: false,
+    titleBarStyle: "hidden",
+    roundedCorners: true,
+    backgroundColor: nativeTheme.shouldUseDarkColors ? "#111114" : "#F2F2F5",
+    ...(windows ? { backgroundMaterial: "mica" } : {}),
     autoHideMenuBar: true,
     title: "MJ",
     icon: path.join(__dirname, "../assets/mj-dark.png"),
@@ -265,6 +305,135 @@ function start(adapter) {
   w.removeMenu();
   w.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
   w.webContents.on("will-navigate", (e) => e.preventDefault());
+  // Lazy-load voice & agent bridges to trim idle startup RAM.
+  let voiceBridge = null;
+  let agentBridge = null;
+  let agentValidChannels = null;
+  function getVoiceBridge() {
+    if (!voiceBridge) {
+      const { createVoiceBridge } = require("./voice/bridge");
+      voiceBridge = createVoiceBridge({
+        emit: (evt, payload) => {
+          if (!w.isDestroyed()) {
+            w.webContents.send("MJ:event", {
+              ...state(),
+              kind: "voiceEvent",
+              voiceEvent: typeof evt === "string" ? evt : evt?.type || "update",
+              payload: payload ?? null,
+            });
+          }
+        },
+        onStop: () => halt(),
+      });
+    }
+    return voiceBridge;
+  }
+  function getAgentBridge() {
+    if (!agentBridge) {
+      const { createAgentBridge, VALID_CHANNELS } = require("./agent/bridge");
+      agentValidChannels = VALID_CHANNELS;
+      agentBridge = createAgentBridge({
+        userDataDir: app.getPath("userData"),
+        privacyMode: "ask-before-cloud",
+        safetyMode: "smooth",
+        emit: (evt) => {
+          if (!w.isDestroyed())
+            w.webContents.send("MJ:event", {
+              ...state(),
+              kind: "agentEvent",
+              agentEvent: evt,
+            });
+        },
+      });
+    }
+    return agentBridge;
+  }
+  const isTrustedSender = (e) =>
+    !w.isDestroyed() &&
+    e.sender === w.webContents &&
+    e.senderFrame === w.webContents.mainFrame;
+  ipcMain.handle("MJ:voice", async (e, op, data) => {
+    if (!isTrustedSender(e) || typeof op !== "string") return { ok: false, error: "forbidden" };
+    const vb = getVoiceBridge();
+    if (op === "listDevices") return vb.listDevices();
+    if (op === "diagnose") return vb.diagnose(data?.deviceId ?? null);
+    if (op === "testMic") return vb.testMic(data?.deviceId ?? null);
+    if (op === "detectStt") return vb.detectStt({ refresh: data?.refresh === true });
+    if (op === "startLoop") return vb.startLoop();
+    if (op === "stopLoop") return vb.stopLoop(typeof data?.reason === "string" ? data.reason : "user_stop");
+    if (op === "stopSpeaking") return vb.stopSpeaking("user_stop");
+    if (op === "normalize" && typeof data?.text === "string" && data.text.length <= 5000)
+      return vb.normalize(data.text);
+    if (op === "addCustomVocab" && typeof data?.heard === "string" && typeof data?.expected === "string") {
+      const vocabPath = path.join(app.getPath("userData"), "mj-custom-vocab.json");
+      let list = [];
+      try { list = JSON.parse(fs.readFileSync(vocabPath, "utf8")); } catch {}
+      if (!Array.isArray(list)) list = [];
+      const entry = {
+        heard: data.heard.trim().slice(0, 120),
+        expected: data.expected.trim().slice(0, 120),
+        language: typeof data.language === "string" ? data.language.slice(0, 16) : "auto",
+        addedAt: new Date().toISOString(),
+      };
+      if (entry.heard && entry.expected) {
+        list.push(entry);
+        if (list.length > 200) list = list.slice(-200);
+        fs.writeFileSync(vocabPath, JSON.stringify(list, null, 2), "utf8");
+      }
+      return { ok: true, count: list.length, entry };
+    }
+    if (op === "getCustomVocab") {
+      const vocabPath = path.join(app.getPath("userData"), "mj-custom-vocab.json");
+      try {
+        const list = JSON.parse(fs.readFileSync(vocabPath, "utf8"));
+        return { ok: true, entries: Array.isArray(list) ? list : [] };
+      } catch {
+        return { ok: true, entries: [] };
+      }
+    }
+    if (op === "getState") return { ...vb.getState(), voicePath: activeVoicePath(), legacyPsVoice };
+    return { ok: false, error: "unknown_voice_op" };
+  });
+  ipcMain.handle("MJ:agent", async (e, op, data) => {
+    if (!isTrustedSender(e) || typeof op !== "string")
+      return { ok: false, error: "forbidden_or_unknown_channel" };
+    const ab = getAgentBridge();
+    if (!agentValidChannels.has(op))
+      return { ok: false, error: "forbidden_or_unknown_channel" };
+    const check = ab.validateIpcPayload(op, data ?? {});
+    if (!check.valid) return { ok: false, error: check.reason };
+    const payload = data ?? {};
+    const toActionObj = (p) => {
+      if (p.action && typeof p.action === "object" && !Array.isArray(p.action)) {
+        return p.action;
+      }
+      const { ctx: _ctx, ...rest } = p;
+      return { ...rest, tool: p.tool || p.action };
+    };
+    if (op === "reviewAndRun") return ab.reviewAndRun(toActionObj(payload), payload.ctx);
+    if (op === "runTool") return ab.runTool(payload.tool, payload.args, payload.ctx);
+    if (op === "runPlan") return ab.runPlan(payload.steps, payload.ctx);
+    if (op === "runPluginTool")
+      return ab.runPluginTool(payload.plugin, payload.action, payload.args, payload.meta);
+    if (op === "executeAction") return ab.executeAction(toActionObj(payload), payload.ctx);
+    if (op === "buildScreenState") return ab.buildScreenState(payload);
+    if (op === "findTarget") return ab.findTarget(payload.query, payload.state, payload.opts);
+    if (op === "searchLocal") return ab.searchLocal(payload.query, payload.opts);
+    if (op === "searchWeb") return ab.searchWeb(payload.query, payload.opts);
+    if (op === "writerAction") return ab.writerAction(payload.op, payload.payload);
+    if (op === "memoryOp") return ab.memoryOp(payload.op, payload.payload);
+    if (op === "getUsageSummary") return ab.getUsageSummary();
+    if (op === "getActionLog") return ab.getActionLog(payload.limit);
+    if (op === "confirmAction") return ab.confirmAction(payload.token, payload.phrase);
+    if (op === "cancelAction") return ab.cancelAction(payload.token);
+    if (op === "dryRun") return ab.dryRun(payload.goal);
+    if (op === "undoLast") return ab.undoLast();
+    if (op === "setMode") return ab.setMode(payload.mode, "user");
+    if (op === "setActMode") return ab.setActMode(payload.actMode);
+    if (op === "getHealth") return ab.getHealth();
+    if (op === "listTools") return ab.listTools();
+    return { ok: false, error: "unsupported_channel" };
+  });
   let generation = 0,
     lab,
     openingPage = false,
@@ -275,6 +444,12 @@ function start(adapter) {
   function speakReply(text) {
     if (!speak || listener || dictation || adapter.state().voice || !text)
       return;
+    if (!legacyPsVoice) {
+      Promise.resolve(getVoiceBridge().speak(String(text).slice(0, 450))).catch(() =>
+        notify("error", "Speech unavailable"),
+      );
+      return;
+    }
     if (speaker) speaker.kill();
     const { SystemRoot, APPDATA, LOCALAPPDATA, USERPROFILE, TEMP, PATH } =
       process.env;
@@ -297,31 +472,50 @@ function start(adapter) {
     p.stdin.on("error", () => {});
     p.stdin.end(String(text).slice(0, 450));
   }
-  const pulse = new BrowserWindow({
-    width: 340,
-    height: 84,
-    show: false,
-    frame: false,
-    transparent: true,
-    focusable: false,
-    alwaysOnTop: true,
-    resizable: false,
-    skipTaskbar: true,
-    hasShadow: false,
-    webPreferences: {
-      preload: path.join(__dirname, "pulse-preload.js"),
-      // The chime plays without a click, even while the card is hidden.
-      autoplayPolicy: "no-user-gesture-required",
-      backgroundThrottling: false,
-      sandbox: true,
-      contextIsolation: true,
-      nodeIntegration: false,
-    },
+  // Lazy-create pulse window on first chime/notification to save ~82 MB idle RAM.
+  let pulse = null;
+  let pulseIdleTimer = null;
+  function schedulePulseDispose() {
+    clearTimeout(pulseIdleTimer);
+    pulseIdleTimer = setTimeout(() => {
+      if (pulse && !pulse.isDestroyed() && !pulse.isVisible()) {
+        pulse.destroy();
+        pulse = null;
+      }
+    }, 30_000);
+  }
+  function ensurePulse() {
+    clearTimeout(pulseIdleTimer);
+    if (pulse && !pulse.isDestroyed()) return pulse;
+    pulse = new BrowserWindow({
+      width: 340,
+      height: 84,
+      show: false,
+      frame: false,
+      transparent: true,
+      focusable: false,
+      alwaysOnTop: true,
+      resizable: false,
+      skipTaskbar: true,
+      hasShadow: false,
+      webPreferences: {
+        preload: path.join(__dirname, "pulse-preload.js"),
+        // The chime plays without a click, even while the card is hidden.
+        autoplayPolicy: "no-user-gesture-required",
+        backgroundThrottling: false,
+        sandbox: true,
+        contextIsolation: true,
+        nodeIntegration: false,
+      },
+    });
+    pulse.setIgnoreMouseEvents(true);
+    pulse.setContentProtection(true);
+    pulse.loadFile(path.join(__dirname, "pulse.html"));
+    return pulse;
+  }
+  w.on("restore", () => {
+    if (pulse && !pulse.isDestroyed()) pulse.hide();
   });
-  pulse.setIgnoreMouseEvents(true);
-  pulse.setContentProtection(true);
-  pulse.loadFile(path.join(__dirname, "pulse.html"));
-  w.on("restore", () => pulse.isDestroyed() || pulse.hide());
   const notify = (kind, text = "") => {
     if (kind === "voice" || kind === "stop") disableWake();
     if (kind === "voice") chime("on");
@@ -342,9 +536,9 @@ function start(adapter) {
     }
     if (!w.isDestroyed())
       w.webContents.send("MJ:event", { kind, text, ...state() });
-    if (pulse.isDestroyed() || w.isDestroyed()) return;
+    if (w.isDestroyed()) return;
     if (kind === "stop") {
-      pulse.hide();
+      if (pulse && !pulse.isDestroyed()) pulse.hide();
       return;
     }
     // On a Mac with a notch the island already shows this.
@@ -365,19 +559,24 @@ function start(adapter) {
         "paused",
       ].includes(kind)
     ) {
+      const p = ensurePulse();
+      if (!p || p.isDestroyed()) return;
       const a = require("electron").screen.getPrimaryDisplay().workArea;
-      const [width, height] = pulse.getSize();
-      pulse.setPosition(a.x + a.width - width - 8, a.y + a.height - height - 8);
-      pulse.webContents.send("MJ:pulse", { kind, text });
-      pulse.showInactive();
+      const [width, height] = p.getSize();
+      p.setPosition(a.x + a.width - width - 8, a.y + a.height - height - 8);
+      p.webContents.send("MJ:pulse", { kind, text });
+      p.showInactive();
       clearTimeout(fade);
       // A question or a pause stays until the next event; news fades.
       const keep = ["review", "paused", "notice"].includes(kind);
       fade = setTimeout(
         () => {
-          if (pulse.isDestroyed()) return;
+          if (!pulse || pulse.isDestroyed()) return;
           pulse.webContents.send("MJ:pulse", null);
-          fade = setTimeout(() => pulse.isDestroyed() || pulse.hide(), 260);
+          fade = setTimeout(() => {
+            if (pulse && !pulse.isDestroyed()) pulse.hide();
+            schedulePulseDispose();
+          }, 260);
         },
         keep ? 9000 : kind === "voice" || kind === "wake" ? 4200 : 3200,
       );
@@ -477,7 +676,7 @@ function start(adapter) {
       ["-B", path.join(__dirname, "lab.py")],
       { env, windowsHide: true, stdio: ["ignore", "pipe", "ignore"] },
     ));
-    notify("lab", "Freefall • starting offline test");
+    notify("lab", "Offline lab • starting offline test");
     require("node:readline")
       .createInterface({ input: child.stdout })
       .on("line", (s) => {
@@ -486,7 +685,7 @@ function start(adapter) {
     child.on("error", () => {
       if (lab === child) {
         lab = null;
-        notify("error", "Freefall environment unavailable");
+        notify("error", "Offline test environment unavailable");
       }
     });
     child.on("exit", (code) => {
@@ -494,7 +693,7 @@ function start(adapter) {
         lab = null;
         notify(
           code ? "error" : "done",
-          code ? "Freefall test failed" : "Offline test completed",
+          code ? "Offline test failed" : "Offline test completed",
         );
       }
     });
@@ -621,6 +820,12 @@ function start(adapter) {
       fs.writeFileSync(themePath, data);
       return state();
     }
+    if (op === "legacyPsVoice") {
+      legacyPsVoice = data === true;
+      fs.writeFileSync(voiceEnginePath, activeVoicePath(), "utf8");
+      console.log(`[MJ voice] switched active path: ${activeVoicePath()}`);
+      return state();
+    }
     if (op === "sound") {
       sound = data === true;
       fs.writeFileSync(soundPath, sound ? "on" : "off");
@@ -726,8 +931,37 @@ function start(adapter) {
     await new Promise((r) => setTimeout(r, 360));
     if (id === generation && !w.isDestroyed()) await adapter.dispatch(op, text);
   });
+  ipcMain.handle("MJ:winMinimize", (e) => {
+    if (w.isDestroyed() || e.sender !== w.webContents || e.senderFrame !== w.webContents.mainFrame) return false;
+    w.minimize();
+    return true;
+  });
+  ipcMain.handle("MJ:winMaximize", (e) => {
+    if (w.isDestroyed() || e.sender !== w.webContents || e.senderFrame !== w.webContents.mainFrame) return false;
+    if (w.isMaximized()) w.unmaximize();
+    else w.maximize();
+    return w.isMaximized();
+  });
+  ipcMain.handle("MJ:winClose", (e) => {
+    if (w.isDestroyed() || e.sender !== w.webContents || e.senderFrame !== w.webContents.mainFrame) return false;
+    w.close();
+    return true;
+  });
+  ipcMain.handle("MJ:winIsMaximized", (e) => {
+    if (w.isDestroyed() || e.sender !== w.webContents || e.senderFrame !== w.webContents.mainFrame) return false;
+    return w.isMaximized();
+  });
   w.once("closed", () => {
     disableWake();
+    clearTimeout(pulseIdleTimer);
+    if (pulse && !pulse.isDestroyed()) pulse.destroy();
+    if (voiceBridge) voiceBridge.stopLoop("window_closed");
+    ipcMain.removeHandler("MJ:voice");
+    ipcMain.removeHandler("MJ:agent");
+    ipcMain.removeHandler("MJ:winMinimize");
+    ipcMain.removeHandler("MJ:winMaximize");
+    ipcMain.removeHandler("MJ:winClose");
+    ipcMain.removeHandler("MJ:winIsMaximized");
     if (speaker) speaker.kill();
     if (dictation) dictation.kill();
     if (lab) lab.kill();
@@ -740,7 +974,7 @@ function start(adapter) {
     else if (windows && !adapter.trayOnly) w.minimize();
     notify("ready", "Windows controller ready");
   });
-  w.loadFile(path.join(__dirname, "mj.html"));
+  w.loadFile(path.join(__dirname, "ui", "index.html"));
   const occupied = () =>
     !!(openingPage || lab || dictation || pending || speaker);
   return {

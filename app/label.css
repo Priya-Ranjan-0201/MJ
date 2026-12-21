@@ -1,54 +1,63 @@
-/* Marks drawn over other apps. The white edge keeps them clear on any page. */
+/* Phase 25 screen overlay marks: highlight rings, numbered tags, callout pills, Guide arrows/circles. */
 .mark {
-  animation: arrive 500ms var(--ease-out);
+  animation: arrive 280ms var(--ease-spring);
   box-sizing: border-box;
   position: absolute;
+  pointer-events: none;
 }
+
 @keyframes arrive {
   from {
     opacity: 0;
-    transform: scale(0.96);
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .mark {
-    animation: none;
-  }
-}
+
 .number,
-.mark span {
-  background: var(--color-accent);
+.mark span,
+.callout {
+  background: var(--accent-solid);
   box-shadow:
-    0 0 0 2px var(--color-primary),
-    0 5px 14px -3px var(--color-shadow);
-  color: var(--color-text);
-  font-family: system-ui, sans-serif;
+    0 0 0 2px #FFFFFF,
+    0 8px 20px rgba(0, 0, 0, 0.36);
+  color: var(--accent-on);
+  font-family: var(--font-sans);
   font-size: var(--size-label);
 }
-.mark span {
-  border-radius: var(--radius-tile);
+
+.mark span,
+.callout {
+  border-radius: var(--radius-pill);
   box-sizing: border-box;
   font-weight: 600;
   left: 0;
   line-height: 1.35;
   max-height: calc(100vh - 16px);
-  max-width: 280px;
+  max-width: 300px;
   overflow: hidden;
   overflow-wrap: anywhere;
-  padding: 7px 13px;
+  padding: 7px 14px;
   position: absolute;
   top: 0;
   width: max-content;
+  backdrop-filter: var(--blur-surface);
+  -webkit-backdrop-filter: var(--blur-surface);
 }
-/* A pointer has no size of its own. Its tip ends at the exact coordinate. */
+
+/* Pointer label anchored exactly at target coordinate */
 .label {
   height: 0;
   transform-origin: 0 0;
   width: 0;
 }
+
 .label svg {
   bottom: 0;
-  filter: drop-shadow(0 2px 3px var(--color-shadow));
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.4));
   height: 31px;
   left: -20px;
   overflow: visible;
@@ -56,44 +65,78 @@
   transform: rotate(180deg);
   width: 40px;
 }
+
 .label.below svg {
   bottom: auto;
   top: 0;
   transform: none;
 }
+
 .label path {
-  fill: var(--color-accent);
-  stroke: var(--color-primary);
+  fill: var(--accent-solid);
+  stroke: #FFFFFF;
   stroke-linejoin: round;
   stroke-width: 8;
 }
+
+/* Crisp highlight ring for target elements */
 .box {
-  border: 3px solid var(--color-accent);
-  border-radius: var(--radius-control);
+  border: 2.5px solid var(--accent-solid);
+  border-radius: var(--radius-tile);
   box-shadow:
-    0 0 0 2px var(--color-primary),
-    0 0 24px var(--color-glow);
+    0 0 0 2px #FFFFFF,
+    0 0 22px var(--color-glow);
 }
-/* A level line is thinner than its stroke. */
-.line svg {
+
+/* Guide-mode circle highlight */
+.guide-circle {
+  border: 3px solid var(--accent-solid);
+  border-radius: 50%;
+  background: var(--accent-soft);
+  box-shadow:
+    0 0 0 2px #FFFFFF,
+    0 0 18px var(--color-glow);
+}
+
+/* Guide-mode arrow stroke */
+.line svg,
+.guide-arrow svg {
   display: block;
-  filter: drop-shadow(0 0 1px var(--color-primary))
-    drop-shadow(0 0 1px var(--color-primary));
+  filter: drop-shadow(0 0 1.5px #FFFFFF) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.35));
   overflow: visible;
 }
-.line line {
-  stroke: var(--color-accent);
+
+.line line,
+.guide-arrow path {
+  stroke: var(--accent-solid);
   stroke-linecap: round;
   stroke-width: 4;
 }
+
+/* Numbered element tags (#1, #2, ...) */
 .number {
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-pill);
   display: grid;
   font-variant-numeric: tabular-nums;
   font-weight: 700;
-  height: 27px;
-  min-width: 27px;
+  height: 26px;
+  min-width: 26px;
+  padding: 0 7px;
   place-items: center;
-  /* Centered with margins, so arriving can still scale it. */
-  margin: -13.5px 0 0 -13.5px;
+  margin: -13px 0 0 -13px;
+}
+
+/* Animated cursor trail dot */
+.trail-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--accent-solid);
+  box-shadow: 0 0 0 2px #FFFFFF;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mark {
+    animation: none !important;
+  }
 }

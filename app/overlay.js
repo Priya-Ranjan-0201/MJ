@@ -37,7 +37,7 @@ sky.on("mark", (s) => {
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
     const tip = add("pointer");
     tip.innerHTML =
-      '<svg viewBox="0 0 26 30" width="26" height="30"><path d="M3 2L23 16 14 17 10 27Z" fill="#1364da" stroke="white" stroke-linejoin="round" stroke-width="2"/></svg>';
+      '<svg viewBox="0 0 26 30" width="26" height="30"><path d="M3 2L23 16 14 17 10 27Z" fill="var(--accent-solid, #0066CC)" stroke="white" stroke-linejoin="round" stroke-width="2"/></svg>';
     place(tip, -3, -2, 26, 30);
     tip.animate(
       s.path.map((p) => ({
@@ -45,6 +45,18 @@ sky.on("mark", (s) => {
       })),
       { duration: s.duration, fill: "forwards" },
     );
+    if (s.path.length > 1) {
+      const end = s.path[s.path.length - 1];
+      const dot = add("trail");
+      place(dot, end.x - 5, end.y - 5, 10, 10);
+      dot.animate(
+        [
+          { transform: "scale(0.6)", opacity: 0.9 },
+          { transform: "scale(1.8)", opacity: 0 },
+        ],
+        { duration: 360, easing: "ease-out", fill: "forwards" },
+      ).onfinish = () => dot.remove();
+    }
     return;
   }
   if (s.action === "pulse") {

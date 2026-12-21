@@ -14,8 +14,8 @@ const { desktopRequest } = require("../app/desktop-voice");
 const { workspace } = require("../app/workspace");
 
 const ROOT = path.resolve(__dirname, "..");
-const HELDOUT = path.join(ROOT, "benchmarks", "doom", "heldout_set_v2.json");
-const OUT = path.join(ROOT, "benchmarks", "doom", "mj_router_heldout_v2.json");
+const HELDOUT = path.join(ROOT, "benchmarks", "heldout_set_v2.json");
+const OUT = path.join(ROOT, "benchmarks", "mj_router_heldout_v2.json");
 
 function pct(arr, q) {
   if (!arr.length) return 0;
@@ -70,8 +70,8 @@ function run() {
 
   const report = {
     date: new Date().toISOString().slice(0, 10),
-    router: "MJ (MJ base local/search/plan/workspace router)",
-    dataset: "benchmarks/doom/heldout_set_v2.json (210 frozen unseen phrases)",
+    router: "MJ (local/search/plan/workspace router)",
+    dataset: "benchmarks/heldout_set_v2.json (210 frozen unseen phrases)",
     note: "Measures whether the local router fires vs escalates to AI; semantic intent accuracy requires matching slot targets too.",
     total: cases.length,
     positive_total: posTotal,

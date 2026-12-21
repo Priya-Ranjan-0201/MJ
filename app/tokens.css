@@ -1,66 +1,12 @@
-/* Chocolate truffle design tokens — aligned to branding/tokens.json */
-:root {
-  --color-text: #FDFBD4;
-  --color-text-2: #CCC5A2;
-  --color-text-3: #DA9C59;
-  --color-on-light: #38240D;
-  --color-surface-top: #4A3219;
-  --color-surface-bottom: #38240D;
-  --color-surface-solid: #38240D;
-  --color-well: #281A09;
-  --color-line: #635339;
-  --color-fill: #43280A;
-  --color-fill-hover: #4A3219;
-  --color-primary: #FDFBD4;
-  --color-accent: #C05800;
-  --color-sky: #DA9C59;
-  --color-ice: #FDFBD4;
-  --color-indigo: #713600;
-  --color-ok: #A5B173;
-  --color-warn: #DA9C59;
-  --color-stop: #CE7F60;
-  --color-shadow: #281A09A6;
-  --color-glow: #C0580080;
-  --color-outline: #C05800;
-  --color-off: #635339;
-  --color-key-face: #FDFBD4;
-  --color-key-side: #CEC7A4;
-  --color-daylight: #FDFBD4;
-  --color-on-light-2: #6F6045;
-  --size-display: 36px;
-  --size-title: 26px;
-  --size-heading: 17px;
-  --size-lead: 16px;
-  --size-body: 15px;
-  --size-label: 14px;
-  --size-caption: 13px;
-  --size-system: 12px;
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-5: 20px;
-  --space-6: 24px;
-  --space-8: 40px;
-  --radius-window: 24px;
-  --radius-sheet: 22px;
-  --radius-card: 20px;
-  --radius-tile: 14px;
-  --radius-control: 10px;
+/* Unified MJ design tokens — delegates to app/design-tokens.css */
+@import url("./design-tokens.css");
+
+.win {
+  --radius-window: 14px;
+  --radius-sheet: 18px;
+  --radius-card: 16px;
+  --radius-tile: 12px;
+  --radius-control: 9px;
   --radius-small: 6px;
   --radius-pill: 999px;
-  --motion-quick: 200ms;
-  --motion-move: 400ms;
-  --motion-arrive: 700ms;
-  --motion-climb: 1400ms;
-  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-.win {
-  --radius-window: 8px;
-  --radius-sheet: 12px;
-  --radius-card: 8px;
-  --radius-tile: 8px;
-  --radius-control: 6px;
-  --radius-small: 4px;
-  --radius-pill: 8px;
 }

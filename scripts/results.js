@@ -91,7 +91,7 @@ if (require.main === module) {
     .readdirSync(path.join(root, "benchmarks"))
     .filter((f) => /^(?:qwen|gemma|studio).*\.jsonl$/.test(f))
     .map((f) => pointing(f.slice(0, -6)));
-  console.table(data.map(({ results, ...run }) => run));
+  console.table(data.map(({ results: _results, ...run }) => run));
   for (const file of [
     "whisper",
     "whisper-repeat",

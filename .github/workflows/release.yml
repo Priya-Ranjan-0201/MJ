@@ -50,19 +50,31 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Build the installer and portable zip
+        env:
+          # Configure CSC_LINK (base64 PFX) and CSC_KEY_PASSWORD in GitHub Secrets once signing is active.
+          # See docs/USAGE.md#code-signing-setup (SignPath Foundation OSS / Azure Trusted Signing).
+          CSC_LINK: ${{ secrets.CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+          CSC_IDENTITY_AUTO_DISCOVERY: ${{ secrets.CSC_LINK != '' && 'true' || 'false' }}
         run: npx electron-builder --win --x64 --publish never
       - run: node scripts/verify-update.js win32 x64
+      - name: Generate SHA256SUMS.txt
+        shell: bash
+        run: |
+          cd dist
+          cp MJ-*-win-x64-Setup.exe MJ-Windows-Setup.exe
+          cp MJ-*-win-x64.zip MJ-Windows-Portable.zip
+          sha256sum MJ-*-win-x64-Setup.exe MJ-*-win-x64-Setup.exe.blockmap MJ-*-win-x64.zip MJ-Windows-Setup.exe MJ-Windows-Portable.zip latest.yml > SHA256SUMS.txt
+          cat SHA256SUMS.txt
       - name: Upload to the release
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           cd dist
-          cp MJ-*-win-x64-Setup.exe MJ-Windows-Setup.exe
-          cp MJ-*-win-x64.zip MJ-Windows-Portable.zip
           gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber \
             MJ-*-win-x64-Setup.exe MJ-*-win-x64-Setup.exe.blockmap latest.yml \
-            MJ-*-win-x64.zip MJ-Windows-Setup.exe MJ-Windows-Portable.zip
+            MJ-*-win-x64.zip MJ-Windows-Setup.exe MJ-Windows-Portable.zip SHA256SUMS.txt
 
   mac:
     needs: release
@@ -107,6 +119,7 @@ jobs:
               ([.assets[] | select(.state == "uploaded" and .size > 0) | .name] as $files |
                 (["MJ-\($v)-win-x64-Setup.exe", "MJ-\($v)-win-x64-Setup.exe.blockmap",
                   "MJ-\($v)-win-x64.zip", "MJ-Windows-Setup.exe", "MJ-Windows-Portable.zip",
+                  "SHA256SUMS.txt",
                   "MJ-\($v)-mac-arm64.dmg", "MJ-\($v)-mac-arm64.zip", "MJ-Mac-AppleSilicon.dmg",
                   "latest.yml", "latest-mac.yml"] - $files | length == 0))'
           gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false --latest

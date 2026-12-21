@@ -1,0 +1,70 @@
+"use strict";
+
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+
+const ROOT = path.resolve(__dirname, "..");
+const read = (rel) => fs.readFileSync(path.join(ROOT, rel), "utf8");
+
+test("Phase 33: app/mj.js loads new frameless ui/index.html with hardened flags", () => {
+  const mj = read("app/mj.js");
+  assert.match(mj, /loadFile\(path\.join\(__dirname,\s*"ui",\s*"index\.html"\)\)/);
+  assert.doesNotMatch(mj, /loadFile\(path\.join\(__dirname,\s*"mj\.html"\)\)/);
+  assert.match(mj, /frame:\s*false/);
+  assert.match(mj, /sandbox:\s*true/);
+  assert.match(mj, /contextIsolation:\s*true/);
+  assert.match(mj, /nodeIntegration:\s*false/);
+  assert.equal(fs.existsSync(path.join(ROOT, "app", "mj.html")), false);
+  assert.equal(fs.existsSync(path.join(ROOT, "app", "mj.css")), false);
+  assert.equal(fs.existsSync(path.join(ROOT, "app", "mj-view.js")), false);
+});
+
+test("Phase 33: every app/ui/*.html has strict CSP and zero remote URLs", () => {
+  for (const rel of ["app/ui/index.html", "app/ui/orb.html"]) {
+    const html = read(rel);
+    const csp = /http-equiv="Content-Security-Policy"\s+content="([^"]+)"/i.exec(html);
+    assert.ok(csp, `${rel} missing CSP meta tag`);
+    assert.match(csp[1], /default-src 'self'/);
+    assert.doesNotMatch(csp[1], /unsafe-eval/i);
+    assert.doesNotMatch(html, /https?:\/\//i, `${rel} must not load remote URLs`);
+  }
+  const tokens = read("app/ui/tokens.css");
+  assert.doesNotMatch(tokens, /https?:\/\//i, "tokens.css must not import remote fonts");
+});
+
+test("Phase 33: all 14 UI primitives, 6 screens, 6 orb states, Ctrl+K, and 5-step onboarding exist", () => {
+  const comp = read("app/ui/components.js");
+  for (const name of [
+    "Button",
+    "Toggle",
+    "Segmented",
+    "Sheet",
+    "Card",
+    "SidebarItem",
+    "Toast",
+    "Dialog",
+    "Tooltip",
+    "Waveform",
+    "Orb",
+    "Skeleton",
+    "Kbd",
+    "Badge",
+  ]) {
+    assert.match(comp, new RegExp(`\\b${name}\\b`), `missing component ${name}`);
+  }
+
+  const appJs = read("app/ui/app.js");
+  for (const fn of ["viewHome", "viewVoice", "viewTasks", "viewConnections", "viewHistory", "viewSettings"]) {
+    assert.match(appJs, new RegExp(`function ${fn}\\(`), `missing view ${fn}`);
+  }
+  for (const hook of ["setTab", "setTheme", "openPalette", "closePalette", "showOnboarding", "setOnboardingStep", "setOrbState"]) {
+    assert.match(appJs, new RegExp(`\\b${hook}\\b`), `missing __mjUI hook ${hook}`);
+  }
+
+  const orbJs = read("app/ui/orb.js");
+  for (const st of ["idle", "listening", "thinking", "acting", "confirming", "error"]) {
+    assert.match(orbJs, new RegExp(`"${st}"`), `missing orb state ${st}`);
+  }
+});

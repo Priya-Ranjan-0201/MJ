@@ -61,7 +61,7 @@ for (const platform of ["win32", "darwin"]) {
     },
   );
 }
-test("analytics stay hard-off without DOOM_GA4_ID and reject foreign streams", () => {
+test("analytics stay hard-off without MJ_GA4_ID and reject foreign streams", () => {
   const url = "https://www.google-analytics.com/g/collect?tid=G-XXXXXXXXXX";
   assert.equal(allowed(url), false);
   for (const bad of [
