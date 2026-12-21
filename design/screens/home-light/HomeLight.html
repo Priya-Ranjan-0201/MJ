@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MJ — Home (Light)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <style>
+    [hidden] { display: none !important; }
+    .mica-shell-light {
+      background: radial-gradient(1200px 700px at 72% 28%, rgba(212, 160, 62, 0.22), transparent 60%),
+                  radial-gradient(900px 600px at 18% 82%, rgba(192, 88, 0, 0.10), transparent 55%),
+                  #FDFBD4;
+    }
+    .glass-sidebar {
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+    }
+    .mj-orb-light {
+      background: radial-gradient(circle at 35% 30%, #FDFBD4 0%, #E8C15A 34%, #D4A03E 62%, #C05800 88%, #713600 100%);
+      box-shadow: 0 12px 36px rgba(192, 88, 0, 0.28), 0 0 64px rgba(212, 160, 62, 0.30), inset 0 2px 12px rgba(255, 255, 255, 0.75);
+    }
+    .mj-orb-ring-light {
+      border: 1px solid rgba(155, 70, 0, 0.25);
+      box-shadow: 0 0 24px rgba(212, 160, 62, 0.18);
+    }
+    .mj-logo-light {
+      background: linear-gradient(135deg, #9B4600 0%, #D4A03E 55%, #713600 100%);
+      box-shadow: inset 0 0 0 1.5px rgba(253, 251, 212, 0.65);
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen w-full mica-shell-light flex flex-col justify-between overflow-hidden">
+
+    <!-- Frameless Windows 11 Custom Title Bar -->
+    <header class="h-11 px-gutter-md flex items-center justify-between border-b border-light-outline-variant/60 bg-light-surface-container/75 glass-sidebar shrink-0">
+      <div class="flex items-center gap-gutter-sm">
+        <!-- CSS-only circular logo placeholder (geometric M+J wave light mark) -->
+        <div class="w-6 h-6 rounded-full mj-logo-light flex items-center justify-center" aria-hidden="true">
+          <span class="w-3 h-1.5 rounded-full bg-cream-base/95"></span>
+        </div>
+        <span class="font-title text-title-md tracking-tight" data-design-text-token="title-md">MJ</span>
+        <span class="px-2 py-0.5 rounded-full bg-light-surface-container-high text-light-on-surface-variant font-label text-label-sm border border-light-outline-variant/60" data-design-text-token="label-sm">Offline-first</span>
+      </div>
+
+      <!-- Center Ctrl+K Pill -->
+      <button type="button" class="flex items-center justify-between gap-gutter-xl px-gutter-md py-1 rounded-full bg-light-surface-container-lowest/85 border border-light-outline-variant/70 hover:border-light-primary transition-colors duration-state-change min-w-80">
+        <span class="flex items-center gap-gutter-sm text-light-on-surface-variant">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span class="font-body text-body-sm" data-design-text-token="body-sm">Search commands, apps, or files</span>
+        </span>
+        <kbd class="px-1.5 py-0.5 rounded-sm bg-light-surface-container-high text-light-on-surface font-mono text-mono-sm" data-design-text-token="mono-sm">Ctrl+K</kbd>
+      </button>
+
+      <!-- Window Controls -->
+      <div class="flex items-center gap-1" aria-label="Window controls">
+        <button type="button" aria-label="Minimize" class="w-8 h-7 rounded-sm flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container-high">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/></svg>
+        </button>
+        <button type="button" aria-label="Maximize" class="w-8 h-7 rounded-sm flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container-high">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>
+        </button>
+        <button type="button" aria-label="Close" class="w-8 h-7 rounded-sm flex items-center justify-center text-light-on-surface-variant hover:bg-error hover:text-on-error">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Body -->
+    <div class="flex-1 flex min-h-0">
+      <!-- Left Translucent Sidebar -->
+      <aside class="w-60 shrink-0 border-r border-light-outline-variant/60 bg-light-surface-container/70 glass-sidebar p-gutter-md flex flex-col justify-between">
+        <nav aria-label="Primary navigation" class="flex flex-col gap-1">
+          <a href="#home" aria-current="page" class="flex items-center gap-gutter-sm px-3 py-2 rounded-DEFAULT bg-light-primary text-light-on-primary font-label text-label-lg shadow-sm">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            <span data-design-text-token="label-lg">Home</span>
+          </a>
+          <a href="#voice" class="flex items-center gap-gutter-sm px-3 py-2 rounded-DEFAULT text-light-on-surface hover:bg-light-surface-container-high font-label text-label-lg">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+            <span data-design-text-token="label-lg">Voice</span>
+          </a>
+          <a href="#tasks" class="flex items-center gap-gutter-sm px-3 py-2 rounded-DEFAULT text-light-on-surface hover:bg-light-surface-container-high font-label text-label-lg">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            <span data-design-text-token="label-lg">Tasks</span>
+          </a>
+          <a href="#connections" class="flex items-center gap-gutter-sm px-3 py-2 rounded-DEFAULT text-light-on-surface hover:bg-light-surface-container-high font-label text-label-lg">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg>
+            <span data-design-text-token="label-lg">Connections</span>
+          </a>
+          <a href="#history" class="flex items-center gap-gutter-sm px-3 py-2 rounded-DEFAULT text-light-on-surface hover:bg-light-surface-container-high font-label text-label-lg">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+            <span data-design-text-token="label-lg">History</span>
+          </a>
+        </nav>
+
+        <!-- Bottom Sidebar -->
+        <div class="flex flex-col gap-gutter-sm pt-gutter-md border-t border-light-outline-variant/60">
+          <a href="#settings" class="flex items-center gap-gutter-sm px-3 py-2 rounded-DEFAULT text-light-on-surface hover:bg-light-surface-container-high font-label text-label-lg">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+            <span data-design-text-token="label-lg">Settings</span>
+          </a>
+          <div class="grid grid-cols-3 gap-1 p-1 rounded-DEFAULT bg-light-surface-container-high border border-light-outline-variant/60" role="group" aria-label="Theme mode">
+            <button type="button" class="py-1.5 rounded-sm font-label text-label-sm bg-light-primary text-light-on-primary shadow-sm" data-design-text-token="label-sm">Light</button>
+            <button type="button" class="py-1.5 rounded-sm font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Dark</button>
+            <button type="button" class="py-1.5 rounded-sm font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Auto</button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="flex-1 p-page-margin flex flex-col justify-between gap-gutter-lg overflow-y-auto">
+        <section class="flex flex-col items-center text-center gap-gutter-md pt-gutter-sm">
+          <div class="flex flex-col items-center gap-1">
+            <h1 class="font-display text-display-lg text-balance" data-design-text-token="display-lg">Namaste, Aarav — ready when you are</h1>
+            <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Speak in English, हिंदी, or Hinglish. Everything stays on your PC.</p>
+          </div>
+
+          <div class="relative flex items-center justify-center my-gutter-xs">
+            <div class="w-40 h-40 rounded-full mj-orb-ring-light flex items-center justify-center">
+              <button type="button" aria-label="Activate MJ voice" class="w-28 h-28 rounded-full mj-orb-light flex items-center justify-center">
+                <svg class="w-8 h-8 text-cocoa-deep" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <p class="font-label text-label-lg text-light-primary" data-design-text-token="label-lg">Hold Space or say "Hey MJ"</p>
+
+          <div class="w-full max-w-2xl flex items-center gap-gutter-sm p-2 pl-gutter-md rounded-lg bg-light-surface-container-lowest/90 border border-light-outline-variant shadow-md">
+            <input type="text" placeholder="Ask MJ to open an app, write an email, or find a file..." class="flex-1 bg-transparent border-0 text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:ring-0" />
+            <span class="px-2 py-1 rounded-sm bg-light-surface-container-high text-light-on-surface-variant font-label text-label-sm" data-design-text-token="label-sm">EN · HI</span>
+            <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-2 rounded-DEFAULT bg-light-primary text-light-on-primary font-label text-label-lg">
+              <span data-design-text-token="label-lg">Run</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- 5 Quick-Action Cards -->
+        <section class="flex flex-col gap-gutter-sm">
+          <h2 class="font-title text-title-md text-light-on-surface-variant" data-design-text-token="title-md">Quick Actions</h2>
+          <div class="grid grid-cols-5 gap-gutter-md items-stretch">
+            <div role="button" tabindex="0" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="h-full p-gutter-md rounded-md bg-light-surface-container/90 border border-light-outline-variant/70 hover:bg-light-surface-container-high cursor-pointer flex flex-col gap-gutter-xs">
+              <svg class="w-5 h-5 text-light-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+              <h3 class="font-title text-title-md" data-design-text-token="title-md">Open app</h3>
+              <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">"VS Code kholo"</p>
+            </div>
+            <div role="button" tabindex="0" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="h-full p-gutter-md rounded-md bg-light-surface-container/90 border border-light-outline-variant/70 hover:bg-light-surface-container-high cursor-pointer flex flex-col gap-gutter-xs">
+              <svg class="w-5 h-5 text-light-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <h3 class="font-title text-title-md" data-design-text-token="title-md">Search</h3>
+              <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Local docs &amp; web</p>
+            </div>
+            <div role="button" tabindex="0" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="h-full p-gutter-md rounded-md bg-light-surface-container/90 border border-light-outline-variant/70 hover:bg-light-surface-container-high cursor-pointer flex flex-col gap-gutter-xs">
+              <svg class="w-5 h-5 text-light-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+              <h3 class="font-title text-title-md" data-design-text-token="title-md">Write email</h3>
+              <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Draft in Outlook</p>
+            </div>
+            <div role="button" tabindex="0" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="h-full p-gutter-md rounded-md bg-light-surface-container/90 border border-light-outline-variant/70 hover:bg-light-surface-container-high cursor-pointer flex flex-col gap-gutter-xs">
+              <svg class="w-5 h-5 text-light-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+              <h3 class="font-title text-title-md" data-design-text-token="title-md">Find file</h3>
+              <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Q4 GST invoice PDF</p>
+            </div>
+            <div role="button" tabindex="0" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="h-full p-gutter-md rounded-md bg-light-surface-container/90 border border-light-outline-variant/70 hover:bg-light-surface-container-high cursor-pointer flex flex-col gap-gutter-xs">
+              <svg class="w-5 h-5 text-light-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></svg>
+              <h3 class="font-title text-title-md" data-design-text-token="title-md">System control</h3>
+              <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Volume, Wi-Fi, Focus</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Bottom Grid -->
+        <section class="grid grid-cols-12 gap-gutter-md items-stretch">
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="col-span-7 h-full p-gutter-lg rounded-md bg-light-surface-container/90 border border-light-outline-variant/70 flex flex-col gap-gutter-sm">
+            <header class="flex items-center justify-between">
+              <h2 class="font-title text-title-md" data-design-text-token="title-md">Recent tasks</h2>
+              <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Today</span>
+            </header>
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between p-gutter-sm rounded-DEFAULT bg-light-surface-container-high/60">
+                <div class="flex flex-col">
+                  <span class="font-body text-body-md" data-design-text-token="body-md">"Spotify chalao aur volume 40% karo"</span>
+                  <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">2 mins ago · Hinglish</span>
+                </div>
+                <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="px-2.5 py-0.5 rounded-full bg-success text-on-success font-label text-label-sm"><span data-design-text-token="label-sm">Completed</span></span>
+              </div>
+              <div class="flex items-center justify-between p-gutter-sm rounded-DEFAULT bg-light-surface-container-high/60">
+                <div class="flex flex-col">
+                  <span class="font-body text-body-md" data-design-text-token="body-md">"मेरी Downloads में आखिरी PDF ढूँढो"</span>
+                  <span class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">18 mins ago · हिंदी</span>
+                </div>
+                <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="px-2.5 py-0.5 rounded-full bg-success text-on-success font-label text-label-sm"><span data-design-text-token="label-sm">Completed</span></span>
+              </div>
+            </div>
+          </article>
+
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="col-span-5 h-full p-gutter-lg rounded-md bg-light-surface-container/90 border border-light-outline-variant/70 flex flex-col justify-between gap-gutter-sm">
+            <header class="flex items-center justify-between">
+              <h2 class="font-title text-title-md" data-design-text-token="title-md">System health</h2>
+              <span class="inline-flex items-center gap-1.5 font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">
+                <span class="w-2 h-2 rounded-full bg-success"></span> All local checks passing
+              </span>
+            </header>
+            <div class="grid grid-cols-2 gap-gutter-sm">
+              <div class="p-gutter-sm rounded-DEFAULT bg-light-surface-container-high/70">
+                <span class="block font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">LLM Engine</span>
+                <span class="font-mono text-mono-sm" data-design-text-token="mono-sm">Ollama · qwen2.5:7b</span>
+              </div>
+              <div class="p-gutter-sm rounded-DEFAULT bg-light-surface-container-high/70">
+                <span class="block font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Speech-to-Text</span>
+                <span class="font-mono text-mono-sm" data-design-text-token="mono-sm">faster-whisper-small</span>
+              </div>
+            </div>
+          </article>
+        </section>
+      </main>
+    </div>
+
+    <!-- Bottom Status Strip -->
+    <footer class="h-8 px-gutter-md flex items-center justify-between border-t border-light-outline-variant/60 bg-light-surface-container/85 glass-sidebar shrink-0">
+      <div class="flex items-center gap-gutter-lg">
+        <span class="inline-flex items-center gap-1.5 font-label text-label-sm" data-design-text-token="label-sm">
+          <span class="w-2 h-2 rounded-full bg-success"></span> Mic Ready · Realtek Array
+        </span>
+        <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">Model: qwen2.5:7b</span>
+        <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Privacy: Local-only</span>
+      </div>
+      <div class="flex items-center gap-1 p-0.5 rounded-sm bg-light-surface-container-high border border-light-outline-variant/60" role="group" aria-label="Agent mode">
+        <button type="button" class="px-2 py-0.5 rounded-sm bg-light-primary text-light-on-primary font-label text-label-sm" data-design-text-token="label-sm">Act</button>
+        <button type="button" class="px-2 py-0.5 rounded-sm text-light-on-surface-variant font-label text-label-sm" data-design-text-token="label-sm">Guide</button>
+        <button type="button" class="px-2 py-0.5 rounded-sm text-light-on-surface-variant font-label text-label-sm" data-design-text-token="label-sm">Ask</button>
+      </div>
+    </footer>
+
+  </div>
+</body>
+</html>

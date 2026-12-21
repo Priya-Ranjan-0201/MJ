@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MJ — Overlay Elements</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <style>
+    [hidden] { display: none !important; }
+    .desktop-scene {
+      background: linear-gradient(135deg, #1D1206 0%, #38240D 50%, #281A09 100%);
+    }
+    .glass-bar {
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+    }
+    .highlight-ring {
+      box-shadow: 0 0 0 3px #E8C15A, 0 0 28px rgba(232, 193, 90, 0.55);
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-dark-surface text-dark-on-surface font-body antialiased">
+  <div class="min-h-screen w-full desktop-scene relative flex flex-col justify-between p-gutter-lg overflow-hidden">
+
+    <!-- Simulated Underlying Windows 11 App (Outlook Compose) -->
+    <div class="flex-1 rounded-xl bg-dark-surface-container/60 border border-dark-outline-variant/40 p-gutter-lg flex flex-col gap-gutter-md">
+      <div class="flex items-center justify-between pb-gutter-sm border-b border-dark-outline-variant/40">
+        <span class="font-title text-title-md text-dark-on-surface-variant" data-design-text-token="title-md">Outlook (Windows 11) — Inbox</span>
+        <div class="relative inline-flex items-center">
+          <span class="px-2 py-0.5 rounded-full bg-dark-surface-container-high border border-gold-luminous font-mono text-mono-sm text-gold-luminous mr-2" data-design-text-token="mono-sm">#1</span>
+          <span class="px-3 py-1 rounded-sm bg-dark-surface-container-high text-dark-on-surface-variant font-label text-label-sm" data-design-text-token="label-sm">Search</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-gutter-md">
+        <!-- Target Element #4 with Click-Through Highlight Ring + Pointer Arrow + Step Note -->
+        <div class="relative inline-flex items-center">
+          <button type="button" class="px-gutter-md py-2 rounded-DEFAULT bg-dark-primary text-dark-on-primary font-label text-label-lg highlight-ring" data-design-text-token="label-lg">Compose</button>
+          <span class="absolute -top-3 -left-3 w-6 h-6 rounded-full bg-gold-luminous text-cocoa-deep font-mono text-mono-sm flex items-center justify-center border border-cocoa-deep" data-design-text-token="mono-sm">4</span>
+
+          <!-- Pointer Arrow + Short Step Note -->
+          <div class="absolute left-32 top-1 flex items-center gap-2">
+            <svg class="w-7 h-7 text-gold-luminous" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 2l16 10-7 2-3 7z"/></svg>
+            <div class="px-3 py-1.5 rounded-DEFAULT bg-cocoa-deep/95 glass-bar border border-gold-luminous shadow-xl whitespace-nowrap">
+              <span class="font-label text-label-lg text-gold-luminous" data-design-text-token="label-lg">Clicking Compose</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Numbered Element Tag #2 -->
+        <div class="relative inline-flex items-center ml-52">
+          <span class="px-3 py-1.5 rounded-DEFAULT bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface-variant font-label text-label-sm" data-design-text-token="label-sm">Reply All</span>
+          <span class="ml-1.5 px-1.5 py-0.5 rounded-full bg-dark-surface-container-lowest border border-gold-accent font-mono text-mono-sm text-gold-accent" data-design-text-token="mono-sm">#2</span>
+        </div>
+
+        <!-- Numbered Element Tag #3 -->
+        <div class="relative inline-flex items-center">
+          <span class="px-3 py-1.5 rounded-DEFAULT bg-dark-surface-container-high border border-dark-outline-variant text-dark-on-surface-variant font-label text-label-sm" data-design-text-token="label-sm">Attach</span>
+          <span class="ml-1.5 px-1.5 py-0.5 rounded-full bg-dark-surface-container-lowest border border-gold-accent font-mono text-mono-sm text-gold-accent" data-design-text-token="mono-sm">#3</span>
+        </div>
+      </div>
+
+      <div class="flex-1 rounded-md bg-dark-surface-container-lowest/40 border border-dark-outline-variant/30 p-gutter-md flex items-center justify-center">
+        <span class="font-body text-body-md text-dark-on-surface-variant" data-design-text-token="body-md">Transparent click-through overlay active — Windows UIA targets highlighted</span>
+      </div>
+    </div>
+
+    <!-- Compact Live Task Bar with Stop Button -->
+    <div class="mt-gutter-md flex justify-center">
+      <div class="px-gutter-md py-2.5 rounded-full bg-cocoa-deep/95 glass-bar border border-gold-luminous/70 shadow-2xl flex items-center gap-gutter-lg">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="w-3 h-3 rounded-full bg-gold-luminous"></span>
+          <span class="font-title text-title-md" data-design-text-token="title-md">MJ Acting · Step 2/4</span>
+          <span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Clicking Compose in Outlook</span>
+        </div>
+        <button data-component-id="button-destructive" data-component-type="button" data-component-variant="destructive" type="button" class="px-gutter-md py-1 rounded-md bg-error text-on-error font-label text-label-lg">
+          <span data-design-text-token="label-lg">Stop (Esc)</span>
+        </button>
+      </div>
+    </div>
+
+  </div>
+</body>
+</html>

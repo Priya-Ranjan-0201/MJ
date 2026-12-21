@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MJ — Onboarding Wizard</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <style>
+    [hidden] { display: none !important; }
+    .mica-shell-dark {
+      background: radial-gradient(1100px 650px at 50% 35%, rgba(212, 160, 62, 0.16), transparent 60%),
+                  radial-gradient(900px 600px at 20% 80%, rgba(192, 88, 0, 0.12), transparent 55%),
+                  #281A09;
+    }
+    .glass-card { backdrop-filter: blur(28px); -webkit-backdrop-filter: blur(28px); }
+    .mj-logo-dark {
+      background: conic-gradient(from 210deg at 50% 50%, #E8C15A, #C05800, #713600, #D4A03E, #E8C15A);
+      box-shadow: inset 0 0 0 2px rgba(253, 251, 212, 0.25);
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-dark-surface text-dark-on-surface font-body antialiased">
+  <div class="min-h-screen w-full mica-shell-dark flex flex-col justify-between p-page-margin">
+
+    <!-- Top Bar -->
+    <header class="flex items-center justify-between">
+      <div class="flex items-center gap-gutter-sm">
+        <div class="w-7 h-7 rounded-full mj-logo-dark flex items-center justify-center" aria-hidden="true"><span class="w-3 h-3 rounded-full bg-cocoa-deep/90 border border-gold-luminous/80"></span></div>
+        <span class="font-title text-title-md" data-design-text-token="title-md">MJ Setup</span>
+      </div>
+      <button type="button" class="px-3 py-1.5 rounded-DEFAULT text-dark-on-surface-variant hover:text-dark-on-surface font-label text-label-lg" data-design-text-token="label-lg">Skip setup</button>
+    </header>
+
+    <!-- Centered 5-Step Wizard Card -->
+    <main class="flex-1 flex items-center justify-center">
+      <article class="w-full max-w-2xl p-gutter-xl rounded-xl bg-dark-surface-container/90 glass-card border border-dark-outline-variant shadow-2xl flex flex-col gap-gutter-lg">
+        <!-- 5-Step Progress Dots + Labels -->
+        <nav aria-label="Onboarding steps" class="flex items-center justify-between pb-gutter-md border-b border-dark-outline-variant/60">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-success" title="1. Welcome"></span>
+            <span class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Welcome</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-success" title="2. Mic test"></span>
+            <span class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Mic test</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-success" title="3. Permissions"></span>
+            <span class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Permissions</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-3 h-3 rounded-full bg-gold-luminous ring-4 ring-gold-luminous/25" title="4. Model choice"></span>
+            <span class="font-label text-label-sm text-gold-luminous" data-design-text-token="label-sm">Model choice</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-dark-outline-variant" title="5. Try a command"></span>
+            <span class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Try a command</span>
+          </div>
+        </nav>
+
+        <!-- Step 4 Content: Model Choice -->
+        <div class="flex flex-col gap-gutter-md">
+          <div class="flex flex-col gap-1">
+            <span class="font-label text-label-sm text-gold-luminous" data-design-text-token="label-sm">Step 4 of 5</span>
+            <h1 class="font-headline text-headline-lg" data-design-text-token="headline-lg">Choose your local brain</h1>
+            <p class="font-body text-body-md text-dark-on-surface-variant" data-design-text-token="body-md">MJ runs offline on your Windows 11 PC using Ollama. Pick a model that fits your RAM and GPU.</p>
+          </div>
+
+          <div class="flex flex-col gap-gutter-sm">
+            <label class="p-gutter-md rounded-md bg-dark-surface-container-high/80 border border-gold-luminous flex items-center justify-between cursor-pointer">
+              <div class="flex flex-col">
+                <span class="font-title text-title-md" data-design-text-token="title-md">qwen2.5:7b-instruct (Recommended)</span>
+                <span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Best for English, हिंदी &amp; Hinglish tool calling · 4.7 GB · 8 GB+ VRAM</span>
+              </div>
+              <input type="radio" name="model" checked class="text-gold-luminous focus:ring-0" />
+            </label>
+
+            <label class="p-gutter-md rounded-md bg-dark-surface-container-lowest/70 border border-dark-outline-variant flex items-center justify-between cursor-pointer">
+              <div class="flex flex-col">
+                <span class="font-title text-title-md" data-design-text-token="title-md">llama3.2:3b-instruct (Fast &amp; Light)</span>
+                <span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Runs smoothly on CPU-only laptops · 2.0 GB</span>
+              </div>
+              <input type="radio" name="model" class="text-gold-luminous focus:ring-0" />
+            </label>
+
+            <label class="p-gutter-md rounded-md bg-dark-surface-container-lowest/70 border border-dark-outline-variant flex items-center justify-between cursor-pointer">
+              <div class="flex flex-col">
+                <span class="font-title text-title-md" data-design-text-token="title-md">Connect Cloud Key later (Gemini / OpenAI)</span>
+                <span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Stay 100% local now; add optional cloud fallback anytime.</span>
+              </div>
+              <input type="radio" name="model" class="text-gold-luminous focus:ring-0" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Footer Controls -->
+        <footer class="flex items-center justify-between pt-gutter-md border-t border-dark-outline-variant/60">
+          <button type="button" class="px-gutter-md py-2 rounded-DEFAULT bg-dark-surface-container-high border border-dark-outline-variant font-label text-label-lg" data-design-text-token="label-lg">Back</button>
+          <div class="flex items-center gap-gutter-sm">
+            <button type="button" class="px-gutter-md py-2 rounded-DEFAULT text-dark-on-surface-variant font-label text-label-lg" data-design-text-token="label-lg">Skip</button>
+            <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="px-gutter-lg py-2 rounded-DEFAULT bg-dark-primary text-dark-on-primary font-label text-label-lg">
+              <span data-design-text-token="label-lg">Next: Try a command</span>
+            </button>
+          </div>
+        </footer>
+      </article>
+    </main>
+
+    <div class="text-center">
+      <span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">100% private · Audio and screen context never leave your device unless you allow it.</span>
+    </div>
+  </div>
+</body>
+</html>

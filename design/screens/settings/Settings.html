@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MJ — Settings</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <style>
+    [hidden] { display: none !important; }
+    .mica-shell-dark {
+      background: radial-gradient(1200px 700px at 72% 28%, rgba(192, 88, 0, 0.16), transparent 60%),
+                  radial-gradient(900px 600px at 18% 82%, rgba(212, 160, 62, 0.10), transparent 55%),
+                  #281A09;
+    }
+    .glass-sidebar { backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); }
+    .mj-logo-dark {
+      background: conic-gradient(from 210deg at 50% 50%, #E8C15A, #C05800, #713600, #D4A03E, #E8C15A);
+      box-shadow: inset 0 0 0 2px rgba(253, 251, 212, 0.25);
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-dark-surface text-dark-on-surface font-body antialiased">
+  <div class="min-h-screen w-full mica-shell-dark flex flex-col justify-between overflow-hidden">
+
+    <header class="h-11 px-gutter-md flex items-center justify-between border-b border-dark-outline-variant/50 bg-dark-surface-container/60 glass-sidebar shrink-0">
+      <div class="flex items-center gap-gutter-sm">
+        <div class="w-6 h-6 rounded-full mj-logo-dark flex items-center justify-center" aria-hidden="true"><span class="w-2.5 h-2.5 rounded-full bg-cocoa-deep/90 border border-gold-luminous/80"></span></div>
+        <span class="font-title text-title-md tracking-tight" data-design-text-token="title-md">MJ</span>
+        <span class="px-2 py-0.5 rounded-full bg-dark-surface-container-high text-dark-on-surface-variant font-label text-label-sm border border-dark-outline-variant/50" data-design-text-token="label-sm">Offline-first</span>
+      </div>
+      <button type="button" class="flex items-center justify-between gap-gutter-xl px-gutter-md py-1 rounded-full bg-dark-surface-container-lowest/70 border border-dark-outline-variant/60 min-w-80">
+        <span class="flex items-center gap-gutter-sm text-dark-on-surface-variant"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span class="font-body text-body-sm" data-design-text-token="body-sm">Search settings, commands, or apps</span></span>
+        <kbd class="px-1.5 py-0.5 rounded-sm bg-dark-surface-container-high text-dark-on-surface font-mono text-mono-sm" data-design-text-token="mono-sm">Ctrl+K</kbd>
+      </button>
+      <div class="flex items-center gap-1" aria-label="Window controls">
+        <button type="button" aria-label="Minimize" class="w-8 h-7 rounded-sm flex items-center justify-center text-dark-on-surface-variant hover:bg-dark-surface-container-high"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/></svg></button>
+        <button type="button" aria-label="Maximize" class="w-8 h-7 rounded-sm flex items-center justify-center text-dark-on-surface-variant hover:bg-dark-surface-container-high"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/></svg></button>
+        <button type="button" aria-label="Close" class="w-8 h-7 rounded-sm flex items-center justify-center text-dark-on-surface-variant hover:bg-error hover:text-on-error"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+      </div>
+    </header>
+
+    <div class="flex-1 flex min-h-0">
+      <aside class="w-60 shrink-0 border-r border-dark-outline-variant/50 bg-dark-surface-container/55 glass-sidebar p-gutter-md flex flex-col justify-between">
+        <nav aria-label="Primary navigation" class="flex flex-col gap-1">
+          <a href="#home" class="flex items-center gap-gutter-sm px-3 py-2 rounded-DEFAULT text-dark-on-surface hover:bg-dark-surface-container-high/70 font-label text-label-lg"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span data-design-text-token="label-lg">Home</span></a>
+          <a href="#voice" class="flex items-center gap-gutter-sm px-3 py-2 rounded-DEFAULT text-dark-on-surface hover:bg-dark-surface-container-high/70 font-label text-label-lg"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg><span data-design-text-token="label-lg">Voice</span></a>
+          <a href="#tasks" class="flex items-center gap-gutter-sm px-3 py-2 rounded-DEFAULT text-dark-on-surface hover:bg-dark-surface-container-high/70 font-label text-label-lg"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span data-design-text-token="label-lg">Tasks</span></a>
+          <a href="#connections" class="flex items-center gap-gutter-sm px-3 py-2 rounded-DEFAULT text-dark-on-surface hover:bg-dark-surface-container-high/70 font-label text-label-lg"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></svg><span data-design-text-token="label-lg">Connections</span></a>
+          <a href="#history" class="flex items-center gap-gutter-sm px-3 py-2 rounded-DEFAULT text-dark-on-surface hover:bg-dark-surface-container-high/70 font-label text-label-lg"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg><span data-design-text-token="label-lg">History</span></a>
+        </nav>
+        <div class="flex flex-col gap-gutter-sm pt-gutter-md border-t border-dark-outline-variant/50">
+          <a href="#settings" aria-current="page" class="flex items-center gap-gutter-sm px-3 py-2 rounded-DEFAULT bg-dark-primary text-dark-on-primary font-label text-label-lg shadow-sm"><svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg><span data-design-text-token="label-lg">Settings</span></a>
+          <div class="grid grid-cols-3 gap-1 p-1 rounded-DEFAULT bg-dark-surface-container-lowest/70 border border-dark-outline-variant/50">
+            <button type="button" class="py-1.5 rounded-sm font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Light</button>
+            <button type="button" class="py-1.5 rounded-sm font-label text-label-sm bg-dark-primary text-dark-on-primary" data-design-text-token="label-sm">Dark</button>
+            <button type="button" class="py-1.5 rounded-sm font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Auto</button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Grouped iOS-style Inline Settings -->
+      <main class="flex-1 p-page-margin overflow-y-auto">
+        <div class="max-w-4xl flex flex-col gap-gutter-md">
+          <div>
+            <h1 class="font-headline text-headline-lg" data-design-text-token="headline-lg">Settings</h1>
+            <p class="font-body text-body-md text-dark-on-surface-variant" data-design-text-token="body-md">All preferences apply inline—no modal popups.</p>
+          </div>
+
+          <!-- 9 Grouped Inline Sections in clean 2-col layout -->
+          <div class="grid grid-cols-2 gap-gutter-md items-start">
+            <!-- General & Voice -->
+            <section class="p-gutter-md rounded-md bg-dark-surface-container/90 border border-dark-outline-variant flex flex-col gap-gutter-sm">
+              <h2 class="font-title text-title-md text-gold-luminous" data-design-text-token="title-md">General &amp; Voice</h2>
+              <div class="flex items-center justify-between py-1.5 border-b border-dark-outline-variant/40">
+                <span class="font-body text-body-md" data-design-text-token="body-md">Launch MJ at Windows sign-in</span>
+                <button type="button" role="switch" aria-checked="true" class="relative inline-flex h-6 w-11 items-center rounded-full bg-dark-primary p-0.5"><span class="h-5 w-5 translate-x-5 rounded-full bg-dark-on-primary"></span></button>
+              </div>
+              <div class="flex items-center justify-between py-1.5 border-b border-dark-outline-variant/40">
+                <span class="font-body text-body-md" data-design-text-token="body-md">Spoken &amp; reply language</span>
+                <select aria-label="Spoken and reply language" class="px-2.5 py-1 rounded-sm bg-dark-surface-container-lowest border border-dark-outline-variant text-body-sm text-dark-on-surface">
+                  <option selected>Auto (EN / HI / Hinglish)</option>
+                  <option>EN (English)</option>
+                  <option>HI (हिंदी Devanagari)</option>
+                  <option>Hinglish</option>
+                </select>
+              </div>
+              <div class="flex items-center justify-between py-1.5">
+                <span class="font-body text-body-md" data-design-text-token="body-md">Wake word ("Hey MJ")</span>
+                <button type="button" role="switch" aria-checked="true" class="relative inline-flex h-6 w-11 items-center rounded-full bg-dark-primary p-0.5"><span class="h-5 w-5 translate-x-5 rounded-full bg-dark-on-primary"></span></button>
+              </div>
+            </section>
+
+            <!-- Appearance -->
+            <section class="p-gutter-md rounded-md bg-dark-surface-container/90 border border-dark-outline-variant flex flex-col gap-gutter-sm">
+              <h2 class="font-title text-title-md text-gold-luminous" data-design-text-token="title-md">Appearance</h2>
+              <div class="flex flex-col gap-1.5 pb-1.5 border-b border-dark-outline-variant/40">
+                <span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Theme mode</span>
+                <div class="grid grid-cols-4 gap-1 p-1 rounded-DEFAULT bg-dark-surface-container-lowest border border-dark-outline-variant">
+                  <button type="button" class="py-1 rounded-sm font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Light</button>
+                  <button type="button" class="py-1 rounded-sm font-label text-label-sm bg-dark-primary text-dark-on-primary" data-design-text-token="label-sm">Dark</button>
+                  <button type="button" class="py-1 rounded-sm font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Auto</button>
+                  <button type="button" class="py-1 rounded-sm font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">High-contrast</button>
+                </div>
+              </div>
+              <div class="flex items-center justify-between py-1">
+                <span class="font-body text-body-md" data-design-text-token="body-md">Text size</span>
+                <div class="inline-flex items-center gap-2 p-1 rounded-DEFAULT bg-dark-surface-container-lowest border border-dark-outline-variant">
+                  <button type="button" class="px-2 py-0.5 rounded-sm bg-dark-surface-container-high font-label text-label-sm" data-design-text-token="label-sm">A-</button>
+                  <span class="font-mono text-mono-sm px-1 tabular-nums" data-design-text-token="mono-sm">14px</span>
+                  <button type="button" class="px-2 py-0.5 rounded-sm bg-dark-surface-container-high font-label text-label-sm" data-design-text-token="label-sm">A+</button>
+                </div>
+              </div>
+            </section>
+
+            <!-- Permissions & Privacy -->
+            <section class="p-gutter-md rounded-md bg-dark-surface-container/90 border border-dark-outline-variant flex flex-col gap-gutter-sm">
+              <h2 class="font-title text-title-md text-gold-luminous" data-design-text-token="title-md">Permissions &amp; Privacy</h2>
+              <div class="flex items-center justify-between py-1.5 border-b border-dark-outline-variant/40">
+                <span class="font-body text-body-md" data-design-text-token="body-md">Windows UI Automation (Screen read)</span>
+                <span class="px-2 py-0.5 rounded-full bg-success text-on-success font-label text-label-sm" data-design-text-token="label-sm">Granted</span>
+              </div>
+              <div class="flex items-center justify-between py-1.5 border-b border-dark-outline-variant/40">
+                <span class="font-body text-body-md" data-design-text-token="body-md">Zero-telemetry local mode</span>
+                <button type="button" role="switch" aria-checked="true" class="relative inline-flex h-6 w-11 items-center rounded-full bg-dark-primary p-0.5"><span class="h-5 w-5 translate-x-5 rounded-full bg-dark-on-primary"></span></button>
+              </div>
+              <div class="flex items-center justify-between py-1.5">
+                <span class="font-body text-body-md" data-design-text-token="body-md">Confirm before destructive actions</span>
+                <button type="button" role="switch" aria-checked="true" class="relative inline-flex h-6 w-11 items-center rounded-full bg-dark-primary p-0.5"><span class="h-5 w-5 translate-x-5 rounded-full bg-dark-on-primary"></span></button>
+              </div>
+            </section>
+
+            <!-- Memory, Plugins, Updates & About -->
+            <section class="p-gutter-md rounded-md bg-dark-surface-container/90 border border-dark-outline-variant flex flex-col gap-gutter-sm">
+              <h2 class="font-title text-title-md text-gold-luminous" data-design-text-token="title-md">Memory, Plugins, Updates &amp; About</h2>
+              <div class="flex items-center justify-between py-1.5 border-b border-dark-outline-variant/40">
+                <span class="font-body text-body-md" data-design-text-token="body-md">Remember app shortcuts &amp; vocab</span>
+                <button type="button" role="switch" aria-checked="true" class="relative inline-flex h-6 w-11 items-center rounded-full bg-dark-primary p-0.5"><span class="h-5 w-5 translate-x-5 rounded-full bg-dark-on-primary"></span></button>
+              </div>
+              <div class="flex items-center justify-between py-1.5 border-b border-dark-outline-variant/40">
+                <span class="font-body text-body-md" data-design-text-token="body-md">Plugins (Outlook, VS Code, Explorer)</span>
+                <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">3 enabled</span>
+              </div>
+              <div class="flex items-center justify-between py-1.5 border-b border-dark-outline-variant/40">
+                <span class="font-body text-body-md" data-design-text-token="body-md">Updates (Offline package check)</span>
+                <button type="button" class="px-2.5 py-1 rounded-sm bg-dark-surface-container-high border border-dark-outline-variant font-label text-label-sm" data-design-text-token="label-sm">Check Now</button>
+              </div>
+              <div class="flex items-center justify-between py-1">
+                <span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">About MJ</span>
+                <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">v1.4.2 · Windows 11 x64</span>
+              </div>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <footer class="h-8 px-gutter-md flex items-center justify-between border-t border-dark-outline-variant/50 bg-dark-surface-container/80 glass-sidebar shrink-0">
+      <div class="flex items-center gap-gutter-lg">
+        <span class="inline-flex items-center gap-1.5 font-label text-label-sm" data-design-text-token="label-sm"><span class="w-2 h-2 rounded-full bg-success"></span> Mic Ready · Realtek Array</span>
+        <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">Model: qwen2.5:7b</span>
+        <span class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Privacy: Local-only</span>
+      </div>
+      <div class="flex items-center gap-1 p-0.5 rounded-sm bg-dark-surface-container-lowest border border-dark-outline-variant/50">
+        <button type="button" class="px-2 py-0.5 rounded-sm bg-dark-primary text-dark-on-primary font-label text-label-sm" data-design-text-token="label-sm">Act</button>
+        <button type="button" class="px-2 py-0.5 rounded-sm text-dark-on-surface-variant font-label text-label-sm" data-design-text-token="label-sm">Guide</button>
+        <button type="button" class="px-2 py-0.5 rounded-sm text-dark-on-surface-variant font-label text-label-sm" data-design-text-token="label-sm">Ask</button>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>

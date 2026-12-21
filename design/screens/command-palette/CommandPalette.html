@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MJ — Command Palette (Ctrl+K)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <style>
+    [hidden] { display: none !important; }
+    .mica-backdrop {
+      background: radial-gradient(1100px 650px at 70% 30%, rgba(192, 88, 0, 0.14), transparent 60%), #281A09;
+    }
+    .glass-modal {
+      backdrop-filter: blur(32px);
+      -webkit-backdrop-filter: blur(32px);
+      box-shadow: 0 24px 64px rgba(10, 5, 0, 0.65);
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-dark-surface text-dark-on-surface font-body antialiased">
+  <div class="min-h-screen w-full mica-backdrop relative flex items-center justify-center p-gutter-xl">
+
+    <!-- Blurred Background App Hint -->
+    <div class="absolute inset-0 opacity-25 pointer-events-none p-page-margin flex flex-col justify-between blur-sm" aria-hidden="true">
+      <div class="h-10 rounded-md bg-dark-surface-container"></div>
+      <div class="flex-1 my-4 rounded-lg bg-dark-surface-container"></div>
+      <div class="h-8 rounded-md bg-dark-surface-container"></div>
+    </div>
+
+    <!-- Command Palette Modal -->
+    <div role="dialog" aria-modal="true" aria-label="Command Palette" class="relative z-10 w-full max-w-2xl rounded-xl bg-dark-surface-container/95 glass-modal border border-dark-outline-variant overflow-hidden flex flex-col">
+      <!-- Search Input -->
+      <div class="flex items-center gap-gutter-sm px-gutter-lg py-gutter-md border-b border-dark-outline-variant/70">
+        <svg class="w-5 h-5 text-gold-luminous shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="text" value="gst" placeholder="Type a command, app, setting, or file..." class="flex-1 bg-transparent border-0 text-headline-md text-dark-on-surface placeholder:text-dark-on-surface-variant focus:ring-0" />
+        <kbd class="px-2 py-0.5 rounded-sm bg-dark-surface-container-lowest border border-dark-outline-variant font-mono text-mono-sm" data-design-text-token="mono-sm">Esc</kbd>
+      </div>
+
+      <!-- Fuzzy Search Results -->
+      <div class="p-gutter-sm flex flex-col gap-gutter-sm max-h-[440px] overflow-y-auto">
+        <!-- Commands -->
+        <div>
+          <span class="px-3 py-1 block font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Commands</span>
+          <div class="flex flex-col gap-0.5">
+            <button type="button" class="w-full px-3 py-2.5 rounded-DEFAULT bg-dark-primary text-dark-on-primary flex items-center justify-between text-left">
+              <div class="flex items-center gap-gutter-sm">
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                <span class="font-title text-title-md" data-design-text-token="title-md">Export Q4 GST report from Zoho Books</span>
+              </div>
+              <kbd class="px-1.5 py-0.5 rounded-sm bg-cocoa-deep/25 font-mono text-mono-sm" data-design-text-token="mono-sm">Enter</kbd>
+            </button>
+            <button type="button" class="w-full px-3 py-2 rounded-DEFAULT hover:bg-dark-surface-container-high flex items-center justify-between text-left">
+              <span class="font-body text-body-md" data-design-text-token="body-md">Dry-run: Email GST summary to Riya</span>
+              <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">Task</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Apps & Settings -->
+        <div>
+          <span class="px-3 py-1 block font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Apps &amp; Settings</span>
+          <div class="flex flex-col gap-0.5">
+            <button type="button" class="w-full px-3 py-2 rounded-DEFAULT hover:bg-dark-surface-container-high flex items-center justify-between text-left">
+              <span class="font-body text-body-md" data-design-text-token="body-md">Open Zoho Books (Edge App)</span>
+              <kbd class="px-1.5 py-0.5 rounded-sm bg-dark-surface-container-lowest font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">Alt+1</kbd>
+            </button>
+            <button type="button" class="w-full px-3 py-2 rounded-DEFAULT hover:bg-dark-surface-container-high flex items-center justify-between text-left">
+              <span class="font-body text-body-md" data-design-text-token="body-md">Settings → Voice Custom Vocabulary ("GST")</span>
+              <kbd class="px-1.5 py-0.5 rounded-sm bg-dark-surface-container-lowest font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">Alt+2</kbd>
+            </button>
+          </div>
+        </div>
+
+        <!-- Recent Files -->
+        <div>
+          <span class="px-3 py-1 block font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Recent Files</span>
+          <div class="flex flex-col gap-0.5">
+            <button type="button" class="w-full px-3 py-2 rounded-DEFAULT hover:bg-dark-surface-container-high flex items-center justify-between text-left">
+              <span class="font-body text-body-md" data-design-text-token="body-md">Q4_GST_Summary.pdf</span>
+              <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">Downloads · 412 KB</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Keyboard Hints Footer -->
+      <footer class="px-gutter-lg py-2.5 bg-dark-surface-container-lowest/80 border-t border-dark-outline-variant/60 flex items-center justify-between">
+        <div class="flex items-center gap-gutter-md">
+          <span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm"><kbd class="font-mono text-mono-sm">↑↓</kbd> Navigate</span>
+          <span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm"><kbd class="font-mono text-mono-sm">Enter</kbd> Run</span>
+          <span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm"><kbd class="font-mono text-mono-sm">Tab</kbd> Preview Plan</span>
+        </div>
+        <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">5 matches</span>
+      </footer>
+    </div>
+
+  </div>
+</body>
+</html>

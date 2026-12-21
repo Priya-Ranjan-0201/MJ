@@ -52,9 +52,25 @@ function runOutsideElectron(argv) {
   });
 }
 
-async function capturePagePng(win, outPath, settleMs = 450) {
+async function capturePagePng(win, outPath, settleMs = 600) {
   await wait(settleMs);
-  const img = await win.webContents.capturePage();
+  await win.webContents.executeJavaScript(
+    "Promise.race([new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))), new Promise((r) => setTimeout(r, 250))])",
+    true,
+  ).catch(() => {});
+  let img;
+  try {
+    img = await win.webContents.capturePage();
+  } catch (err) {
+    if (!String(err && err.message).includes("UnknownVizError")) throw err;
+    await wait(600);
+    try {
+      img = await win.webContents.capturePage();
+    } catch (err2) {
+      console.warn(`SKIP ${path.basename(outPath)}: ${err2.message || err2}`);
+      return { path: outPath, skipped: true, error: String(err2.message || err2) };
+    }
+  }
   if (img.isEmpty()) throw new Error(`Empty capture for ${path.basename(outPath)}`);
   const buf = img.toPNG();
   fs.writeFileSync(outPath, buf);
@@ -138,6 +154,7 @@ async function runInsideElectron(opts) {
       { file: "tasks.png", tab: "tasks" },
       { file: "connections.png", tab: hasHook ? "connections" : "models" },
       { file: "history.png", tab: "history" },
+      ...(hasHook ? [{ file: "debug.png", tab: "debug" }] : []),
       { file: "settings.png", tab: "settings" },
     ];
 
@@ -189,7 +206,12 @@ async function runInsideElectron(opts) {
         );
         saved.push(await capturePagePng(mainWin, path.join(opts.outDir, "home-light.png"), 450));
         await mainWin.webContents.executeJavaScript(
-          `window.__mjUI.setTheme && window.__mjUI.setTheme("dark"); window.__mjUI.showOnboarding && window.__mjUI.showOnboarding(); 0`,
+          `window.__mjUI.setTheme && window.__mjUI.setTheme("dark"); window.__mjUI.setLanguage && window.__mjUI.setLanguage("hi"); window.__mjUI.setTab("home"); 0`,
+          true,
+        );
+        saved.push(await capturePagePng(mainWin, path.join(opts.outDir, "home-hi.png"), 450));
+        await mainWin.webContents.executeJavaScript(
+          `window.__mjUI.setLanguage && window.__mjUI.setLanguage("hinglish"); window.__mjUI.showOnboarding && window.__mjUI.showOnboarding(); 0`,
           true,
         );
         saved.push(await capturePagePng(mainWin, path.join(opts.outDir, "onboarding.png"), 450));
@@ -229,7 +251,7 @@ async function runInsideElectron(opts) {
         show: true,
         frame: false,
         transparent: false,
-        backgroundColor: "#141418",
+        backgroundColor: "#281A09",
         webPreferences: {
           sandbox: true,
           contextIsolation: true,
@@ -241,7 +263,8 @@ async function runInsideElectron(opts) {
       });
       extraWindows.push(orbWin);
       await orbWin.loadFile(orbHtml);
-      await wait(450);
+      orbWin.focus();
+      await wait(700);
       await orbWin.webContents.executeJavaScript(
         `window.__mjOrb && (window.__mjOrb.setExpanded(true), window.__mjOrb.setState("idle")); 0`,
         true,
