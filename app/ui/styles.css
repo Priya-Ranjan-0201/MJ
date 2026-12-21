@@ -38,7 +38,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
     "stat  stat";
   height: 100vh;
   background:
-    radial-gradient(640px 360px at 78% 12%, var(--accent-soft), transparent 65%),
+    radial-gradient(700px 380px at 78% 10%, rgba(212, 160, 62, 0.18), transparent 64%),
+    radial-gradient(500px 280px at 22% 92%, rgba(192, 88, 0, 0.14), transparent 68%),
     var(--bg-app);
 }
 
@@ -446,8 +447,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: radial-gradient(circle at 32% 28%, #5CAEFF 0%, var(--accent) 56%, #053D87 100%);
-  box-shadow: 0 14px 36px rgba(10, 102, 214, 0.36), inset 0 2px 6px rgba(255, 255, 255, 0.35);
+  background: radial-gradient(circle at 32% 26%, #E8C15A 0%, #C05800 54%, #713600 100%);
+  box-shadow: 0 14px 38px rgba(212, 160, 62, 0.42), inset 0 2px 6px rgba(253, 251, 212, 0.45);
   overflow: hidden;
 }
 .mj-orb-gloss {
@@ -457,13 +458,13 @@ button, input, select, textarea { font: inherit; color: inherit; }
   width: 58%;
   height: 30%;
   border-radius: 50%;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.45), transparent);
+  background: linear-gradient(180deg, rgba(253, 251, 212, 0.46), transparent);
 }
 .mj-orb-label {
   position: relative;
   font-family: var(--font-display);
   font-weight: 700;
-  color: #FFFFFF;
+  color: #FDFBD4;
   letter-spacing: -0.04em;
   font-size: 32px;
 }
