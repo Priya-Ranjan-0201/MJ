@@ -213,16 +213,16 @@ All numbers below are freshly measured on **Windows 11 (`10.0.26300`, x64), AMD 
 
 ---
 
-## Contributing & License
+## Contributing & Licensing
 
 Contributions are welcome! See [**CONTRIBUTING.md**](CONTRIBUTING.md) and [**CODE_OF_CONDUCT.md**](CODE_OF_CONDUCT.md).
 
-**Documentation:** [USAGE.md](docs/USAGE.md) · [ARCHITECTURE.md](docs/ARCHITECTURE.md) · [SECURITY-MODEL.md](docs/SECURITY-MODEL.md) · [SECURITY.md](SECURITY.md) · [benchmarks/RESULTS.md](benchmarks/RESULTS.md)
+**Project docs:** [User guide](docs/USAGE.md) · [Architecture](docs/ARCHITECTURE.md) · [Security model](docs/SECURITY-MODEL.md) · [Security policy](SECURITY.md) · [Benchmarks](benchmarks/RESULTS.md)
 
 <div align="center">
 
-**Built with care by Priya Ranjan**
+**Made with care by Priya Ranjan**
 
-MIT License · [LICENSE](LICENSE) · [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
+[MIT License](LICENSE) · [Third-party notices](THIRD_PARTY_NOTICES.md)
 
 </div>
