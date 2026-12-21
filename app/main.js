@@ -15,6 +15,16 @@ const {
   nativeImage,
   shell,
 } = require("electron");
+// Trim idle Chromium memory without breaking acrylic/transparency or audio.
+if (app.commandLine?.appendSwitch) {
+  app.commandLine.appendSwitch(
+    "disable-features",
+    "AutofillServerCommunication,TranslateUI,MediaRouter,SpellcheckServiceClient",
+  );
+  app.commandLine.appendSwitch("js-flags", "--max-old-space-size=192");
+  app.commandLine.appendSwitch("disable-gpu-shader-disk-cache");
+}
+
 // The request must survive failed session detection. Exit before registering
 // provider handlers or loading saved auto-listen preferences on any fallback.
 const waylandOnly = process.env.OPENSKY_WAYLAND_LOCAL === "1";
@@ -1218,11 +1228,31 @@ function watchEscape() {
       escapeTime = now;
     });
 }
+let overlayIdleTimer;
+function ensureOverlay() {
+  clearTimeout(overlayIdleTimer);
+  if (overlay && !overlay.isDestroyed()) return overlay;
+  const type = driver.gnome ? { type: "toolbar" } : {};
+  overlay = windowFor("overlay", {
+    focusable: false,
+    ...type,
+    ...primary().bounds,
+  });
+  overlay.setIgnoreMouseEvents(true);
+  return overlay;
+}
 function clearOverlay() {
   clearTimeout(clearMarks);
   if (overlay && !overlay.isDestroyed()) {
     overlay.hide();
     overlay.webContents.send("clear");
+    clearTimeout(overlayIdleTimer);
+    overlayIdleTimer = setTimeout(() => {
+      if (overlay && !overlay.isDestroyed() && !overlay.isVisible()) {
+        overlay.destroy();
+        overlay = null;
+      }
+    }, 15_000);
   }
 }
 function cancel() {
@@ -1436,10 +1466,11 @@ async function grab(kind, arg) {
   });
 }
 function mark(s) {
-  if (!overlay || overlay.isDestroyed()) return;
-  if (!overlay.isVisible()) overlay.setBounds(shared().bounds);
-  overlay.showInactive();
-  overlay.webContents.send("mark", s);
+  const ov = ensureOverlay();
+  if (!ov || ov.isDestroyed()) return;
+  if (!ov.isVisible()) ov.setBounds(shared().bounds);
+  ov.showInactive();
+  ov.webContents.send("mark", s);
   clearTimeout(clearMarks);
   if (s.action !== "numbers") clearMarks = setTimeout(clearOverlay, 7000);
 }
@@ -3735,12 +3766,8 @@ else
     // GNOME forgets skipTaskbar when a window hides, then announces that it
     // “is ready” each time it returns. A toolbar never gets that notification.
     const type = driver.gnome ? { type: "toolbar" } : {};
-    overlay = windowFor("overlay", {
-      focusable: false,
-      ...type,
-      ...primary().bounds,
-    });
-    overlay.setIgnoreMouseEvents(true);
+    // Lazy-create overlay on first mark() to save ~65 MB idle renderer RAM.
+    overlay = null;
     bar = windowFor("bar", {
       ...compact,
       ...(mac ? { type: "panel" } : type),

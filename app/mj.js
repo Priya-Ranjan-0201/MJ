@@ -10,8 +10,6 @@ const {
   splitCommand,
   followUp,
 } = require("./mj-commands");
-const { createVoiceBridge } = require("./voice/bridge");
-const { createAgentBridge, VALID_CHANNELS } = require("./agent/bridge");
 function chrome() {
   for (const key of ["ProgramFiles", "ProgramFiles(x86)", "LOCALAPPDATA"]) {
     const root = process.env[key];
@@ -77,6 +75,15 @@ function start(adapter) {
   try {
     sound = fs.readFileSync(soundPath, "utf8") !== "off";
   } catch {}
+  // New modular voice pipeline is the default. Legacy PowerShell voice scripts
+  // (wake.ps1 / speak.ps1 / dictate.ps1) stay off unless explicitly opted in.
+  const voiceEnginePath = path.join(app.getPath("userData"), "mj-voice-engine.txt");
+  let legacyPsVoice = false;
+  try {
+    legacyPsVoice = fs.readFileSync(voiceEnginePath, "utf8").trim() === "legacy-powershell";
+  } catch {}
+  const activeVoicePath = () => (legacyPsVoice ? "legacy-powershell" : "new-pipeline");
+  console.log(`[MJ voice] active path: ${activeVoicePath()}`);
   let listener,
     wakeState = "off",
     // "live" or "local" while the person wants Hey MJ. An AI voice session
@@ -89,18 +96,23 @@ function start(adapter) {
     theme: nativeTheme.themeSource,
     wake: wakeState,
     sound,
+    legacyPsVoice,
+    voicePath: activeVoicePath(),
     // Hey MJ, dictation and spoken replies use Windows speech.
     windows,
     lab: windows && fs.existsSync(labPython),
   });
   let chimed = 0;
   function chime(kind = "on") {
-    if (!sound || pulse.isDestroyed()) return;
+    if (!sound) return;
     const now = Date.now();
     // Hey MJ followed by the voice session starting is one moment, one sound.
     if (kind === "on" && now - chimed < 1500) return;
     chimed = now;
-    pulse.webContents.send("MJ:chime", kind);
+    const p = ensurePulse();
+    if (!p || p.isDestroyed()) return;
+    p.webContents.send("MJ:chime", kind);
+    schedulePulseDispose();
   }
   function disableWake() {
     clearTimeout(idle);
@@ -109,9 +121,24 @@ function start(adapter) {
       listener.kill();
       listener = null;
     }
+    if (voiceBridge) voiceBridge.stopLoop("wake_disabled");
   }
   function enableWake(cloud) {
     wakeMode = cloud ? "live" : "local";
+    if (!legacyPsVoice) {
+      const vb = getVoiceBridge();
+      vb.startLoop();
+      wakeState = cloud ? "armed" : "standby";
+      console.log("[MJ voice] wake listening via new-pipeline (voiceBridge)");
+      notify(
+        "wake",
+        cloud
+          ? "New voice pipeline ready (Hey MJ)"
+          : "New voice pipeline listening",
+      );
+      return;
+    }
+    console.log("[MJ voice] wake listening via legacy-powershell (wake.ps1)");
     const { Listener } = require("./wake");
     const session = new Listener();
     const { SystemRoot, APPDATA, LOCALAPPDATA, USERPROFILE, TEMP, PATH } =
@@ -268,45 +295,93 @@ function start(adapter) {
   w.removeMenu();
   w.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
   w.webContents.on("will-navigate", (e) => e.preventDefault());
-  const voiceBridge = createVoiceBridge({
-    emit: (evt) => notify("voice", typeof evt === "string" ? evt : evt?.type || "update"),
-    onStop: () => halt(),
-  });
-  const agentBridge = createAgentBridge({
-    userDataDir: app.getPath("userData"),
-    privacyMode: "ask-before-cloud",
-    safetyMode: "smooth",
-    emit: (evt) => {
-      if (!w.isDestroyed())
-        w.webContents.send("MJ:event", {
-          ...state(),
-          kind: "agentEvent",
-          agentEvent: evt,
-        });
-    },
-  });
+  // Lazy-load voice & agent bridges to trim idle startup RAM.
+  let voiceBridge = null;
+  let agentBridge = null;
+  let agentValidChannels = null;
+  function getVoiceBridge() {
+    if (!voiceBridge) {
+      const { createVoiceBridge } = require("./voice/bridge");
+      voiceBridge = createVoiceBridge({
+        emit: (evt) => notify("voice", typeof evt === "string" ? evt : evt?.type || "update"),
+        onStop: () => halt(),
+      });
+    }
+    return voiceBridge;
+  }
+  function getAgentBridge() {
+    if (!agentBridge) {
+      const { createAgentBridge, VALID_CHANNELS } = require("./agent/bridge");
+      agentValidChannels = VALID_CHANNELS;
+      agentBridge = createAgentBridge({
+        userDataDir: app.getPath("userData"),
+        privacyMode: "ask-before-cloud",
+        safetyMode: "smooth",
+        emit: (evt) => {
+          if (!w.isDestroyed())
+            w.webContents.send("MJ:event", {
+              ...state(),
+              kind: "agentEvent",
+              agentEvent: evt,
+            });
+        },
+      });
+    }
+    return agentBridge;
+  }
   const isTrustedSender = (e) =>
     !w.isDestroyed() &&
     e.sender === w.webContents &&
     e.senderFrame === w.webContents.mainFrame;
   ipcMain.handle("MJ:voice", async (e, op, data) => {
     if (!isTrustedSender(e) || typeof op !== "string") return { ok: false, error: "forbidden" };
-    if (op === "listDevices") return voiceBridge.listDevices();
-    if (op === "diagnose") return voiceBridge.diagnose(data?.deviceId ?? null);
-    if (op === "testMic") return voiceBridge.testMic(data?.deviceId ?? null);
-    if (op === "detectStt") return voiceBridge.detectStt({ refresh: data?.refresh === true });
-    if (op === "startLoop") return voiceBridge.startLoop();
-    if (op === "stopLoop") return voiceBridge.stopLoop(typeof data?.reason === "string" ? data.reason : "user_stop");
-    if (op === "stopSpeaking") return voiceBridge.stopSpeaking("user_stop");
+    const vb = getVoiceBridge();
+    if (op === "listDevices") return vb.listDevices();
+    if (op === "diagnose") return vb.diagnose(data?.deviceId ?? null);
+    if (op === "testMic") return vb.testMic(data?.deviceId ?? null);
+    if (op === "detectStt") return vb.detectStt({ refresh: data?.refresh === true });
+    if (op === "startLoop") return vb.startLoop();
+    if (op === "stopLoop") return vb.stopLoop(typeof data?.reason === "string" ? data.reason : "user_stop");
+    if (op === "stopSpeaking") return vb.stopSpeaking("user_stop");
     if (op === "normalize" && typeof data?.text === "string" && data.text.length <= 5000)
-      return voiceBridge.normalize(data.text);
-    if (op === "getState") return voiceBridge.getState();
+      return vb.normalize(data.text);
+    if (op === "addCustomVocab" && typeof data?.heard === "string" && typeof data?.expected === "string") {
+      const vocabPath = path.join(app.getPath("userData"), "mj-custom-vocab.json");
+      let list = [];
+      try { list = JSON.parse(fs.readFileSync(vocabPath, "utf8")); } catch {}
+      if (!Array.isArray(list)) list = [];
+      const entry = {
+        heard: data.heard.trim().slice(0, 120),
+        expected: data.expected.trim().slice(0, 120),
+        language: typeof data.language === "string" ? data.language.slice(0, 16) : "auto",
+        addedAt: new Date().toISOString(),
+      };
+      if (entry.heard && entry.expected) {
+        list.push(entry);
+        if (list.length > 200) list = list.slice(-200);
+        fs.writeFileSync(vocabPath, JSON.stringify(list, null, 2), "utf8");
+      }
+      return { ok: true, count: list.length, entry };
+    }
+    if (op === "getCustomVocab") {
+      const vocabPath = path.join(app.getPath("userData"), "mj-custom-vocab.json");
+      try {
+        const list = JSON.parse(fs.readFileSync(vocabPath, "utf8"));
+        return { ok: true, entries: Array.isArray(list) ? list : [] };
+      } catch {
+        return { ok: true, entries: [] };
+      }
+    }
+    if (op === "getState") return { ...vb.getState(), voicePath: activeVoicePath(), legacyPsVoice };
     return { ok: false, error: "unknown_voice_op" };
   });
   ipcMain.handle("MJ:agent", async (e, op, data) => {
-    if (!isTrustedSender(e) || typeof op !== "string" || !VALID_CHANNELS.has(op))
+    if (!isTrustedSender(e) || typeof op !== "string")
       return { ok: false, error: "forbidden_or_unknown_channel" };
-    const check = agentBridge.validateIpcPayload(op, data ?? {});
+    const ab = getAgentBridge();
+    if (!agentValidChannels.has(op))
+      return { ok: false, error: "forbidden_or_unknown_channel" };
+    const check = ab.validateIpcPayload(op, data ?? {});
     if (!check.valid) return { ok: false, error: check.reason };
     const payload = data ?? {};
     const toActionObj = (p) => {
@@ -316,28 +391,28 @@ function start(adapter) {
       const { ctx: _ctx, ...rest } = p;
       return { ...rest, tool: p.tool || p.action };
     };
-    if (op === "reviewAndRun") return agentBridge.reviewAndRun(toActionObj(payload), payload.ctx);
-    if (op === "runTool") return agentBridge.runTool(payload.tool, payload.args, payload.ctx);
-    if (op === "runPlan") return agentBridge.runPlan(payload.steps, payload.ctx);
+    if (op === "reviewAndRun") return ab.reviewAndRun(toActionObj(payload), payload.ctx);
+    if (op === "runTool") return ab.runTool(payload.tool, payload.args, payload.ctx);
+    if (op === "runPlan") return ab.runPlan(payload.steps, payload.ctx);
     if (op === "runPluginTool")
-      return agentBridge.runPluginTool(payload.plugin, payload.action, payload.args, payload.meta);
-    if (op === "executeAction") return agentBridge.executeAction(toActionObj(payload), payload.ctx);
-    if (op === "buildScreenState") return agentBridge.buildScreenState(payload);
-    if (op === "findTarget") return agentBridge.findTarget(payload.query, payload.state, payload.opts);
-    if (op === "searchLocal") return agentBridge.searchLocal(payload.query, payload.opts);
-    if (op === "searchWeb") return agentBridge.searchWeb(payload.query, payload.opts);
-    if (op === "writerAction") return agentBridge.writerAction(payload.op, payload.payload);
-    if (op === "memoryOp") return agentBridge.memoryOp(payload.op, payload.payload);
-    if (op === "getUsageSummary") return agentBridge.getUsageSummary();
-    if (op === "getActionLog") return agentBridge.getActionLog(payload.limit);
-    if (op === "confirmAction") return agentBridge.confirmAction(payload.token, payload.phrase);
-    if (op === "cancelAction") return agentBridge.cancelAction(payload.token);
-    if (op === "dryRun") return agentBridge.dryRun(payload.goal);
-    if (op === "undoLast") return agentBridge.undoLast();
-    if (op === "setMode") return agentBridge.setMode(payload.mode, "user");
-    if (op === "setActMode") return agentBridge.setActMode(payload.actMode);
-    if (op === "getHealth") return agentBridge.getHealth();
-    if (op === "listTools") return agentBridge.listTools();
+      return ab.runPluginTool(payload.plugin, payload.action, payload.args, payload.meta);
+    if (op === "executeAction") return ab.executeAction(toActionObj(payload), payload.ctx);
+    if (op === "buildScreenState") return ab.buildScreenState(payload);
+    if (op === "findTarget") return ab.findTarget(payload.query, payload.state, payload.opts);
+    if (op === "searchLocal") return ab.searchLocal(payload.query, payload.opts);
+    if (op === "searchWeb") return ab.searchWeb(payload.query, payload.opts);
+    if (op === "writerAction") return ab.writerAction(payload.op, payload.payload);
+    if (op === "memoryOp") return ab.memoryOp(payload.op, payload.payload);
+    if (op === "getUsageSummary") return ab.getUsageSummary();
+    if (op === "getActionLog") return ab.getActionLog(payload.limit);
+    if (op === "confirmAction") return ab.confirmAction(payload.token, payload.phrase);
+    if (op === "cancelAction") return ab.cancelAction(payload.token);
+    if (op === "dryRun") return ab.dryRun(payload.goal);
+    if (op === "undoLast") return ab.undoLast();
+    if (op === "setMode") return ab.setMode(payload.mode, "user");
+    if (op === "setActMode") return ab.setActMode(payload.actMode);
+    if (op === "getHealth") return ab.getHealth();
+    if (op === "listTools") return ab.listTools();
     return { ok: false, error: "unsupported_channel" };
   });
   let generation = 0,
@@ -350,6 +425,12 @@ function start(adapter) {
   function speakReply(text) {
     if (!speak || listener || dictation || adapter.state().voice || !text)
       return;
+    if (!legacyPsVoice) {
+      Promise.resolve(getVoiceBridge().speak(String(text).slice(0, 450))).catch(() =>
+        notify("error", "Speech unavailable"),
+      );
+      return;
+    }
     if (speaker) speaker.kill();
     const { SystemRoot, APPDATA, LOCALAPPDATA, USERPROFILE, TEMP, PATH } =
       process.env;
@@ -372,31 +453,50 @@ function start(adapter) {
     p.stdin.on("error", () => {});
     p.stdin.end(String(text).slice(0, 450));
   }
-  const pulse = new BrowserWindow({
-    width: 340,
-    height: 84,
-    show: false,
-    frame: false,
-    transparent: true,
-    focusable: false,
-    alwaysOnTop: true,
-    resizable: false,
-    skipTaskbar: true,
-    hasShadow: false,
-    webPreferences: {
-      preload: path.join(__dirname, "pulse-preload.js"),
-      // The chime plays without a click, even while the card is hidden.
-      autoplayPolicy: "no-user-gesture-required",
-      backgroundThrottling: false,
-      sandbox: true,
-      contextIsolation: true,
-      nodeIntegration: false,
-    },
+  // Lazy-create pulse window on first chime/notification to save ~82 MB idle RAM.
+  let pulse = null;
+  let pulseIdleTimer = null;
+  function schedulePulseDispose() {
+    clearTimeout(pulseIdleTimer);
+    pulseIdleTimer = setTimeout(() => {
+      if (pulse && !pulse.isDestroyed() && !pulse.isVisible()) {
+        pulse.destroy();
+        pulse = null;
+      }
+    }, 30_000);
+  }
+  function ensurePulse() {
+    clearTimeout(pulseIdleTimer);
+    if (pulse && !pulse.isDestroyed()) return pulse;
+    pulse = new BrowserWindow({
+      width: 340,
+      height: 84,
+      show: false,
+      frame: false,
+      transparent: true,
+      focusable: false,
+      alwaysOnTop: true,
+      resizable: false,
+      skipTaskbar: true,
+      hasShadow: false,
+      webPreferences: {
+        preload: path.join(__dirname, "pulse-preload.js"),
+        // The chime plays without a click, even while the card is hidden.
+        autoplayPolicy: "no-user-gesture-required",
+        backgroundThrottling: false,
+        sandbox: true,
+        contextIsolation: true,
+        nodeIntegration: false,
+      },
+    });
+    pulse.setIgnoreMouseEvents(true);
+    pulse.setContentProtection(true);
+    pulse.loadFile(path.join(__dirname, "pulse.html"));
+    return pulse;
+  }
+  w.on("restore", () => {
+    if (pulse && !pulse.isDestroyed()) pulse.hide();
   });
-  pulse.setIgnoreMouseEvents(true);
-  pulse.setContentProtection(true);
-  pulse.loadFile(path.join(__dirname, "pulse.html"));
-  w.on("restore", () => pulse.isDestroyed() || pulse.hide());
   const notify = (kind, text = "") => {
     if (kind === "voice" || kind === "stop") disableWake();
     if (kind === "voice") chime("on");
@@ -417,9 +517,9 @@ function start(adapter) {
     }
     if (!w.isDestroyed())
       w.webContents.send("MJ:event", { kind, text, ...state() });
-    if (pulse.isDestroyed() || w.isDestroyed()) return;
+    if (w.isDestroyed()) return;
     if (kind === "stop") {
-      pulse.hide();
+      if (pulse && !pulse.isDestroyed()) pulse.hide();
       return;
     }
     // On a Mac with a notch the island already shows this.
@@ -440,19 +540,24 @@ function start(adapter) {
         "paused",
       ].includes(kind)
     ) {
+      const p = ensurePulse();
+      if (!p || p.isDestroyed()) return;
       const a = require("electron").screen.getPrimaryDisplay().workArea;
-      const [width, height] = pulse.getSize();
-      pulse.setPosition(a.x + a.width - width - 8, a.y + a.height - height - 8);
-      pulse.webContents.send("MJ:pulse", { kind, text });
-      pulse.showInactive();
+      const [width, height] = p.getSize();
+      p.setPosition(a.x + a.width - width - 8, a.y + a.height - height - 8);
+      p.webContents.send("MJ:pulse", { kind, text });
+      p.showInactive();
       clearTimeout(fade);
       // A question or a pause stays until the next event; news fades.
       const keep = ["review", "paused", "notice"].includes(kind);
       fade = setTimeout(
         () => {
-          if (pulse.isDestroyed()) return;
+          if (!pulse || pulse.isDestroyed()) return;
           pulse.webContents.send("MJ:pulse", null);
-          fade = setTimeout(() => pulse.isDestroyed() || pulse.hide(), 260);
+          fade = setTimeout(() => {
+            if (pulse && !pulse.isDestroyed()) pulse.hide();
+            schedulePulseDispose();
+          }, 260);
         },
         keep ? 9000 : kind === "voice" || kind === "wake" ? 4200 : 3200,
       );
@@ -696,6 +801,12 @@ function start(adapter) {
       fs.writeFileSync(themePath, data);
       return state();
     }
+    if (op === "legacyPsVoice") {
+      legacyPsVoice = data === true;
+      fs.writeFileSync(voiceEnginePath, activeVoicePath(), "utf8");
+      console.log(`[MJ voice] switched active path: ${activeVoicePath()}`);
+      return state();
+    }
     if (op === "sound") {
       sound = data === true;
       fs.writeFileSync(soundPath, sound ? "on" : "off");
@@ -803,7 +914,9 @@ function start(adapter) {
   });
   w.once("closed", () => {
     disableWake();
-    voiceBridge.stopLoop("window_closed");
+    clearTimeout(pulseIdleTimer);
+    if (pulse && !pulse.isDestroyed()) pulse.destroy();
+    if (voiceBridge) voiceBridge.stopLoop("window_closed");
     ipcMain.removeHandler("MJ:voice");
     ipcMain.removeHandler("MJ:agent");
     if (speaker) speaker.kill();

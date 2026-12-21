@@ -662,6 +662,17 @@ async function runHealthCheck() {
   addRow("Memory encryption", current.canRemember ? "Enabled" : "Session only", !!current.canRemember);
   if (typeof pilot?.voice === "function") {
     try {
+      const vs = await pilot.voice("getState", {});
+      const isLegacy = vs?.voicePath === "legacy-powershell" || vs?.legacyPsVoice === true;
+      addRow(
+        "Voice path",
+        isLegacy ? "Legacy PowerShell" : "New pipeline (voiceBridge)",
+        !isLegacy,
+      );
+    } catch {
+      addRow("Voice path", "Unavailable", false);
+    }
+    try {
       const stt = await pilot.voice("detectStt", { refresh: false });
       const row = document.createElement("div");
       row.className = "mj-health-row";
@@ -899,6 +910,9 @@ function paint(d) {
   for (const el of all("[data-windows]")) el.hidden = d.windows === false;
   $("demo").hidden = !d.lab;
   if (typeof d.sound === "boolean") $("sound").checked = d.sound;
+  if (typeof d.legacyPsVoice === "boolean" && $("legacyPsVoice")) {
+    $("legacyPsVoice").checked = d.legacyPsVoice;
+  }
   if (
     !modeChosen &&
     d.direct &&
@@ -978,7 +992,10 @@ function paint(d) {
     ].includes(d.kind)
   )
     heard = "";
-  else if (d.kind === "heard") heard = d.text;
+  else if (d.kind === "heard") {
+    heard = d.text;
+    updateWhatIHeard(d.text, d.confidence ?? null, d.language ?? null);
+  }
 
   $("hint").textContent = d.startingMic
     ? "Wait for Listening before speaking."
@@ -1175,6 +1192,7 @@ $("paletteInput").onkeydown = (e) => {
 /* ── Event Bindings ─────────────────────────────────────────────────────── */
 pilot.watch(paint);
 pilot.transcript((s) => {
+  updateWhatIHeard(s);
   tab("home");
   $("prompt").value = s;
   $("prompt").focus();
@@ -1304,6 +1322,93 @@ $("mode").onchange = () => {
   mode();
 };
 $("sound").onchange = () => action("sound", $("sound").checked);
+if ($("legacyPsVoice")) {
+  $("legacyPsVoice").onchange = () => {
+    action("legacyPsVoice", $("legacyPsVoice").checked);
+    toast(
+      $("legacyPsVoice").checked
+        ? "Voice path switched to Legacy PowerShell fallback."
+        : "Voice path switched to New pipeline (voiceBridge).",
+    );
+  };
+}
+
+let lastHeardText = "";
+let lastHeardLang = "auto";
+function updateWhatIHeard(text, confidence = null, language = null) {
+  const clean = String(text || "").trim();
+  if (!clean) return;
+  lastHeardText = clean;
+  if ($("wihTranscript")) $("wihTranscript").textContent = clean;
+  if ($("wihConfidence")) {
+    const pct =
+      typeof confidence === "number" && Number.isFinite(confidence)
+        ? `${Math.round(confidence <= 1 ? confidence * 100 : confidence)}%`
+        : "—";
+    $("wihConfidence").textContent = `Confidence: ${pct}`;
+  }
+  if (language) {
+    lastHeardLang = String(language);
+    if ($("wihLanguage")) $("wihLanguage").textContent = `Language: ${lastHeardLang}`;
+  } else if (typeof pilot?.voice === "function") {
+    pilot
+      .voice("normalize", { text: clean })
+      .then((res) => {
+        if (res?.language && $("wihLanguage")) {
+          lastHeardLang = res.language;
+          $("wihLanguage").textContent = `Language: ${lastHeardLang}`;
+        }
+      })
+      .catch(() => {});
+  }
+}
+async function refreshVocabCount() {
+  if (typeof pilot?.voice !== "function" || !$("wihVocabCount")) return;
+  try {
+    const res = await pilot.voice("getCustomVocab", {});
+    const n = Array.isArray(res?.entries) ? res.entries.length : 0;
+    $("wihVocabCount").textContent = `Custom vocab: ${n}`;
+  } catch {}
+}
+if ($("wihWrongBtn")) {
+  $("wihWrongBtn").onclick = () => {
+    const box = $("wihFixBox");
+    if (!box) return;
+    box.hidden = !box.hidden;
+    if (!box.hidden && $("wihCorrectInput")) {
+      $("wihCorrectInput").value = lastHeardText;
+      $("wihCorrectInput").focus();
+    }
+  };
+}
+if ($("wihSaveBtn")) {
+  $("wihSaveBtn").onclick = async () => {
+    const expected = $("wihCorrectInput")?.value.trim() || "";
+    const heardVal = lastHeardText || expected;
+    if (!expected) {
+      toast("Type the phrase you actually said first.");
+      return;
+    }
+    if (typeof pilot?.voice === "function") {
+      try {
+        const res = await pilot.voice("addCustomVocab", {
+          heard: heardVal,
+          expected,
+          language: lastHeardLang,
+        });
+        if ($("wihVocabCount")) {
+          $("wihVocabCount").textContent = `Custom vocab: ${res?.count ?? 0}`;
+        }
+        if ($("wihTranscript")) $("wihTranscript").textContent = expected;
+        if ($("wihFixBox")) $("wihFixBox").hidden = true;
+        toast(`Saved correction to custom vocabulary (${res?.count ?? 0}).`);
+      } catch {
+        toast("Could not save custom vocabulary correction.");
+      }
+    }
+  };
+}
+refreshVocabCount();
 mode();
 $("speak").onchange = () => action("speak", $("speak").checked);
 $("forgetMemory").onclick = async () => {

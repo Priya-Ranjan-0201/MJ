@@ -206,6 +206,33 @@
           </div>
         </article>
 
+        <article class="mj-card" id="whatIHeardCard" aria-label="What I heard">
+          <div class="mj-card-head">
+            <div class="mj-card-head-grow">
+              <h3>What I heard</h3>
+              <small>Live transcript, confidence score, and detected language.</small>
+            </div>
+            <button type="button" id="wihWrongBtn">That was wrong</button>
+          </div>
+          <p id="wihTranscript" class="mj-sub" role="status" aria-live="polite">No speech captured yet.</p>
+          <div class="mj-btn-row" style="align-items:center;gap:8px;flex-wrap:wrap;">
+            <span id="wihConfidence" class="mj-pill">Confidence: —</span>
+            <span id="wihLanguage" class="mj-pill">Language: auto</span>
+            <span id="wihVocabCount" class="mj-pill">Custom vocab: 0</span>
+          </div>
+          <div id="wihFixBox" hidden style="margin-top:10px;display:flex;gap:8px;align-items:center;">
+            <input
+              id="wihCorrectInput"
+              type="text"
+              placeholder="Type what you actually said…"
+              aria-label="Correct phrase"
+              maxlength="120"
+              style="flex:1;"
+            />
+            <button type="button" id="wihSaveBtn" class="primary">Save to vocabulary</button>
+          </div>
+        </article>
+
         <article class="mj-card">
           <label class="mj-toggle-row">
             <span class="mj-toggle-copy">
@@ -279,6 +306,14 @@
                 <small>Muted automatically while the microphone is listening.</small>
               </span>
               <input type="checkbox" id="speak" />
+            </label>
+            <hr class="mj-sep" />
+            <label class="mj-toggle-row">
+              <span class="mj-toggle-copy">
+                <b>Use legacy PowerShell voice fallback</b>
+                <small>Off by default (new modular voice pipeline active). Enable only if Windows speech scripts are needed.</small>
+              </span>
+              <input type="checkbox" id="legacyPsVoice" />
             </label>
           </div>
         </article>
