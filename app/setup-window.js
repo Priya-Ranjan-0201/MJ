@@ -93,11 +93,12 @@ class Setup {
       fullscreenable: false,
       hasShadow: mac,
       show: false,
-      title: "Opensky",
+      title: "MJ",
       webPreferences: {
         preload: path.join(__dirname, "setup-preload.js"),
         sandbox: true,
         contextIsolation: true,
+        nodeIntegration: false,
       },
       ...options,
     });

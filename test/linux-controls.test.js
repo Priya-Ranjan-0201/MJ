@@ -200,7 +200,7 @@ test(
     const { window, controls } = first;
     assert.match(window, /^[a-f0-9]{32}$/);
     assert.deepEqual(
-      controls.map(({ id, ...rest }) => rest),
+      controls.map(({ id: _id, ...rest }) => rest),
       [
         { role: "button", name: "Save", x: 30, y: 50, width: 80, height: 24 },
         { role: "link", name: "Help", x: 180, y: 50, width: 80, height: 24 },

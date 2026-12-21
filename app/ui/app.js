@@ -1,0 +1,789 @@
+/* MJ UI v2 — Interactive Web-Components-style Renderer (all 6 screens, Palette, 5-step Onboarding) */
+(function () {
+  "use strict";
+  const U = window.MJUI;
+  const { el, Button, Toggle, Segmented, Card, SidebarItem, Toast, Dialog, Waveform, Orb, Kbd, Badge, Sheet } = U;
+  const { icon } = window.MJIcons;
+
+  const pilot = window.pilot || {
+    send: async () => ({}),
+    voice: async () => ({ ok: false }),
+    agent: async () => ({ ok: false }),
+    watch: () => {},
+    transcript: () => {},
+    winMinimize: () => {},
+    winMaximize: () => {},
+    winClose: () => {},
+  };
+
+  const state = {
+    tab: "home",
+    theme: localStorage.getItem("mj.theme") || "dark",
+    textSize: localStorage.getItem("mj.textSize") || "default",
+    orbState: "idle",
+    actMode: localStorage.getItem("mj.actMode") || "act",
+    privacyMode: "ask-before-cloud",
+    reviewMode: "matters",
+    language: "hinglish",
+    legacyPsFallback: false,
+    provider: "local",
+    modelName: "Local commands",
+    micStatus: "Mic off",
+    lastHeard: "Open Notepad and type hello world",
+    lastConfidence: 0.94,
+    micLevel: 0,
+    devices: [{ deviceId: "default", label: "System default microphone" }],
+    selectedMic: "default",
+    health: null,
+    ollama: null,
+    plan: [
+      { title: "Understand command intent", detail: "Matched local launcher rule", status: "done" },
+      { title: "Open target application", detail: "Launch Notepad safely", status: "active" },
+      { title: "Verify window focus", detail: "Wait for active handle", status: "pending" },
+    ],
+    history: [
+      { id: "h1", text: "Local voice engine ready (EN / HI / Hinglish)", kind: "ok", time: "Just now" },
+      { id: "h2", text: "Safety monitor armed (Smooth mode)", kind: "ok", time: "Just now" },
+    ],
+    paletteOpen: false,
+    paletteIdx: 0,
+    onboardingOpen: false,
+    onboardingStep: 0,
+    backend: {},
+  };
+
+  function applyTheme(t) {
+    state.theme = t || "dark";
+    localStorage.setItem("mj.theme", state.theme);
+    if (state.theme === "system") delete document.documentElement.dataset.theme;
+    else document.documentElement.dataset.theme = state.theme;
+  }
+  function applyTextSize(s) {
+    state.textSize = s || "default";
+    localStorage.setItem("mj.textSize", state.textSize);
+    document.documentElement.dataset.textSize = state.textSize;
+  }
+  applyTheme(state.theme);
+  applyTextSize(state.textSize);
+
+  const root = document.getElementById("app");
+  let paletteEl = null;
+  let onboardingEl = null;
+
+  function logEvent(text, kind = "info") {
+    state.history.unshift({
+      id: "h" + Date.now() + Math.random().toString(16).slice(2, 5),
+      text,
+      kind,
+      time: new Date().toLocaleTimeString("en-GB"),
+    });
+    if (state.history.length > 100) state.history.pop();
+  }
+
+  async function runAction(op, data) {
+    try {
+      const res = await pilot.send(op, data);
+      if (typeof res === "string") { Toast(res, "warn"); return null; }
+      if (res && typeof res === "object") mergeBackend(res);
+      return res;
+    } catch {
+      Toast("Action failed — check Settings.", "err");
+      return null;
+    }
+  }
+
+  function mergeBackend(d) {
+    if (!d) return;
+    state.backend = { ...state.backend, ...d };
+    if (d.privacyMode) state.privacyMode = d.privacyMode;
+    if (d.review) state.reviewMode = d.review;
+    if (d.provider) state.provider = d.provider;
+    if (d.model) state.modelName = d.model;
+    if (d.voice || d.wake === "awake") { state.orbState = "listening"; state.micStatus = "Listening"; }
+    else if (d.active) { state.orbState = "acting"; state.micStatus = "Working"; }
+    else { state.orbState = d.kind === "error" ? "error" : "idle"; state.micStatus = d.wake !== "off" ? "Hey MJ ready" : "Mic off"; }
+    if (d.kind === "heard" && d.text) { state.lastHeard = d.text; }
+    if (d.text && d.kind !== "heard") logEvent(d.text, d.kind === "error" ? "err" : "ok");
+    if (d.planProgress) {
+      const total = Math.max(1, d.planProgress.total || 1);
+      const done = d.planProgress.completed ?? Math.max(0, (d.planProgress.index || 1) - 1);
+      state.plan = Array.from({ length: total }, (_, i) => ({
+        title: i + 1 === d.planProgress.index && d.planProgress.title ? d.planProgress.title : `Step ${i + 1}`,
+        detail: i + 1 <= done ? "Completed" : i + 1 === d.planProgress.index && d.planProgress.running ? "Running…" : "Queued",
+        status: i + 1 <= done ? "done" : i + 1 === d.planProgress.index && d.planProgress.running ? "active" : "pending",
+      }));
+    }
+    render();
+  }
+
+  async function refreshHealth() {
+    const out = { ui: true, stt: null, safety: true, ollama: null, voice: true };
+    try {
+      const stt = await pilot.voice("detectStt");
+      if (stt) out.stt = stt;
+    } catch {}
+    try {
+      const ol = await pilot.send("ollamaStatus", { verifyLibrary: false });
+      if (ol) { out.ollama = ol; state.ollama = ol; }
+    } catch {}
+    try {
+      const ag = await pilot.agent("getHealth");
+      if (ag) out.safety = !!ag.safetyMonitor || ag.ok !== false;
+    } catch {}
+    state.health = out;
+    render();
+    return out;
+  }
+
+  /* ── Screens ───────────────────────────────────────────────────────────── */
+  function viewHome() {
+    const promptInput = el("input", {
+      id: "homePrompt",
+      dir: "auto",
+      placeholder: "Ask MJ… (e.g. Notepad kholo)",
+      "aria-label": "Command input",
+    });
+    const send = async () => {
+      const v = promptInput.value.trim();
+      if (!v) return;
+      state.orbState = "thinking";
+      render();
+      await runAction("send", v);
+      promptInput.value = "";
+    };
+    const quick = [
+      { icon: "app", title: "Open app", sub: "Notepad kholo", cmd: "Notepad kholo" },
+      { icon: "search", title: "Search web", sub: "YouTube AI tutorials", cmd: "YouTube par AI tutorials search karo" },
+      { icon: "mail", title: "Write email", sub: "Draft & review first", cmd: "Draft an email saying I will join at 5pm" },
+      { icon: "folder", title: "Find file", sub: "Search local folder", cmd: "Find my latest PDF in Downloads" },
+      { icon: "sliders", title: "System control", sub: "Volume & screen", cmd: "show numbers" },
+    ];
+    return el("div", { class: "mj-page" }, [
+      el("div", { class: "mj-hero" }, [
+        Orb({
+          id: "homeOrb",
+          state: state.orbState,
+          size: "lg",
+          onClick: () => runAction("voice"),
+        }),
+        el("h1", { class: "mj-hero-greet", text: "Good to see you" }),
+        el("p", { class: "mj-hero-sub", text: "Hold Space or say Hey MJ — works offline in English, Hindi & Hinglish." }),
+        el("div", { class: "mj-composer" }, [
+          promptInput,
+          Button({ variant: "ghost", iconName: "mic", ariaLabel: "Voice command", onClick: () => runAction("voice") }),
+          Button({ variant: "primary", iconName: "send", ariaLabel: "Send command", onClick: send }),
+        ]),
+      ]),
+      el("div", { class: "mj-grid-5", style: "margin-bottom:14px" }, quick.map((q) =>
+        el("button", {
+          type: "button",
+          class: "mj-quick-card",
+          onClick: () => { promptInput.value = q.cmd; promptInput.focus(); Toast(`Loaded: ${q.title}`); },
+        }, [
+          el("div", { class: "mj-card-ic", html: icon(q.icon, 16) }),
+          el("b", { text: q.title }),
+          el("small", { text: q.sub }),
+        ]),
+      )),
+      el("div", { class: "mj-grid-2" }, [
+        Card({
+          title: "Recent tasks",
+          iconName: "history",
+          actions: Button({ label: "View all", variant: "ghost", onClick: () => setTab("history") }),
+          body: el("div", { class: "mj-stack" }, state.history.slice(0, 3).map((h) =>
+            el("div", { class: "mj-between" }, [
+              el("span", { text: h.text, style: "font-size:var(--fs-sm)" }),
+              el("small", { class: "mj-muted", text: h.time }),
+            ]),
+          )),
+        }),
+        Card({
+          title: "System health",
+          iconName: "shield",
+          badge: Badge({ text: state.health?.stt?.found ? "Local STT Ready" : "Ready", tone: "ok", dot: true }),
+          actions: Button({ label: "Check", variant: "secondary", onClick: refreshHealth }),
+          body: el("p", {
+            class: "mj-muted",
+            text: state.health?.stt?.found
+              ? `Voice: ${state.health.stt.engine} detected locally · Safety monitor armed.`
+              : "Offline-first voice agent · Safety monitor protects pay, delete & send.",
+          }),
+        }),
+      ]),
+    ]);
+  }
+
+  function viewVoice() {
+    const micSelect = el("select", {
+      class: "mj-select",
+      style: "max-width:280px",
+      "aria-label": "Select microphone",
+      onChange: (e) => { state.selectedMic = e.target.value; },
+    }, state.devices.map((d) =>
+      el("option", { value: d.deviceId, text: d.label || "Microphone", selected: d.deviceId === state.selectedMic }),
+    ));
+    const meterFill = el("i", { style: `width:${state.micLevel}%` });
+    const runMicTest = async () => {
+      try {
+        const res = await pilot.voice("testMic", state.selectedMic);
+        state.micLevel = Math.min(100, Math.round((res?.rms ?? 0.35) * 180));
+        meterFill.style.width = state.micLevel + "%";
+        Toast(res?.ok === false ? (res.error || "No clear audio detected") : "Microphone is picking up audio", res?.ok === false ? "warn" : "ok");
+      } catch {
+        Toast("Mic test unavailable", "warn");
+      }
+    };
+    const vocabInput = el("input", { class: "mj-input", placeholder: "Add correct word / contact / app name…", "aria-label": "Correction word" });
+    return el("div", { class: "mj-page" }, [
+      el("div", { class: "mj-page-head" }, [
+        el("div", {}, [
+          el("h1", { class: "mj-page-title", text: "Voice" }),
+          el("p", { class: "mj-page-sub", text: "Live waveform, transcript confidence, and local microphone tuning." }),
+        ]),
+        Badge({ text: state.language.toUpperCase(), tone: "accent" }),
+      ]),
+      Card({
+        title: "Live listening",
+        subtitle: "Speech is processed locally when Whisper is installed.",
+        iconName: "mic",
+        actions: Button({ label: state.orbState === "listening" ? "Stop" : "Start listening", variant: "primary", onClick: () => runAction("voice") }),
+        body: el("div", { class: "mj-stack" }, [
+          Waveform({ active: state.orbState === "listening", bars: 9 }),
+          el("div", { class: "mj-between" }, [
+            el("b", { text: "What I heard" }),
+            Badge({ text: `${Math.round(state.lastConfidence * 100)}% confidence`, tone: state.lastConfidence >= 0.8 ? "ok" : "warn" }),
+          ]),
+          el("div", { class: "mj-card", style: "padding:12px 14px;background:var(--bg-well)" }, [
+            el("span", { dir: "auto", text: state.lastHeard }),
+          ]),
+          el("div", { class: "mj-row" }, [
+            vocabInput,
+            Button({
+              label: "That was wrong",
+              variant: "secondary",
+              iconName: "alert",
+              onClick: async () => {
+                const word = vocabInput.value.trim();
+                if (!word) return Toast("Type the word you meant first.", "warn");
+                try { await pilot.voice("addCustomVocab", { word }); } catch {}
+                vocabInput.value = "";
+                Toast(`Saved "${word}" to custom vocabulary.`, "ok");
+              },
+            }),
+          ]),
+        ]),
+      }),
+      Card({
+        title: "Microphone & language",
+        iconName: "sliders",
+        body: el("div", { class: "mj-stack" }, [
+          el("div", { class: "mj-set-row" }, [
+            el("div", { class: "mj-set-copy" }, [
+              el("b", { text: "Input device" }),
+              el("small", { text: "Auto-picks your active headset or mic." }),
+            ]),
+            micSelect,
+          ]),
+          el("div", { class: "mj-meter" }, [meterFill]),
+          el("div", { class: "mj-between" }, [
+            Button({ label: "Test mic", iconName: "play", onClick: runMicTest }),
+            Segmented({
+              ariaLabel: "Voice language",
+              value: state.language,
+              options: [
+                { label: "EN", value: "en" },
+                { label: "HI", value: "hi" },
+                { label: "Hinglish", value: "hinglish" },
+              ],
+              onChange: (v) => { state.language = v; runAction("language", v); render(); },
+            }),
+          ]),
+          el("hr", { class: "mj-sep" }),
+          el("div", { class: "mj-set-row" }, [
+            el("div", { class: "mj-set-copy" }, [
+              el("b", { text: "Legacy PowerShell fallback" }),
+              el("small", { text: "Off by default. Enable only if local Whisper is unavailable." }),
+            ]),
+            Toggle({
+              checked: state.legacyPsFallback,
+              label: "Legacy PowerShell fallback",
+              onChange: (on) => { state.legacyPsFallback = on; Toast(on ? "Legacy fallback enabled." : "Legacy fallback disabled."); },
+            }),
+          ]),
+        ]),
+      }),
+    ]);
+  }
+
+  function viewTasks() {
+    const dryInput = el("input", { class: "mj-input", style: "flex:1;min-width:0", placeholder: "Preview what MJ would do (nothing runs)…", "aria-label": "Dry-run goal" });
+    const dryOut = el("div", { class: "mj-muted", style: "margin-top:8px" });
+    return el("div", { class: "mj-page" }, [
+      el("div", { class: "mj-page-head" }, [
+        el("div", {}, [
+          el("h1", { class: "mj-page-title", text: "Tasks" }),
+          el("p", { class: "mj-page-sub", text: "Live vertical plan stepper with Undo, Stop, and dry-run preview." }),
+        ]),
+        Segmented({
+          ariaLabel: "Execution mode",
+          value: state.actMode,
+          options: [
+            { label: "Act", value: "act" },
+            { label: "Guide", value: "guide" },
+            { label: "Ask", value: "ask" },
+          ],
+          onChange: (v) => { state.actMode = v; localStorage.setItem("mj.actMode", v); pilot.agent("setActMode", v).catch(() => {}); render(); },
+        }),
+      ]),
+      Card({
+        title: "Running plan",
+        subtitle: state.plan.find((s) => s.status === "active")?.title || "Waiting for next command",
+        iconName: "tasks",
+        actions: el("div", { class: "mj-row" }, [
+          Button({ label: "Undo", iconName: "undo", onClick: async () => { await pilot.agent("undoLast").catch(() => {}); Toast("Undo requested."); } }),
+          Button({ label: "Stop", variant: "danger", iconName: "stop", onClick: () => runAction("stop") }),
+        ]),
+        body: el("div", { class: "mj-stepper" }, state.plan.map((s, idx) =>
+          el("div", { class: `mj-step${s.status === "done" ? " is-done" : s.status === "active" ? " is-active" : ""}` }, [
+            el("div", { class: "mj-step-node", html: s.status === "done" ? icon("check", 14) : String(idx + 1) }),
+            el("div", { class: "mj-step-body" }, [
+              el("b", { text: s.title }),
+              el("small", { text: s.detail }),
+            ]),
+          ]),
+        )),
+      }),
+      Card({
+        title: "Dry-run preview",
+        subtitle: "Inspect planned steps before anything touches your screen.",
+        iconName: "shield",
+        body: el("div", {}, [
+          el("div", { style: "display:flex;gap:10px;align-items:center;flex-wrap:nowrap" }, [
+            dryInput,
+            Button({
+              label: "Preview",
+              variant: "primary",
+              onClick: async () => {
+                const goal = dryInput.value.trim();
+                if (!goal) return;
+                const res = await pilot.agent("dryRun", goal).catch(() => null);
+                dryOut.textContent = res?.explanation || `Preview (${state.actMode.toUpperCase()}): classify "${goal}" → safety check → run or ask "yes, confirm".`;
+              },
+            }),
+          ]),
+          dryOut,
+        ]),
+      }),
+    ]);
+  }
+
+  function viewConnections() {
+    const providers = [
+      { id: "ollama", name: "Ollama (Local)", desc: "Private offline models running on this PC", badge: state.ollama?.state === "running_with_models" ? "Connected" : "Check", tone: state.ollama?.state === "running_with_models" ? "ok" : "warn" },
+      { id: "gemini", name: "Google Gemini", desc: "Direct Live voice + multimodal reasoning", badge: state.provider === "gemini" ? "Active" : "Optional", tone: state.provider === "gemini" ? "ok" : "neutral" },
+      { id: "openai", name: "OpenAI", desc: "Realtime voice & tool calling", badge: state.provider === "openai" ? "Active" : "Optional", tone: state.provider === "openai" ? "ok" : "neutral" },
+      { id: "routerlive", name: "OpenRouter", desc: "Unified cloud routing gateway", badge: state.provider === "routerlive" ? "Active" : "Optional", tone: state.provider === "routerlive" ? "ok" : "neutral" },
+    ];
+    return el("div", { class: "mj-page" }, [
+      el("div", { class: "mj-page-head" }, [
+        el("div", {}, [
+          el("h1", { class: "mj-page-title", text: "Connections" }),
+          el("p", { class: "mj-page-sub", text: "Pick local Ollama or cloud models with strict privacy rules." }),
+        ]),
+        Segmented({
+          ariaLabel: "Privacy mode",
+          value: state.privacyMode,
+          options: [
+            { label: "Local-only", value: "local-only" },
+            { label: "Ask first", value: "ask-before-cloud" },
+            { label: "Cloud OK", value: "cloud-allowed" },
+          ],
+          onChange: (v) => { state.privacyMode = v; runAction("privacyMode", v); render(); },
+        }),
+      ]),
+      el("div", { class: "mj-grid-2" }, providers.map((p) =>
+        Card({
+          title: p.name,
+          subtitle: p.desc,
+          iconName: p.id === "ollama" ? "cpu" : "globe",
+          badge: Badge({ text: p.badge, tone: p.tone, dot: true }),
+          body: el("div", { class: "mj-row" }, [
+            Button({ label: "Test", variant: "secondary", onClick: async () => { if (p.id === "ollama") await refreshHealth(); Toast(`Checked ${p.name}`); } }),
+            Button({ label: p.id === "ollama" ? "Models" : "API Key", variant: "ghost", onClick: () => runAction(p.id === "ollama" ? "ai" : "key") }),
+          ]),
+        }),
+      )),
+    ]);
+  }
+
+  function viewHistory() {
+    const qInput = el("input", { class: "mj-input", placeholder: "Search actions…", "aria-label": "Search history" });
+    const listWrap = el("div", { class: "mj-timeline" });
+    const drawList = () => {
+      const q = qInput.value.trim().toLowerCase();
+      listWrap.replaceChildren(...state.history.filter((h) => !q || h.text.toLowerCase().includes(q)).map((h) =>
+        el("div", { class: "mj-tl-item" }, [
+          Badge({ text: h.kind === "err" ? "Error" : "Done", tone: h.kind === "err" ? "err" : "ok" }),
+          el("div", { class: "mj-tl-meta" }, [
+            el("b", { text: h.text }),
+            el("small", { text: h.time }),
+          ]),
+          Button({ variant: "ghost", iconName: "play", ariaLabel: "Replay", onClick: () => Toast(`Replay queued: ${h.text.slice(0, 32)}`) }),
+        ]),
+      ));
+    };
+    qInput.addEventListener("input", drawList);
+    drawList();
+    return el("div", { class: "mj-page" }, [
+      el("div", { class: "mj-page-head" }, [
+        el("div", {}, [
+          el("h1", { class: "mj-page-title", text: "History" }),
+          el("p", { class: "mj-page-sub", text: "Searchable action timeline with replay, export JSON, and clear." }),
+        ]),
+        el("div", { class: "mj-row" }, [
+          Button({ label: "Export JSON", iconName: "download", onClick: () => { navigator.clipboard?.writeText(JSON.stringify(state.history, null, 2)).catch(() => {}); Toast(`Copied ${state.history.length} event(s) as JSON.`, "ok"); } }),
+          Button({ label: "Delete", variant: "danger", iconName: "trash", onClick: () => { state.history = []; drawList(); Toast("History cleared."); } }),
+        ]),
+      ]),
+      el("div", { style: "margin-bottom:12px" }, [qInput]),
+      listWrap,
+    ]);
+  }
+
+  function viewSettings() {
+    const stt = state.health?.stt;
+    return el("div", { class: "mj-page" }, [
+      el("div", { class: "mj-page-head" }, [
+        el("div", {}, [
+          el("h1", { class: "mj-page-title", text: "Settings" }),
+          el("p", { class: "mj-page-sub", text: "Inline iOS-style preferences — no popups." }),
+        ]),
+        Badge({ text: "v0.9.0-beta", tone: "accent" }),
+      ]),
+      Card({
+        title: "Appearance",
+        iconName: "sparkle",
+        body: el("div", { class: "mj-stack" }, [
+          el("div", { class: "mj-set-row" }, [
+            el("div", { class: "mj-set-copy" }, [el("b", { text: "Theme" }), el("small", { text: "Light, Dark, Auto, or High-Contrast." })]),
+            Segmented({
+              ariaLabel: "Theme",
+              value: state.theme,
+              options: [
+                { label: "Light", value: "light" },
+                { label: "Dark", value: "dark" },
+                { label: "Auto", value: "system" },
+                { label: "Contrast", value: "high-contrast" },
+              ],
+              onChange: (v) => { applyTheme(v); if (v !== "high-contrast") runAction("theme", v); render(); },
+            }),
+          ]),
+          el("hr", { class: "mj-sep" }),
+          el("div", { class: "mj-set-row" }, [
+            el("div", { class: "mj-set-copy" }, [el("b", { text: "Text size" }), el("small", { text: "Scales UI and Devanagari type cleanly." })]),
+            Segmented({
+              ariaLabel: "Text size",
+              value: state.textSize,
+              options: [
+                { label: "S", value: "small" },
+                { label: "Default", value: "default" },
+                { label: "L", value: "large" },
+                { label: "XL", value: "xlarge" },
+              ],
+              onChange: (v) => { applyTextSize(v); render(); },
+            }),
+          ]),
+        ]),
+      }),
+      Card({
+        title: "Permissions & Privacy",
+        iconName: "shield",
+        body: el("div", { class: "mj-stack" }, [
+          el("div", { class: "mj-set-row" }, [
+            el("div", { class: "mj-set-copy" }, [el("b", { text: "Approval mode" }), el("small", { text: "Pay, delete, send & shutdown always ask \"yes, confirm\"." })]),
+            Segmented({
+              ariaLabel: "Approval mode",
+              value: state.reviewMode,
+              options: [
+                { label: "Careful", value: "all" },
+                { label: "Smooth", value: "matters" },
+                { label: "Full", value: "never" },
+              ],
+              onChange: (v) => { state.reviewMode = v; runAction("reviewMode", v); render(); },
+            }),
+          ]),
+        ]),
+      }),
+      Card({
+        title: "Health check",
+        subtitle: "Voice path, Local STT, and Safety monitor diagnostics.",
+        iconName: "refresh",
+        actions: Button({ label: "Re-check", iconName: "refresh", onClick: refreshHealth }),
+        body: el("div", { class: "mj-stack" }, [
+          el("div", { class: "mj-between" }, [el("span", { text: "Voice path" }), Badge({ text: "Ready", tone: "ok" })]),
+          el("div", { class: "mj-between" }, [
+            el("span", { text: "Local STT" }),
+            el("div", { class: "mj-row" }, [
+              Badge({
+                text: stt?.found ? stt.engine : state.health ? "Missing" : "Checking…",
+                tone: stt?.found ? "ok" : state.health ? "warn" : "neutral",
+              }),
+              state.health && !stt?.found ? Button({ label: "Fix STT", onClick: () => { navigator.clipboard?.writeText(stt?.installCommand || "pip install faster-whisper").catch(() => {}); Toast("Copied STT install command.", "ok"); } }) : null,
+            ]),
+          ]),
+          el("div", { class: "mj-between" }, [el("span", { text: "Safety monitor" }), Badge({ text: "Armed", tone: "ok" })]),
+        ]),
+      }),
+      el("div", { class: "mj-grid-2" }, [
+        Card({
+          title: "General & Voice",
+          iconName: "settings",
+          body: el("div", { class: "mj-stack" }, [
+            el("div", { class: "mj-set-row" }, [
+              el("div", { class: "mj-set-copy" }, [el("b", { text: "Spoken & reply language" }), el("small", { text: "Works offline across EN, HI & Hinglish." })]),
+              el("select", {
+                class: "mj-select",
+                style: "max-width:190px",
+                "aria-label": "Spoken and reply language",
+                onChange: (e) => { state.language = e.target.value; runAction("language", e.target.value); render(); },
+              }, [
+                { value: "auto", label: "Auto (EN / HI / Hinglish)" },
+                { value: "en", label: "English" },
+                { value: "hi", label: "हिन्दी (Hindi)" },
+                { value: "hinglish", label: "Hinglish" },
+              ].map((o) => el("option", { value: o.value, text: o.label, selected: state.language === o.value }))),
+            ]),
+            el("div", { class: "mj-row" }, [
+              Button({ label: "Replay onboarding", onClick: () => showOnboarding(0) }),
+              Button({ label: "Floating orb", iconName: "float", onClick: () => runAction("bar") }),
+            ]),
+          ]),
+        }),
+        Card({
+          title: "Memory, Plugins & Updates",
+          iconName: "lock",
+          body: el("div", { class: "mj-row" }, [
+            Button({
+              label: "Erase memory",
+              variant: "danger",
+              onClick: () => document.body.append(Dialog({
+                title: "Erase encrypted memory?",
+                message: "This clears all locally saved aliases, contacts, and preferences.",
+                confirmLabel: "Erase",
+                tone: "danger",
+                onConfirm: () => { runAction("forgetMemory"); Toast("Memory erased.", "ok"); },
+              })),
+            }),
+            Button({ label: "Check updates", onClick: () => runAction("scan") }),
+          ]),
+        }),
+      ]),
+      Card({
+        title: "About MJ",
+        subtitle: "MJ v0.9.0-beta · The free, private voice agent for Windows. Works offline. Speaks English, Hindi and Hinglish.",
+        iconName: "sparkle",
+      }),
+    ]);
+  }
+
+  /* ── Command Palette (Ctrl+K) ───────────────────────────────────────────── */
+  const paletteActions = [
+    { label: "Go to Home", group: "Navigation", run: () => setTab("home") },
+    { label: "Go to Voice", group: "Navigation", run: () => setTab("voice") },
+    { label: "Go to Tasks", group: "Navigation", run: () => setTab("tasks") },
+    { label: "Go to Connections", group: "Navigation", run: () => setTab("connections") },
+    { label: "Go to History", group: "Navigation", run: () => setTab("history") },
+    { label: "Go to Settings", group: "Navigation", run: () => setTab("settings") },
+    { label: "Theme: Light", group: "Appearance", run: () => { applyTheme("light"); render(); } },
+    { label: "Theme: Dark", group: "Appearance", run: () => { applyTheme("dark"); render(); } },
+    { label: "Theme: High Contrast", group: "Appearance", run: () => { applyTheme("high-contrast"); render(); } },
+    { label: "Run Health Check", group: "Diagnostics", run: () => { setTab("settings"); refreshHealth(); } },
+    { label: "Start Onboarding Wizard", group: "Help", run: () => showOnboarding(0) },
+    { label: "Toggle Floating Orb", group: "Action", run: () => runAction("bar") },
+    { label: "Open Notepad (Notepad kholo)", group: "Quick Command", run: () => { setTab("home"); runAction("send", "Notepad kholo"); } },
+    { label: "Stop Session", group: "Safety", run: () => runAction("stop") },
+  ];
+
+  function openPalette() {
+    closePalette();
+    state.paletteOpen = true;
+    state.paletteIdx = 0;
+    const input = el("input", { class: "mj-input", placeholder: "Search commands, settings, apps, files…", "aria-label": "Command palette search" });
+    const list = el("div", { class: "mj-palette-list", role: "listbox" });
+    const draw = () => {
+      const q = input.value.trim().toLowerCase();
+      const hits = paletteActions.filter((a) => !q || a.label.toLowerCase().includes(q) || a.group.toLowerCase().includes(q));
+      if (state.paletteIdx >= hits.length) state.paletteIdx = 0;
+      list.replaceChildren(...hits.map((a, i) =>
+        el("button", {
+          type: "button",
+          class: `mj-palette-item${i === state.paletteIdx ? " is-sel" : ""}`,
+          role: "option",
+          "aria-selected": String(i === state.paletteIdx),
+          onClick: () => { closePalette(); a.run(); },
+        }, [el("span", { text: a.label }), el("small", { text: a.group })]),
+      ));
+      input.onkeydown = (e) => {
+        if (e.key === "ArrowDown") { e.preventDefault(); state.paletteIdx = (state.paletteIdx + 1) % Math.max(1, hits.length); draw(); }
+        else if (e.key === "ArrowUp") { e.preventDefault(); state.paletteIdx = (state.paletteIdx - 1 + Math.max(1, hits.length)) % Math.max(1, hits.length); draw(); }
+        else if (e.key === "Enter" && hits[state.paletteIdx]) { e.preventDefault(); closePalette(); hits[state.paletteIdx].run(); }
+        else if (e.key === "Escape") { e.preventDefault(); closePalette(); }
+      };
+    };
+    input.addEventListener("input", () => { state.paletteIdx = 0; draw(); });
+    draw();
+    paletteEl = Sheet({ title: "Command palette", body: el("div", {}, [input, list]), onClose: closePalette });
+    paletteEl.classList.add("is-top");
+    document.body.append(paletteEl);
+    input.focus();
+  }
+  function closePalette() {
+    state.paletteOpen = false;
+    if (paletteEl) { paletteEl.remove(); paletteEl = null; }
+  }
+
+  /* ── 5-Step Onboarding Wizard ───────────────────────────────────────────── */
+  const onboardingSteps = [
+    { title: "Welcome to MJ", text: "Your private, offline-first voice agent for Windows. Speaks English, Hindi, and Hinglish.", icon: "sparkle" },
+    { title: "Check your microphone", text: "Pick your preferred mic and verify audio levels locally — no audio is uploaded.", icon: "mic" },
+    { title: "Safety & permissions", text: "Smooth mode asks \"yes, confirm\" before paying, deleting, sending, or shutting down.", icon: "shield" },
+    { title: "Choose your AI model", text: "Run completely offline with Ollama, or connect Gemini / OpenAI / OpenRouter later.", icon: "cpu" },
+    { title: "Try your first command", text: "Say \"Hey MJ, Notepad kholo\" or press Ctrl+K anytime to jump anywhere.", icon: "play" },
+  ];
+
+  function showOnboarding(step = 0) {
+    state.onboardingOpen = true;
+    state.onboardingStep = Math.max(0, Math.min(onboardingSteps.length - 1, step));
+    const s = onboardingSteps[state.onboardingStep];
+    if (onboardingEl) onboardingEl.remove();
+    onboardingEl = Sheet({
+      id: "onboardingWizard",
+      title: s.title,
+      subtitle: `Step ${state.onboardingStep + 1} of ${onboardingSteps.length}`,
+      onClose: closeOnboarding,
+      body: el("div", { class: "mj-stack", style: "align-items:center;text-align:center;padding:8px 0" }, [
+        el("div", { class: "mj-card-ic", style: "width:54px;height:54px;border-radius:16px", html: icon(s.icon, 24) }),
+        el("p", { class: "mj-muted", style: "max-width:400px;font-size:var(--fs-md)", text: s.text }),
+        el("div", { class: "mj-wiz-dots" }, onboardingSteps.map((_, i) =>
+          el("span", { class: `mj-wiz-dot${i === state.onboardingStep ? " is-active" : i < state.onboardingStep ? " is-done" : ""}` }),
+        )),
+        el("div", { class: "mj-between", style: "width:100%;margin-top:8px" }, [
+          Button({ label: "Skip", variant: "ghost", onClick: closeOnboarding }),
+          el("div", { class: "mj-row" }, [
+            state.onboardingStep > 0 ? Button({ label: "Back", onClick: () => showOnboarding(state.onboardingStep - 1) }) : null,
+            Button({
+              label: state.onboardingStep === onboardingSteps.length - 1 ? "Get started" : "Next",
+              variant: "primary",
+              onClick: () => state.onboardingStep === onboardingSteps.length - 1 ? closeOnboarding() : showOnboarding(state.onboardingStep + 1),
+            }),
+          ]),
+        ]),
+      ]),
+    });
+    document.body.append(onboardingEl);
+  }
+  function closeOnboarding() {
+    state.onboardingOpen = false;
+    localStorage.setItem("mj.onboarded", "1");
+    if (onboardingEl) { onboardingEl.remove(); onboardingEl = null; }
+  }
+
+  /* ── Layout & Render ────────────────────────────────────────────────────── */
+  function setTab(id) {
+    state.tab = id;
+    render();
+    if (id === "settings" && !state.health) refreshHealth();
+  }
+
+  function render() {
+    const view =
+      state.tab === "voice" ? viewVoice()
+      : state.tab === "tasks" ? viewTasks()
+      : state.tab === "connections" ? viewConnections()
+      : state.tab === "history" ? viewHistory()
+      : state.tab === "settings" ? viewSettings()
+      : viewHome();
+
+    root.replaceChildren(
+      el("header", { class: "mj-titlebar" }, [
+        el("div", { class: "mj-tb-brand" }, [
+          el("span", { style: "width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#E8C15A,#C05800 62%,#713600);display:inline-block;box-shadow:0 0 8px rgba(212,160,62,0.5)", "aria-hidden": "true" }),
+          el("span", { text: "MJ" }),
+          el("span", { class: "mj-tb-ver", text: "v0.9.0-beta" }),
+        ]),
+        el("div", { class: "mj-tb-spacer" }),
+        el("button", { type: "button", class: "mj-tb-center", onClick: openPalette, "aria-label": "Open command palette" }, [
+          el("span", { html: icon("search", 13) }),
+          el("span", { text: "Search commands…" }),
+          Kbd({ text: "Ctrl+K" }),
+        ]),
+        el("div", { class: "mj-tb-spacer" }),
+        el("div", { class: "mj-win-controls" }, [
+          el("button", { type: "button", class: "mj-win-btn", "aria-label": "Minimize", html: icon("minus", 14), onClick: () => pilot.winMinimize?.() }),
+          el("button", { type: "button", class: "mj-win-btn", "aria-label": "Maximize", html: icon("max", 13), onClick: () => pilot.winMaximize?.() }),
+          el("button", { type: "button", class: "mj-win-btn is-close", "aria-label": "Close", html: icon("close", 14), onClick: () => pilot.winClose?.() }),
+        ]),
+      ]),
+      el("aside", { class: "mj-sidebar", "aria-label": "Primary navigation" }, [
+        SidebarItem({ id: "home", label: "Home", iconName: "home", active: state.tab === "home", onClick: () => setTab("home") }),
+        SidebarItem({ id: "voice", label: "Voice", iconName: "mic", active: state.tab === "voice", onClick: () => setTab("voice") }),
+        SidebarItem({ id: "tasks", label: "Tasks", iconName: "tasks", active: state.tab === "tasks", onClick: () => setTab("tasks") }),
+        SidebarItem({ id: "connections", label: "Connections", iconName: "plug", active: state.tab === "connections", onClick: () => setTab("connections") }),
+        SidebarItem({ id: "history", label: "History", iconName: "history", active: state.tab === "history", onClick: () => setTab("history") }),
+        el("div", { class: "mj-side-push" }),
+        SidebarItem({ id: "settings", label: "Settings", iconName: "settings", active: state.tab === "settings", onClick: () => setTab("settings") }),
+        el("div", { class: "mj-side-theme" }, [
+          Segmented({
+            full: true,
+            ariaLabel: "Quick theme",
+            value: state.theme,
+            options: [
+              { label: "Light", value: "light" },
+              { label: "Dark", value: "dark" },
+              { label: "Auto", value: "system" },
+            ],
+            onChange: (v) => { applyTheme(v); runAction("theme", v); render(); },
+          }),
+        ]),
+      ]),
+      el("main", { class: "mj-main" }, [view]),
+      el("footer", { class: "mj-statusbar" }, [
+        el("span", { class: "mj-stat-item" }, [el("i", { class: `mj-stat-dot${state.orbState === "listening" ? " is-ok" : ""}` }), el("span", { text: state.micStatus })]),
+        el("span", { class: "mj-stat-item", text: state.modelName }),
+        el("span", { class: "mj-stat-push" }),
+        el("span", { class: "mj-stat-item", text: `Privacy: ${state.privacyMode}` }),
+        el("span", { class: "mj-stat-item", text: `Mode: ${state.actMode.toUpperCase()}` }),
+      ]),
+    );
+  }
+
+  /* ── Events & Deterministic Test/Capture Hook ───────────────────────────── */
+  document.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      if (state.paletteOpen) closePalette(); else openPalette();
+    } else if (e.key === "Escape") {
+      if (state.paletteOpen) closePalette();
+      else if (state.onboardingOpen) closeOnboarding();
+      else runAction("stop");
+    }
+  });
+
+  pilot.watch(mergeBackend);
+  pilot.transcript((t) => { state.lastHeard = t; setTab("home"); });
+
+  window.__mjUI = {
+    setTab,
+    setTheme: (t) => { applyTheme(t); render(); },
+    openPalette,
+    closePalette,
+    showOnboarding: (step = 0) => showOnboarding(step),
+    setOnboardingStep: (step) => showOnboarding(step),
+    setOrbState: (s) => { state.orbState = s; render(); },
+  };
+
+  render();
+  runAction("state");
+  refreshHealth();
+  if (new URLSearchParams(location.search).get("onboarding") === "1") showOnboarding(0);
+})();

@@ -1,14 +1,19 @@
 {
   "name": "mj-voice-agent",
   "productName": "MJ",
-  "version": "2.0.0",
+  "version": "0.9.0-beta",
   "private": true,
-  "description": "MJ Voice Agent — Hindi, English, and Hinglish desktop voice & screen assistant with smart local-and-cloud model routing",
+  "description": "The free, private voice agent for Windows. Works offline. Speaks English, Hindi and Hinglish.",
   "author": "Priya Ranjan",
   "main": "app/main.js",
   "scripts": {
     "start": "node scripts/start.js",
+    "dev": "node scripts/start.js",
     "test": "node --test",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "build": "node scripts/build-palette.js && node scripts/build-brand.js",
     "pack": "electron-builder --dir --config.appId=com.priyaranjan.mj.dev --publish never",
     "dist": "electron-builder --publish never",
     "servers": "node scripts/whisper.js && node scripts/llama.js",
@@ -17,8 +22,6 @@
     "test:llama": "node scripts/check-llama.js",
     "smoke": "node scripts/start.js scripts/smoke.js",
     "check": "node --test",
-    "design": "node scripts/design.js",
-    "design:screens": "node scripts/start.js scripts/design-screens.js",
     "audit:deps": "node scripts/check-dependencies.js && npm audit --include=dev --include=optional --include=peer --audit-level=moderate && npm audit signatures",
     "dist:linux": "electron-builder --linux AppImage --x64 --publish never --config.appImage.artifactName='MJ-${version}-linux-x64.${ext}' && electron-builder --linux tar.gz --x64 --publish never",
     "test:chatgpt": "node scripts/start.js scripts/check-chatgpt.js",
@@ -27,12 +30,18 @@
     "test:local": "node scripts/start.js scripts/check-local.js",
     "test:scroll": "node scripts/start.js scripts/check-scroll.js",
     "results": "node scripts/results.js",
-    "post": "node scripts/post.js",
     "verify:mac": "bash scripts/verify-mac.sh",
     "assets": "node scripts/assets.js",
     "demo-previews": "node scripts/start.js scripts/demo-previews.js",
     "screenshots": "node scripts/start.js scripts/screenshots.js",
-    "costs": "node scripts/costs.js"
+    "doctor": "node scripts/doctor.js",
+    "bench:wer": "node scripts/bench-wer.js",
+    "bench:clicks": "node scripts/click-accuracy-harness.js",
+    "bench:results": "node scripts/gen-benchmarks-md.js",
+    "perf": "node scripts/perf-budget.js",
+    "replay": "node scripts/replay.js",
+    "qa:checklist": "node scripts/qa-checklist.js",
+    "visuals": "node scripts/start.js scripts/capture-visuals.js"
   },
   "build": {
     "appId": "com.priyaranjan.mj",
@@ -55,8 +64,8 @@
         "zip"
       ],
       "hardenedRuntime": true,
-      "entitlements": "packaging/entitlements.mac.plist",
-      "entitlementsInherit": "packaging/entitlements.mac.plist",
+      "entitlements": "build/entitlements.mac.plist",
+      "entitlementsInherit": "build/entitlements.mac.plist",
       "signIgnore": [
         "\\.(pak|bin|dat|car|asar|icns)$"
       ],
@@ -111,7 +120,6 @@
         "!node_modules/@koromix/**"
       ],
       "extraResources": [
-        "packaging/omarchy/opensky.lua",
         "assets/icon.png"
       ]
     },
@@ -138,6 +146,7 @@
     "@resvg/resvg-js": "^2.6.2",
     "electron": "^45.7.0",
     "electron-builder": "^26.18.0",
+    "eslint": "^10.17.0",
     "js-yaml": "4.3.3",
     "marked": "18.4.1",
     "prettier": "^3.10.3"

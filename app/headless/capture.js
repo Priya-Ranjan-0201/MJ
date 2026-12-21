@@ -325,7 +325,8 @@ function user32() {
   const lib = ffi.load("user32.dll");
   const aware = lib.func("int SetProcessDpiAwarenessContext(intptr_t)");
   const metric = lib.func("int GetSystemMetrics(int)");
-  const point = ffi.struct("SkyCapturePOINT", { x: "int32_t", y: "int32_t" });
+  // Registers SkyCapturePOINT with koffi for the GetCursorPos call below.
+  ffi.struct("SkyCapturePOINT", { x: "int32_t", y: "int32_t" });
   const where = lib.func("int GetCursorPos(_Out_ SkyCapturePOINT *)");
   aware(-4);
   return {

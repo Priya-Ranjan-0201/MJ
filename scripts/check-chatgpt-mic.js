@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain } = require("electron");
+const { app, BrowserWindow } = require("electron");
 const assert = require("node:assert/strict");
 const fs = require("node:fs"),
   path = require("node:path"),

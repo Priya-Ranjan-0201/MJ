@@ -56,9 +56,9 @@ test("packaging rejects private files even when present in the source", async (t
 
 test("packaging verifies external resources against the build inputs", async (t) => {
   const { archive, project } = await fixture(t);
-  const output = join(dirname(archive), "opensky.lua");
-  const source = join(project, "opensky.lua");
-  const check = () => verifySources(archive, project, ["opensky.lua"]);
+  const output = join(dirname(archive), "helper.lua");
+  const source = join(project, "helper.lua");
+  const check = () => verifySources(archive, project, ["helper.lua"]);
   fs.writeFileSync(source, "original");
   fs.copyFileSync(source, output);
   check();

@@ -1,5 +1,5 @@
 /**
- * Freeze guard: verifies benchmarks/doom/heldout_set_v2.json is unchanged (CRLF-safe)
+ * Freeze guard: verifies benchmarks/heldout_set_v2.json is unchanged (CRLF-safe)
  * and never leaked verbatim into routing code.
  */
 "use strict";
@@ -9,8 +9,8 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const ROOT = path.resolve(__dirname, "..");
-const HELDOUT = path.join(ROOT, "benchmarks", "doom", "heldout_set_v2.json");
-const HASH = path.join(ROOT, "benchmarks", "doom", "heldout_set_v2.sha256");
+const HELDOUT = path.join(ROOT, "benchmarks", "heldout_set_v2.json");
+const HASH = path.join(ROOT, "benchmarks", "heldout_set_v2.sha256");
 const CHECK_FILES = [
   "app/mj-commands.js",
   "app/commands.js",

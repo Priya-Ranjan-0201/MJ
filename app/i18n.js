@@ -308,8 +308,8 @@ const korean = {
   "How do I make text bigger?": "글자를 크게 하려면 어떻게 해?",
   "Ask how, and it shows you where to click.":
     "방법을 물으면 클릭할 곳을 보여 줍니다.",
-  "Click it yourself, or ask Opensky to do it.":
-    "직접 클릭하거나 Opensky에게 부탁하세요.",
+  "Click it yourself, or ask MJ to do it.":
+    "직접 클릭하거나 MJ에게 부탁하세요.",
   "Before it moves, sends or buys anything, it checks with you.":
     "무언가를 옮기거나 보내거나 구매하기 전에 먼저 확인합니다.",
   "That’s all it takes": "이게 전부입니다",
@@ -375,7 +375,7 @@ const korean = {
   "Try again": "다시 시도",
   "Looking at your screen": "화면을 보는 중",
   "Couldn’t find that on your screen.": "화면에서 찾을 수 없습니다.",
-  "Ask Opensky": "Opensky에게 요청",
+  "Ask MJ": "MJ에게 요청",
   "Stop listening": "듣기 중지",
   "Settings…": "설정…",
   "Check for updates": "업데이트 확인",
@@ -665,7 +665,7 @@ const korean = {
   "X11 input via xdotool.": "xdotool을 통해 X11 입력을 제어합니다.",
   "Install grim to capture your display.":
     "화면을 캡처하려면 grim을 설치하세요.",
-  "Ask Opensky…": "Opensky에 요청하세요…",
+  "Ask MJ…": "MJ에 요청하세요…",
   Command: "명령",
   Settings: "설정",
   Stop: "중지",
@@ -1030,8 +1030,8 @@ const simplifiedChinese = {
   "Ask to switch it back whenever you like.": "随时可以让它切换回来。",
   "How do I make text bigger?": "怎么把文字放大？",
   "Ask how, and it shows you where to click.": "问它怎么做，它会告诉你点哪里。",
-  "Click it yourself, or ask Opensky to do it.":
-    "你可以自己点按，或让 Opensky 来做。",
+  "Click it yourself, or ask MJ to do it.":
+    "你可以自己点按，或让 MJ 来做。",
   "Before it moves, sends or buys anything, it checks with you.":
     "在移动、发送或购买任何内容之前，它会先询问你。",
   "That’s all it takes": "就这么简单",
@@ -1091,7 +1091,7 @@ const simplifiedChinese = {
   "Try again": "重试",
   "Looking at your screen": "正在查看你的屏幕",
   "Couldn’t find that on your screen.": "在屏幕上找不到它。",
-  "Ask Opensky": "询问 Opensky",
+  "Ask MJ": "询问 MJ",
   "Stop listening": "停止聆听",
   "Settings…": "设置…",
   "Check for updates": "检查更新",
@@ -1361,7 +1361,7 @@ const simplifiedChinese = {
     "已找到 Hyprland 工具。请仅使用一台显示器。",
   "X11 input via xdotool.": "通过 xdotool 在 X11 中输入。",
   "Install grim to capture your display.": "请安装 grim 以截取屏幕画面。",
-  "Ask Opensky…": "问问 Opensky…",
+  "Ask MJ…": "问问 MJ…",
   Command: "指令",
   Settings: "设置",
   Stop: "停止",
@@ -1792,8 +1792,8 @@ const traditionalChinese = {
   "Ask to switch it back whenever you like.": "隨時可以讓它切換回來。",
   "How do I make text bigger?": "怎麼把文字放大？",
   "Ask how, and it shows you where to click.": "問它怎麼做，它會告訴你按哪裡。",
-  "Click it yourself, or ask Opensky to do it.":
-    "你可以自己點按，或讓 Opensky 來做。",
+  "Click it yourself, or ask MJ to do it.":
+    "你可以自己點按，或讓 MJ 來做。",
   "Before it moves, sends or buys anything, it checks with you.":
     "在移動、傳送或購買任何內容之前，它會先詢問你。",
   "That’s all it takes": "就這麼簡單",
@@ -1853,7 +1853,7 @@ const traditionalChinese = {
   "Try again": "重試",
   "Looking at your screen": "正在查看你的螢幕",
   "Couldn’t find that on your screen.": "在螢幕上找不到它。",
-  "Ask Opensky": "詢問 Opensky",
+  "Ask MJ": "詢問 MJ",
   "Stop listening": "停止聆聽",
   "Settings…": "設定…",
   "Check for updates": "檢查更新",
@@ -2124,7 +2124,7 @@ const traditionalChinese = {
     "已找到 Hyprland 工具。請只使用一台顯示器。",
   "X11 input via xdotool.": "透過 xdotool 在 X11 中輸入。",
   "Install grim to capture your display.": "請安裝 grim 以擷取螢幕畫面。",
-  "Ask Opensky…": "問問 Opensky…",
+  "Ask MJ…": "問問 MJ…",
   Command: "指令",
   Settings: "設定",
   Stop: "停止",

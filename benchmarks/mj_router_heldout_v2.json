@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-19",
+  "router": "MJ (local/search/plan/workspace router)",
+  "dataset": "benchmarks/heldout_set_v2.json (210 frozen unseen phrases)",
+  "note": "Measures whether the local router fires vs escalates to AI; semantic intent accuracy requires matching slot targets too.",
+  "total": 210,
+  "positive_total": 177,
+  "positive_matched": 7,
+  "positive_recall_pct": 4,
+  "negative_total": 33,
+  "negative_false_match": 0,
+  "false_match_pct": 0,
+  "route_p50_ms": 0.09,
+  "route_p95_ms": 1.435,
+  "by_language": {
+    "unknown": {
+      "posTotal": 177,
+      "posHit": 7,
+      "negTotal": 33,
+      "negFalse": 0
+    }
+  }
+}

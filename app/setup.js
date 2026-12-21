@@ -1212,7 +1212,7 @@ const tasks = [
   {
     ask: "How do I make text bigger?",
     text: "Ask how, and it shows you where to click.",
-    done: ["There it is", "Click it yourself, or ask Opensky to do it."],
+    done: ["There it is", "Click it yourself, or ask MJ to do it."],
   },
   {
     ask: "Put my screenshots in a folder",

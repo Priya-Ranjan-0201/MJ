@@ -7,21 +7,32 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; style-src 'self' 'unsafe-inline'"
     />
+    <link rel="stylesheet" href="design-tokens.css" />
     <link rel="stylesheet" href="tokens.css" />
     <link rel="stylesheet" href="label.css" />
+    <link rel="stylesheet" href="mj-palette.css" />
     <style>
       .mark.pointer {
         animation: none;
         position: absolute;
-        filter: drop-shadow(0 2px 4px #38240D88);
+        filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.42));
+        pointer-events: none;
+      }
+      .mark.trail {
+        position: absolute;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--accent-solid);
+        box-shadow: 0 0 0 2px #FFFFFF;
         pointer-events: none;
       }
       .mark.pulse {
         position: absolute;
         box-sizing: border-box;
-        border: 3px solid #C05800;
-        background: #C058002E;
-        box-shadow: 0 0 0 2px #FDFBD4;
+        border: 3px solid var(--accent-solid);
+        background: var(--accent-soft);
+        box-shadow: 0 0 0 2px #FFFFFF, 0 0 18px var(--color-glow);
         border-radius: 50%;
       }
       body {
@@ -29,7 +40,6 @@
         overflow: hidden;
       }
     </style>
-      <link rel="stylesheet" href="mj-palette.css" />
   </head>
   <body>
     <script src="label.js"></script>
