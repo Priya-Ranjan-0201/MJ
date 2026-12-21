@@ -372,6 +372,10 @@ function start(adapter) {
     if (op === "startLoop") return vb.startLoop();
     if (op === "stopLoop") return vb.stopLoop(typeof data?.reason === "string" ? data.reason : "user_stop");
     if (op === "stopSpeaking") return vb.stopSpeaking("user_stop");
+    if (op === "getDebugTrace") return { ok: true, entries: vb.getDebugTrace() };
+    if (op === "clearDebugTrace") return { ok: true, ...vb.clearDebugTrace() };
+    if (op === "setMode" && typeof data?.mode === "string") return vb.setMode(data.mode);
+    if (op === "getMode") return { ok: true, ...vb.getMode() };
     if (op === "normalize" && typeof data?.text === "string" && data.text.length <= 5000)
       return vb.normalize(data.text);
     if (op === "addCustomVocab" && typeof data?.heard === "string" && typeof data?.expected === "string") {

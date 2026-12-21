@@ -34,7 +34,7 @@ test("Phase 33: every app/ui/*.html has strict CSP and zero remote URLs", () => 
   assert.doesNotMatch(tokens, /https?:\/\//i, "tokens.css must not import remote fonts");
 });
 
-test("Phase 33: all 14 UI primitives, 6 screens, 6 orb states, Ctrl+K, and 5-step onboarding exist", () => {
+test("Phase 33: all 15 UI primitives, 7 screens, 6 orb states, Ctrl+K, i18n EN/HI, and 5-step onboarding exist", () => {
   const comp = read("app/ui/components.js");
   for (const name of [
     "Button",
@@ -48,6 +48,7 @@ test("Phase 33: all 14 UI primitives, 6 screens, 6 orb states, Ctrl+K, and 5-ste
     "Tooltip",
     "Waveform",
     "Orb",
+    "Stepper",
     "Skeleton",
     "Kbd",
     "Badge",
@@ -56,10 +57,10 @@ test("Phase 33: all 14 UI primitives, 6 screens, 6 orb states, Ctrl+K, and 5-ste
   }
 
   const appJs = read("app/ui/app.js");
-  for (const fn of ["viewHome", "viewVoice", "viewTasks", "viewConnections", "viewHistory", "viewSettings"]) {
+  for (const fn of ["viewHome", "viewVoice", "viewTasks", "viewConnections", "viewHistory", "viewDebug", "viewSettings"]) {
     assert.match(appJs, new RegExp(`function ${fn}\\(`), `missing view ${fn}`);
   }
-  for (const hook of ["setTab", "setTheme", "openPalette", "closePalette", "showOnboarding", "setOnboardingStep", "setOrbState"]) {
+  for (const hook of ["setTab", "setTheme", "setLanguage", "openPalette", "closePalette", "showOnboarding", "setOnboardingStep", "setOrbState"]) {
     assert.match(appJs, new RegExp(`\\b${hook}\\b`), `missing __mjUI hook ${hook}`);
   }
 
@@ -67,4 +68,20 @@ test("Phase 33: all 14 UI primitives, 6 screens, 6 orb states, Ctrl+K, and 5-ste
   for (const st of ["idle", "listening", "thinking", "acting", "confirming", "error"]) {
     assert.match(orbJs, new RegExp(`"${st}"`), `missing orb state ${st}`);
   }
+
+  const enWin = {};
+  new Function("window", read("app/ui/i18n-en.js"))(enWin);
+  new Function("window", read("app/ui/i18n-hi.js"))(enWin);
+  const enKeys = Object.keys(enWin.MJI18N?.en || {}).sort();
+  const hiKeys = Object.keys(enWin.MJI18N?.hi || {}).sort();
+  assert.ok(enKeys.length >= 25, "expected rich EN i18n dictionary");
+  assert.deepEqual(hiKeys, enKeys, "EN and HI i18n dictionaries must have identical keys");
+
+  // Phase C UI parity checks: halt recovery (C5), speed/mouse (C6), usage transparency (C9).
+  assert.match(appJs, /pausedAfterStop/);
+  assert.match(appJs, /continue, undo, or cancel\?/i);
+  assert.match(appJs, /Speed mode/);
+  assert.match(appJs, /Mouse speed/);
+  assert.match(appJs, /getUsageSummary/);
+  assert.match(appJs, /Session usage/);
 });

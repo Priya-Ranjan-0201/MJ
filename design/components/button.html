@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Button — MJ — Chocolate Truffle &amp; Gold</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../tailwind.config.js"></script>
+</head>
+<body class="p-8 max-w-5xl mx-auto bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body">
+
+  <header class="mb-12">
+    <h1 class="font-headline text-headline-lg mb-2" data-design-text-token="headline-lg">Button</h1>
+    <p class="text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">
+      Tactile action triggers styled in Chocolate Truffle &amp; Gold with rounded 14px pill/squircle geometry.
+    </p>
+  </header>
+
+  <section class="mb-12">
+    <h2 class="font-headline text-headline-md mb-2" data-design-text-token="headline-md">primary</h2>
+    <p class="text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mb-6" data-design-text-token="body-sm">
+      Use for the single highest-emphasis action on a surface (e.g., Run Task, Save Settings, Next Step).
+    </p>
+    <div class="flex flex-wrap items-center gap-4">
+      <!-- COMPONENT: button-primary -->
+      <button
+        data-component-id="button-primary"
+        data-component-type="button"
+        data-component-variant="primary"
+        type="button"
+        class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded-DEFAULT bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg shadow-sm hover:opacity-90 active:scale-[0.98] transition-transform duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-luminous"
+      >
+        <span data-design-text-token="label-lg">Run Action</span>
+      </button>
+
+      <!-- COMPONENT: button-secondary -->
+      <button
+        data-component-id="button-secondary"
+        data-component-type="button"
+        data-component-variant="secondary"
+        type="button"
+        class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded-DEFAULT bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-lg hover:opacity-90 active:scale-[0.98] transition-transform duration-state-change ease-state-change"
+      >
+        <span data-design-text-token="label-lg">Preview Plan</span>
+      </button>
+
+      <!-- COMPONENT: button-destructive -->
+      <button
+        data-component-id="button-destructive"
+        data-component-type="button"
+        data-component-variant="destructive"
+        type="button"
+        class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded-DEFAULT bg-error text-on-error font-label text-label-lg hover:opacity-90 active:scale-[0.98] transition-transform duration-state-change ease-state-change"
+      >
+        <span data-design-text-token="label-lg">Stop Task</span>
+      </button>
+
+      <!-- COMPONENT: button-primary-disabled -->
+      <button
+        data-component-id="button-primary-disabled"
+        data-component-type="button"
+        data-component-variant="primary"
+        type="button"
+        disabled
+        class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded-DEFAULT bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg opacity-40 cursor-not-allowed"
+      >
+        <span data-design-text-token="label-lg">Disabled</span>
+      </button>
+    </div>
+  </section>
+
+  <section class="mb-12">
+    <h2 class="font-headline text-headline-md mb-2" data-design-text-token="headline-md">icon</h2>
+    <p class="text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mb-6" data-design-text-token="body-sm">
+      Compact icon-only controls for window chrome, modal close buttons, and inline row actions.
+    </p>
+    <div class="flex flex-wrap items-center gap-4">
+      <!-- COMPONENT: button-icon -->
+      <button
+        data-component-id="button-icon"
+        data-component-type="button"
+        data-component-variant="icon"
+        type="button"
+        aria-label="Close dialog"
+        class="inline-flex items-center justify-center w-9 h-9 rounded-DEFAULT bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high transition-colors duration-state-change ease-state-change"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+        </svg>
+      </button>
+    </div>
+  </section>
+
+  <section class="mb-12">
+    <h2 class="font-headline text-headline-md mb-2" data-design-text-token="headline-md">with-icon</h2>
+    <p class="text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mb-6" data-design-text-token="body-sm">
+      Text button with a leading inline SVG icon to reinforce action meaning.
+    </p>
+    <div class="flex flex-wrap items-center gap-4">
+      <!-- COMPONENT: button-with-icon -->
+      <button
+        data-component-id="button-with-icon"
+        data-component-type="button"
+        data-component-variant="with-icon"
+        type="button"
+        class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-2.5 rounded-DEFAULT bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg hover:opacity-90 active:scale-[0.98] transition-transform duration-state-change ease-state-change"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/>
+        </svg>
+        <span data-design-text-token="label-lg">Test Mic</span>
+      </button>
+    </div>
+  </section>
+
+</body>
+</html>

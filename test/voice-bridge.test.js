@@ -4,7 +4,11 @@ const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const path = require("node:path");
 
-const { createVoiceBridge } = require("../app/voice/bridge");
+const {
+  ALLOWED_STOP_REASONS,
+  VALID_VOICE_MODES,
+  createVoiceBridge,
+} = require("../app/voice/bridge");
 const { findLocalStt } = require("../app/voice/stt-engine");
 const { createDeviceAdapter } = require("../app/voice/mic-pipeline");
 const { SttEngine } = require("../app/voice/stt-engine");
@@ -292,4 +296,107 @@ test("createVoiceBridge stopLoop() and stopSpeaking() finish in < 200 ms even wi
 
   const ttsRes = await speakingPromise;
   assert.equal(ttsRes.cancelled, true);
+});
+
+test("Phase B5: active voice session blocks unauthorized stop reasons", () => {
+  const stopReasons = [];
+  const emitted = [];
+  const bridge = createVoiceBridge({
+    emit: (ch, payload) => emitted.push({ ch, payload }),
+    onStop: (reason) => stopReasons.push(reason),
+  });
+
+  assert.ok(ALLOWED_STOP_REASONS.has("user_stop"));
+  assert.ok(ALLOWED_STOP_REASONS.has("timeout"));
+  assert.ok(ALLOWED_STOP_REASONS.has("wake_disabled"));
+  assert.ok(ALLOWED_STOP_REASONS.has("kill_phrase"));
+
+  bridge.startLoop();
+  for (const stray of ["blur", "render_tick", "panel_switch", "unexpected_cleanup"]) {
+    const res = bridge.stopLoop(stray);
+    assert.equal(res.stopped, false, `stray reason ${stray} must not stop active session`);
+    assert.equal(res.blocked, true);
+    assert.equal(bridge.getState().running, true);
+    assert.equal(bridge.getState().state, "listening");
+  }
+  assert.deepEqual(stopReasons, []);
+  assert.equal(emitted.filter((e) => e.ch === "voice:stop-blocked").length, 4);
+
+  const okStop = bridge.stopLoop("timeout");
+  assert.equal(okStop.stopped, true);
+  assert.equal(bridge.getState().running, false);
+  assert.deepEqual(stopReasons, ["timeout"]);
+});
+
+test("Phase B1/B4/B6: debug trace, never-drop outcomes, and continuous 8 s mode", async () => {
+  const emitted = [];
+  let modeReply = { matched: false };
+  let nextTranscript = { text: "", confidence: 0 };
+
+  const tts = new TtsController({
+    voices: [{ name: "Heera", lang: "en-IN" }],
+    synthesizeFn: async () => {},
+  });
+  const bridge = createVoiceBridge({
+    emit: (ch, payload) => emitted.push({ ch, payload }),
+    executeCommand: async () => modeReply,
+    sttEngine: new SttEngine({ transcribeFn: async () => nextTranscript }),
+    ttsController: tts,
+  });
+
+  assert.ok(VALID_VOICE_MODES.includes("continuous"));
+  assert.equal(bridge.setMode("invalid_mode").ok, false);
+  assert.equal(bridge.setMode("continuous").ok, true);
+  bridge.startLoop();
+
+  const say = async () => {
+    const noise = makeConstant(16000, 20, 0.002);
+    const speech = makeSine(16000, 20, 440, 0.25);
+    for (let i = 0; i < 6; i++) await bridge.processPcm(speech);
+    let last = null;
+    for (let i = 0; i < 35; i++) {
+      const r = await bridge.processPcm(noise);
+      if (r.utteranceResult) last = r.utteranceResult;
+    }
+    return last;
+  };
+
+  // B4: empty transcript -> heard_nothing outcome
+  const emptyRes = await say();
+  assert.equal(emptyRes.ok, false);
+  assert.equal(emptyRes.outcome.kind, "heard_nothing");
+  assert.equal(emptyRes.outcome.retryable, true);
+  assert.ok(emptyRes.outcome.spokenReply.length > 0);
+
+  // B4: unmatched command -> did_not_understand outcome
+  nextTranscript = { text: "launch quantum toaster", confidence: 0.91 };
+  modeReply = { matched: false };
+  const unmatchedRes = await say();
+  assert.equal(unmatchedRes.ok, false);
+  assert.equal(unmatchedRes.outcome.kind, "did_not_understand");
+
+  // B4: failed command -> action_failed outcome
+  nextTranscript = { text: "open chrome", confidence: 0.94 };
+  modeReply = { ok: false, error: "app_not_found" };
+  const failRes = await say();
+  assert.equal(failRes.ok, false);
+  assert.equal(failRes.outcome.kind, "action_failed");
+
+  // B6: continuous mode stays open 8 s after TTS reply
+  await bridge.speak("Done.", "en");
+  const m = bridge.getMode();
+  assert.equal(m.mode, "continuous");
+  assert.equal(m.inContinuousWindow, true);
+  assert.ok(m.continuousUntil >= Date.now() + 6000);
+
+  // B1: structured timestamped debug trace captures stages
+  const trace = bridge.getDebugTrace();
+  const stages = new Set(trace.map((e) => e.stage));
+  assert.ok(stages.has("mic"));
+  assert.ok(stages.has("vad_start"));
+  assert.ok(stages.has("vad_end"));
+  assert.ok(stages.has("stt"));
+  assert.ok(stages.has("outcome"));
+  assert.equal(bridge.clearDebugTrace().cleared, true);
+  assert.equal(bridge.getDebugTrace().length, 0);
 });

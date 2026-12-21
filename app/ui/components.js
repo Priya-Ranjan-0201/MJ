@@ -223,6 +223,23 @@
     }, 3400);
   }
 
+  const Stepper = ({ steps = [], id } = {}) =>
+    el("div", { id, class: "mj-stepper", role: "list" }, steps.map((s, idx) =>
+      el("div", {
+        class: `mj-step${s.status === "done" ? " is-done" : s.status === "active" ? " is-active" : s.status === "error" ? " is-error" : ""}`,
+        role: "listitem",
+      }, [
+        el("div", {
+          class: "mj-step-node",
+          html: s.status === "done" ? icon("check", 14) : String(idx + 1),
+        }),
+        el("div", { class: "mj-step-body" }, [
+          el("b", { text: s.title }),
+          s.detail ? el("small", { text: s.detail }) : null,
+        ]),
+      ]),
+    ));
+
   window.MJUI = {
     el,
     Button,
@@ -236,6 +253,7 @@
     Tooltip,
     Waveform,
     Orb,
+    Stepper,
     Skeleton,
     Kbd,
     Badge,

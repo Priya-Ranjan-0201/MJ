@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stepper — MJ — Chocolate Truffle &amp; Gold</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../tailwind.config.js"></script>
+</head>
+<body class="p-8 max-w-5xl mx-auto bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body">
+
+  <header class="mb-12">
+    <h1 class="font-headline text-headline-lg mb-2" data-design-text-token="headline-lg">Stepper</h1>
+    <p class="text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">
+      Discrete numeric stepper for text scale, step limits, and audio thresholds.
+    </p>
+  </header>
+
+  <section class="mb-12">
+    <h2 class="font-headline text-headline-md mb-2" data-design-text-token="headline-md">standard</h2>
+    <p class="text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mb-6" data-design-text-token="body-sm">
+      Standard bounded numeric stepper.
+    </p>
+    <div class="flex flex-wrap items-center gap-4">
+      <!-- COMPONENT: stepper-standard -->
+      <div
+        role="group"
+        aria-labelledby="stp-standard-01-label"
+        data-component-id="stepper-standard"
+        data-component-type="stepper"
+        data-component-variant="standard"
+        class="inline-flex items-center gap-gutter-sm p-1.5 rounded-DEFAULT bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant"
+      >
+        <span id="stp-standard-01-label" class="px-gutter-sm font-label text-label-lg" data-design-text-token="label-lg">Text Size</span>
+        <button type="button" aria-label="Decrease value" disabled class="w-8 h-8 rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface flex items-center justify-center opacity-40">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14"/></svg>
+        </button>
+        <input
+          type="number"
+          inputmode="numeric"
+          min="12"
+          max="20"
+          step="1"
+          value="14"
+          aria-label="Text Size"
+          class="w-12 text-center bg-transparent border-0 font-mono text-mono-sm tabular-nums focus:ring-0"
+        />
+        <button type="button" aria-label="Increase value" class="w-8 h-8 rounded-sm bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface flex items-center justify-center hover:opacity-90">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+</body>
+</html>

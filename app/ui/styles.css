@@ -140,10 +140,25 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 .mj-nav-item:hover { background: var(--bg-hover); color: var(--fg); }
 .mj-nav-item.is-active {
-  background: var(--accent-soft);
-  border-color: var(--accent-border);
-  color: var(--accent-text);
+  background: #E8C15A;
+  border-color: #E8C15A;
+  color: #281A09;
   font-weight: 600;
+  box-shadow: 0 4px 14px rgba(212, 160, 62, 0.28);
+}
+:root[data-theme="light"] .mj-nav-item.is-active {
+  background: #C05800;
+  border-color: #C05800;
+  color: #FDFBD4;
+  box-shadow: 0 4px 12px rgba(192, 88, 0, 0.22);
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]):not([data-theme="high-contrast"]) .mj-nav-item.is-active {
+    background: #C05800;
+    border-color: #C05800;
+    color: #FDFBD4;
+    box-shadow: 0 4px 12px rgba(192, 88, 0, 0.22);
+  }
 }
 .mj-nav-ic { display: grid; place-items: center; flex: none; }
 .mj-nav-label { flex: 1; }
@@ -192,6 +207,45 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .mj-stack { display: flex; flex-direction: column; gap: 12px; }
 .mj-grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
 .mj-grid-5 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+
+.mj-step.is-error .mj-step-node { background: var(--err-soft); border-color: var(--err); color: var(--err); }
+.mj-lang-pill {
+  padding: 3px 8px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.mj-diag-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.mj-diag-row:last-child { border-bottom: 0; padding-bottom: 0; }
+.mj-diag-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.mj-diag-copy b { font-size: var(--fs-sm); }
+.mj-diag-copy small { font-size: var(--fs-xs); color: var(--fg-2); }
+.mj-dbg-list { display: flex; flex-direction: column; gap: 6px; font-family: var(--font-mono); font-size: var(--fs-xs); }
+.mj-dbg-row {
+  display: grid;
+  grid-template-columns: 76px 110px 1fr auto;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 10px;
+  border-radius: var(--r-sm);
+  background: var(--bg-well);
+  border: 1px solid var(--line);
+}
+.mj-dbg-time { color: var(--fg-3); }
+.mj-dbg-stage { color: var(--accent-text); font-weight: 600; }
+.mj-dbg-msg { color: var(--fg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mj-dbg-meta { color: var(--fg-2); }
 
 /* ── Bottom Status Strip ────────────────────────────────────────────────── */
 .mj-statusbar {

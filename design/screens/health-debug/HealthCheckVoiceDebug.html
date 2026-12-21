@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MJ — Health Check &amp; Voice Debug</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../tailwind.config.js"></script>
+  <style>
+    [hidden] { display: none !important; }
+    .mica-shell-dark {
+      background: radial-gradient(1200px 700px at 72% 28%, rgba(192, 88, 0, 0.16), transparent 60%), #281A09;
+    }
+    .glass-sidebar { backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); }
+    .mj-logo-dark {
+      background: conic-gradient(from 210deg at 50% 50%, #E8C15A, #C05800, #713600, #D4A03E, #E8C15A);
+      box-shadow: inset 0 0 0 2px rgba(253, 251, 212, 0.25);
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-dark-surface text-dark-on-surface font-body antialiased">
+  <div class="min-h-screen w-full mica-shell-dark flex flex-col justify-between overflow-hidden">
+
+    <header class="h-11 px-gutter-md flex items-center justify-between border-b border-dark-outline-variant/50 bg-dark-surface-container/60 glass-sidebar shrink-0">
+      <div class="flex items-center gap-gutter-sm">
+        <div class="w-6 h-6 rounded-full mj-logo-dark flex items-center justify-center" aria-hidden="true"><span class="w-2.5 h-2.5 rounded-full bg-cocoa-deep/90 border border-gold-luminous/80"></span></div>
+        <span class="font-title text-title-md tracking-tight" data-design-text-token="title-md">MJ</span>
+        <span class="px-2 py-0.5 rounded-full bg-dark-surface-container-high text-dark-on-surface-variant font-label text-label-sm border border-dark-outline-variant/50" data-design-text-token="label-sm">Health &amp; Debug</span>
+      </div>
+      <button type="button" class="flex items-center justify-between gap-gutter-xl px-gutter-md py-1 rounded-full bg-dark-surface-container-lowest/70 border border-dark-outline-variant/60 min-w-80">
+        <span class="flex items-center gap-gutter-sm text-dark-on-surface-variant"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span class="font-body text-body-sm" data-design-text-token="body-sm">Search diagnostics or logs</span></span>
+        <kbd class="px-1.5 py-0.5 rounded-sm bg-dark-surface-container-high text-dark-on-surface font-mono text-mono-sm" data-design-text-token="mono-sm">Ctrl+K</kbd>
+      </button>
+      <div class="flex items-center gap-1" aria-label="Window controls">
+        <button type="button" aria-label="Minimize" class="w-8 h-7 rounded-sm flex items-center justify-center text-dark-on-surface-variant hover:bg-dark-surface-container-high"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/></svg></button>
+        <button type="button" aria-label="Maximize" class="w-8 h-7 rounded-sm flex items-center justify-center text-dark-on-surface-variant hover:bg-dark-surface-container-high"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/></svg></button>
+        <button type="button" aria-label="Close" class="w-8 h-7 rounded-sm flex items-center justify-center text-dark-on-surface-variant hover:bg-error hover:text-on-error"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+      </div>
+    </header>
+
+    <main class="flex-1 p-page-margin grid grid-cols-12 gap-gutter-lg overflow-y-auto">
+      <!-- Left 6 cols: 9 Diagnostic Rows -->
+      <section class="col-span-6 flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between">
+          <h1 class="font-headline text-headline-lg" data-design-text-token="headline-lg">System Health Check</h1>
+          <button type="button" class="px-3 py-1.5 rounded-DEFAULT bg-dark-primary text-dark-on-primary font-label text-label-lg" data-design-text-token="label-lg">Run All Checks</button>
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <div class="p-2.5 rounded-DEFAULT bg-dark-surface-container/90 border border-dark-outline-variant flex items-center justify-between">
+            <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-success"></span><span class="font-title text-title-md" data-design-text-token="title-md">Microphone</span><span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Realtek Array · 48 kHz</span></div>
+            <button type="button" class="px-2.5 py-1 rounded-sm bg-dark-surface-container-high font-label text-label-sm" data-design-text-token="label-sm">Test</button>
+          </div>
+          <div class="p-2.5 rounded-DEFAULT bg-dark-surface-container/90 border border-dark-outline-variant flex items-center justify-between">
+            <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-success"></span><span class="font-title text-title-md" data-design-text-token="title-md">Permissions</span><span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">UIA &amp; Mic granted</span></div>
+            <span class="px-2 py-0.5 rounded-full bg-success text-on-success font-label text-label-sm" data-design-text-token="label-sm">OK</span>
+          </div>
+          <div class="p-2.5 rounded-DEFAULT bg-dark-surface-container/90 border border-dark-outline-variant flex items-center justify-between">
+            <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-success"></span><span class="font-title text-title-md" data-design-text-token="title-md">Ollama</span><span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Running on 127.0.0.1:11434</span></div>
+            <button type="button" class="px-2.5 py-1 rounded-sm bg-dark-surface-container-high font-label text-label-sm" data-design-text-token="label-sm">Restart</button>
+          </div>
+          <div class="p-2.5 rounded-DEFAULT bg-dark-surface-container/90 border border-dark-outline-variant flex items-center justify-between">
+            <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-success"></span><span class="font-title text-title-md" data-design-text-token="title-md">Models</span><span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">qwen2.5:7b loaded</span></div>
+            <button type="button" class="px-2.5 py-1 rounded-sm bg-dark-surface-container-high font-label text-label-sm" data-design-text-token="label-sm">Verify</button>
+          </div>
+          <div class="p-2.5 rounded-DEFAULT bg-dark-surface-container/90 border border-dark-outline-variant flex items-center justify-between">
+            <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-warning"></span><span class="font-title text-title-md" data-design-text-token="title-md">GPU</span><span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">CUDA driver outdated; using CPU fallback</span></div>
+            <button type="button" class="px-2.5 py-1 rounded-sm bg-dark-primary text-dark-on-primary font-label text-label-sm" data-design-text-token="label-sm">Enable CUDA</button>
+          </div>
+          <div class="p-2.5 rounded-DEFAULT bg-dark-surface-container/90 border border-dark-outline-variant flex items-center justify-between">
+            <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-success"></span><span class="font-title text-title-md" data-design-text-token="title-md">STT faster-whisper</span><span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">small-int8 ready</span></div>
+            <span class="px-2 py-0.5 rounded-full bg-success text-on-success font-label text-label-sm" data-design-text-token="label-sm">OK</span>
+          </div>
+          <div class="p-2.5 rounded-DEFAULT bg-dark-surface-container/90 border border-dark-outline-variant flex items-center justify-between">
+            <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-success"></span><span class="font-title text-title-md" data-design-text-token="title-md">TTS</span><span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Piper EN/HI voices cached</span></div>
+            <button type="button" class="px-2.5 py-1 rounded-sm bg-dark-surface-container-high font-label text-label-sm" data-design-text-token="label-sm">Speak Test</button>
+          </div>
+          <div class="p-2.5 rounded-DEFAULT bg-dark-surface-container/90 border border-dark-outline-variant flex items-center justify-between">
+            <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-success"></span><span class="font-title text-title-md" data-design-text-token="title-md">Network</span><span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Local-only mode active</span></div>
+            <span class="px-2 py-0.5 rounded-full bg-success text-on-success font-label text-label-sm" data-design-text-token="label-sm">Private</span>
+          </div>
+          <div class="p-2.5 rounded-DEFAULT bg-dark-surface-container/90 border border-dark-outline-variant flex items-center justify-between">
+            <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-success"></span><span class="font-title text-title-md" data-design-text-token="title-md">Disk</span><span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">48.2 GB free on C:\</span></div>
+            <button type="button" class="px-2.5 py-1 rounded-sm bg-dark-surface-container-high font-label text-label-sm" data-design-text-token="label-sm">Clear Cache</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right 6 cols: Timestamped Voice Pipeline Debug Timeline -->
+      <section class="col-span-6 flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between">
+          <h2 class="font-headline text-headline-lg" data-design-text-token="headline-lg">Voice Pipeline Debug Timeline</h2>
+          <button type="button" class="px-3 py-1.5 rounded-DEFAULT bg-dark-surface-container-high border border-dark-outline-variant font-label text-label-lg" data-design-text-token="label-lg">Copy Log</button>
+        </div>
+
+        <div class="flex-1 p-gutter-md rounded-md bg-dark-surface-container-lowest/90 border border-dark-outline-variant font-mono text-mono-sm flex flex-col gap-2 overflow-y-auto">
+          <div class="flex gap-3"><span class="text-dark-on-surface-variant tabular-nums">12:26:01.104</span><span class="text-gold-luminous w-28 shrink-0">MIC LEVEL</span><span>-14.2 dBFS peak (SNR +24 dB)</span></div>
+          <div class="flex gap-3"><span class="text-dark-on-surface-variant tabular-nums">12:26:01.140</span><span class="text-gold-luminous w-28 shrink-0">VAD START</span><span>Silero VAD speech probability 0.94</span></div>
+          <div class="flex gap-3"><span class="text-dark-on-surface-variant tabular-nums">12:26:03.420</span><span class="text-gold-luminous w-28 shrink-0">VAD END</span><span>Trailing silence 420 ms</span></div>
+          <div class="flex gap-3"><span class="text-dark-on-surface-variant tabular-nums">12:26:03.425</span><span class="text-dark-secondary w-28 shrink-0">AUDIO LEN</span><span>2.28s (36,480 samples @ 16kHz)</span></div>
+          <div class="flex gap-3"><span class="text-dark-on-surface-variant tabular-nums">12:26:03.710</span><span class="text-gold-luminous w-28 shrink-0">STT TEXT</span><span>"Zoho Books mein GST report export karo"</span></div>
+          <div class="flex gap-3"><span class="text-dark-on-surface-variant tabular-nums">12:26:03.712</span><span class="text-dark-secondary w-28 shrink-0">LANGUAGE</span><span>Hinglish (hi-Latn / en-IN)</span></div>
+          <div class="flex gap-3"><span class="text-dark-on-surface-variant tabular-nums">12:26:03.715</span><span class="text-gold-luminous w-28 shrink-0">CONFIDENCE</span><span>0.96 (avg logprob -0.14)</span></div>
+          <div class="flex gap-3"><span class="text-dark-on-surface-variant tabular-nums">12:26:03.890</span><span class="text-gold-luminous w-28 shrink-0">ROUTER</span><span>Local Ollama (qwen2.5:7b) · Act mode</span></div>
+          <div class="flex gap-3"><span class="text-dark-on-surface-variant tabular-nums">12:26:04.120</span><span class="text-dark-secondary w-28 shrink-0">TOOL CALL</span><span>uia.click(app="Zoho Books", name="Export")</span></div>
+          <div class="flex gap-3"><span class="text-dark-on-surface-variant tabular-nums">12:26:04.480</span><span class="text-gold-luminous w-28 shrink-0">RESULT</span><span>success · Q4_GST_Report.pdf saved</span></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="h-8 px-gutter-md flex items-center justify-between border-t border-dark-outline-variant/50 bg-dark-surface-container/80 glass-sidebar shrink-0">
+      <div class="flex items-center gap-gutter-lg">
+        <span class="inline-flex items-center gap-1.5 font-label text-label-sm" data-design-text-token="label-sm"><span class="w-2 h-2 rounded-full bg-success"></span> Mic Ready · Realtek Array</span>
+        <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">Model: qwen2.5:7b</span>
+        <span class="font-label text-label-sm text-dark-on-surface-variant" data-design-text-token="label-sm">Privacy: Local-only</span>
+      </div>
+      <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">8/9 checks passing</span>
+    </footer>
+  </div>
+</body>
+</html>

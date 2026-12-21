@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MJ — Floating Orb &amp; Expanded Glass Command Bar (640x420)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../tailwind.config.js"></script>
+  <style>
+    .showcase-bg {
+      background: radial-gradient(600px 360px at 30% 25%, rgba(192, 88, 0, 0.22), transparent 60%),
+                  #281A09;
+    }
+    .glass-bar {
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+    .orb-mini {
+      background: radial-gradient(circle at 35% 30%, #FDFBD4 0%, #E8C15A 35%, #C05800 85%, #713600 100%);
+      box-shadow: 0 0 18px rgba(232, 193, 90, 0.45);
+    }
+  </style>
+</head>
+<body class="w-[640px] h-[420px] overflow-hidden showcase-bg text-dark-on-surface font-body p-4 flex flex-col justify-between">
+
+  <!-- Top Row: Compact Floating Orb + Header -->
+  <div class="flex items-center justify-between gap-4">
+    <div class="flex items-center gap-3">
+      <div class="w-12 h-12 rounded-full orb-mini flex items-center justify-center border border-gold-luminous/60" title="Compact Floating Orb">
+        <svg class="w-5 h-5 text-cocoa-deep" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+      </div>
+      <div>
+        <h1 class="font-title text-title-md" data-design-text-token="title-md">Floating Orb &amp; Glass Command Bar</h1>
+        <p class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">All 6 live agent states</p>
+      </div>
+    </div>
+    <span class="px-2.5 py-0.5 rounded-full bg-dark-surface-container border border-dark-outline-variant font-mono text-mono-sm" data-design-text-token="mono-sm">Alt+Space</span>
+  </div>
+
+  <!-- 6 States Stack -->
+  <div class="flex flex-col gap-2">
+    <!-- 1. Idle -->
+    <div class="px-3 py-2 rounded-lg bg-dark-surface-container/80 glass-bar border border-dark-outline-variant flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <span class="w-5 h-5 rounded-full orb-mini shrink-0"></span>
+        <span class="font-label text-label-sm text-dark-on-surface-variant w-16" data-design-text-token="label-sm">Idle</span>
+        <span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Hold Space or say "Hey MJ"...</span>
+      </div>
+      <kbd class="px-1.5 py-0.5 rounded-sm bg-dark-surface-container-lowest font-mono text-mono-sm" data-design-text-token="mono-sm">EN · HI</kbd>
+    </div>
+
+    <!-- 2. Listening -->
+    <div class="px-3 py-2 rounded-lg bg-dark-surface-container/90 glass-bar border border-gold-luminous flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <span class="w-5 h-5 rounded-full orb-mini shrink-0 ring-2 ring-gold-luminous/50"></span>
+        <span class="font-label text-label-sm text-gold-luminous w-16" data-design-text-token="label-sm">Listening</span>
+        <span class="font-body text-body-sm text-dark-on-surface" data-design-text-token="body-sm">"Outlook khol ke Riya ko mail bhejo"</span>
+      </div>
+      <span class="font-mono text-mono-sm text-gold-luminous" data-design-text-token="mono-sm">VAD ●</span>
+    </div>
+
+    <!-- 3. Thinking -->
+    <div class="px-3 py-2 rounded-lg bg-dark-surface-container/85 glass-bar border border-gold-accent/60 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <span class="w-5 h-5 rounded-full bg-gold-accent shrink-0"></span>
+        <span class="font-label text-label-sm text-gold-accent w-16" data-design-text-token="label-sm">Thinking</span>
+        <span class="font-body text-body-sm text-dark-on-surface" data-design-text-token="body-sm">Planning 3 UIA steps with qwen2.5:7b...</span>
+      </div>
+      <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">0.4s</span>
+    </div>
+
+    <!-- 4. Acting -->
+    <div class="px-3 py-2 rounded-lg bg-dark-surface-container/90 glass-bar border border-burnt-orange flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <span class="w-5 h-5 rounded-full bg-burnt-orange shrink-0"></span>
+        <span class="font-label text-label-sm text-dark-secondary w-16" data-design-text-token="label-sm">Acting</span>
+        <span class="font-body text-body-sm text-dark-on-surface" data-design-text-token="body-sm">Step 2/3 · Clicking Compose in Outlook</span>
+      </div>
+      <button type="button" class="px-2 py-0.5 rounded-sm bg-error text-on-error font-label text-label-sm" data-design-text-token="label-sm">Stop</button>
+    </div>
+
+    <!-- 5. Confirming -->
+    <div class="px-3 py-2 rounded-lg bg-dark-surface-container/95 glass-bar border border-gold-luminous flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <span class="w-5 h-5 rounded-full bg-warning shrink-0"></span>
+        <span class="font-label text-label-sm text-gold-luminous w-16" data-design-text-token="label-sm">Confirm</span>
+        <span class="font-body text-body-sm text-dark-on-surface" data-design-text-token="body-sm">Send email to riya@studio.in?</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button type="button" class="px-2.5 py-0.5 rounded-sm bg-dark-primary text-dark-on-primary font-label text-label-sm" data-design-text-token="label-sm">Allow</button>
+        <button type="button" class="px-2 py-0.5 rounded-sm bg-dark-surface-container-high font-label text-label-sm" data-design-text-token="label-sm">Cancel</button>
+      </div>
+    </div>
+
+    <!-- 6. Error -->
+    <div class="px-3 py-2 rounded-lg bg-dark-surface-container/95 glass-bar border border-error flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <span class="w-5 h-5 rounded-full bg-error shrink-0"></span>
+        <span class="font-label text-label-sm text-error w-16" data-design-text-token="label-sm">Error</span>
+        <span class="font-body text-body-sm text-dark-on-surface" data-design-text-token="body-sm">Ollama offline — start local runtime</span>
+      </div>
+      <button type="button" class="px-2.5 py-0.5 rounded-sm bg-dark-surface-container-high border border-dark-outline-variant font-label text-label-sm" data-design-text-token="label-sm">Retry</button>
+    </div>
+  </div>
+
+</body>
+</html>

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Toggle — MJ — Chocolate Truffle &amp; Gold</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../tailwind.config.js"></script>
+</head>
+<body class="p-8 max-w-5xl mx-auto bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body">
+
+  <header class="mb-12">
+    <h1 class="font-headline text-headline-lg mb-2" data-design-text-token="headline-lg">Toggle (iOS-style)</h1>
+    <p class="text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">
+      Pill-shaped binary switches inspired by iOS 18, using luminous gold when active and warm cocoa track when off.
+    </p>
+  </header>
+
+  <section class="mb-12">
+    <h2 class="font-headline text-headline-md mb-2" data-design-text-token="headline-md">standard</h2>
+    <p class="text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mb-6" data-design-text-token="body-sm">
+      Standalone iOS-style toggle in Off and On states.
+    </p>
+    <div class="flex flex-wrap items-center gap-6">
+      <!-- COMPONENT: toggle-standard -->
+      <button data-component-id="toggle-standard" data-component-type="toggle" data-component-variant="standard"
+              type="button"
+              role="switch"
+              aria-checked="false"
+              aria-label="PowerShell fallback"
+              class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-high dark:bg-dark-surface-container-high p-0.5 transition-colors duration-state-change ease-state-change">
+        <span class="pointer-events-none inline-block h-5 w-5 translate-x-0 rounded-full bg-light-on-surface-variant dark:bg-dark-on-surface-variant shadow-sm transition-transform duration-state-change ease-state-change"></span>
+      </button>
+
+      <!-- COMPONENT: toggle-standard-on -->
+      <button data-component-id="toggle-standard-on" data-component-type="toggle" data-component-variant="standard"
+              type="button"
+              role="switch"
+              aria-checked="true"
+              aria-label="Local STT active"
+              class="relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full bg-light-primary dark:bg-dark-primary p-0.5 transition-colors duration-state-change ease-state-change">
+        <span class="pointer-events-none inline-block h-5 w-5 translate-x-5 rounded-full bg-light-on-primary dark:bg-dark-on-primary shadow-sm transition-transform duration-state-change ease-state-change"></span>
+      </button>
+    </div>
+  </section>
+
+  <section class="mb-12">
+    <h2 class="font-headline text-headline-md mb-2" data-design-text-token="headline-md">with-label</h2>
+    <p class="text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mb-6" data-design-text-token="body-sm">
+      Inline setting row with concise label and right-aligned switch.
+    </p>
+    <div class="flex flex-wrap items-center gap-4">
+      <!-- COMPONENT: toggle-label -->
+      <label data-component-id="toggle-label" data-component-type="toggle" data-component-variant="with-label"
+             class="flex items-center justify-between gap-gutter-lg w-80 p-gutter-md rounded-DEFAULT bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant cursor-pointer">
+        <span class="font-body text-body-md" data-design-text-token="body-md">Wake word ("Hey MJ")</span>
+        <button type="button"
+                role="switch"
+                aria-checked="true"
+                class="relative inline-flex h-6 w-11 shrink-0 items-center rounded-full bg-light-primary dark:bg-dark-primary p-0.5 transition-colors duration-state-change ease-state-change">
+          <span class="pointer-events-none inline-block h-5 w-5 translate-x-5 rounded-full bg-light-on-primary dark:bg-dark-on-primary shadow-sm"></span>
+        </button>
+      </label>
+    </div>
+  </section>
+
+  <section class="mb-12">
+    <h2 class="font-headline text-headline-md mb-2" data-design-text-token="headline-md">with-description</h2>
+    <p class="text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant mb-6" data-design-text-token="body-sm">
+      Grouped settings row with explanatory helper text.
+    </p>
+    <div class="flex flex-wrap items-center gap-4">
+      <!-- COMPONENT: toggle-description -->
+      <label data-component-id="toggle-description" data-component-type="toggle" data-component-variant="with-description"
+             class="flex items-center justify-between gap-gutter-lg w-full max-w-lg p-gutter-md rounded-DEFAULT bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant cursor-pointer">
+        <div class="flex flex-col gap-0.5">
+          <span class="font-title text-title-md" data-design-text-token="title-md">Legacy PowerShell fallback</span>
+          <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm" id="toggle-desc-1">Only use PowerShell when Windows UI Automation cannot reach a control.</span>
+        </div>
+        <button type="button"
+                role="switch"
+                aria-checked="false"
+                aria-describedby="toggle-desc-1"
+                class="relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-high dark:bg-dark-surface-container-high p-0.5 transition-colors duration-state-change ease-state-change">
+          <span class="pointer-events-none inline-block h-5 w-5 translate-x-0 rounded-full bg-light-on-surface-variant dark:bg-dark-on-surface-variant shadow-sm"></span>
+        </button>
+      </label>
+    </div>
+  </section>
+
+</body>
+</html>

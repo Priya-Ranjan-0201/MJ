@@ -1,8 +1,8 @@
-/* MJ UI v2 — Interactive Web-Components-style Renderer (all 6 screens, Palette, 5-step Onboarding) */
+/* MJ UI v2 — Interactive Web-Components-style Renderer (all 7 screens, i18n EN/HI, Palette, 5-step Onboarding) */
 (function () {
   "use strict";
   const U = window.MJUI;
-  const { el, Button, Toggle, Segmented, Card, SidebarItem, Toast, Dialog, Waveform, Orb, Kbd, Badge, Sheet } = U;
+  const { el, Button, Toggle, Segmented, Card, SidebarItem, Toast, Dialog, Waveform, Orb, Stepper, Kbd, Badge, Sheet } = U;
   const { icon } = window.MJIcons;
 
   const pilot = window.pilot || {
@@ -22,9 +22,14 @@
     textSize: localStorage.getItem("mj.textSize") || "default",
     orbState: "idle",
     actMode: localStorage.getItem("mj.actMode") || "act",
+    speedMode: localStorage.getItem("mj.speedMode") || "balanced",
+    mouseSpeed: localStorage.getItem("mj.mouseSpeed") || "normal",
+    pausedAfterStop: false,
+    usage: null,
     privacyMode: "ask-before-cloud",
     reviewMode: "matters",
     language: "hinglish",
+    voiceMode: "wake",
     legacyPsFallback: false,
     provider: "local",
     modelName: "Local commands",
@@ -45,12 +50,32 @@
       { id: "h1", text: "Local voice engine ready (EN / HI / Hinglish)", kind: "ok", time: "Just now" },
       { id: "h2", text: "Safety monitor armed (Smooth mode)", kind: "ok", time: "Just now" },
     ],
+    voiceDebug: [
+      { time: new Date().toLocaleTimeString("en-GB"), stage: "init", msg: "Local voice pipeline initialized", meta: "EN / HI / Hinglish" },
+      { time: new Date().toLocaleTimeString("en-GB"), stage: "safety", msg: "Safety monitor armed (outside model)", meta: "Smooth" },
+    ],
     paletteOpen: false,
     paletteIdx: 0,
     onboardingOpen: false,
     onboardingStep: 0,
     backend: {},
   };
+
+  function t(key) {
+    const dict = window.MJI18N || {};
+    const lang = state.language === "hi" ? "hi" : "en";
+    return dict[lang]?.[key] ?? dict.en?.[key] ?? key;
+  }
+
+  function pushDebug(stage, msg, meta = "") {
+    state.voiceDebug.unshift({
+      time: new Date().toLocaleTimeString("en-GB"),
+      stage,
+      msg: String(msg || "").slice(0, 120),
+      meta: String(meta || ""),
+    });
+    if (state.voiceDebug.length > 60) state.voiceDebug.pop();
+  }
 
   function applyTheme(t) {
     state.theme = t || "dark";
@@ -100,14 +125,26 @@
     if (d.review) state.reviewMode = d.review;
     if (d.provider) state.provider = d.provider;
     if (d.model) state.modelName = d.model;
-    if (d.voice || d.wake === "awake") { state.orbState = "listening"; state.micStatus = "Listening"; }
-    else if (d.active) { state.orbState = "acting"; state.micStatus = "Working"; }
+    if (d.voice || d.wake === "awake") { state.orbState = "listening"; state.micStatus = "Listening"; pushDebug("mic", "Listening session active", d.wake || "voice"); }
+    else if (d.active) { state.orbState = "acting"; state.micStatus = "Working"; pushDebug("tool", d.text || "Executing action", state.actMode.toUpperCase()); }
     else { state.orbState = d.kind === "error" ? "error" : "idle"; state.micStatus = d.wake !== "off" ? "Hey MJ ready" : "Mic off"; }
-    if (d.kind === "heard" && d.text) { state.lastHeard = d.text; }
+    if (d.kind === "heard" && d.text) {
+      state.lastHeard = d.text;
+      if (typeof d.confidence === "number") state.lastConfidence = d.confidence;
+      pushDebug("STT", d.text, `${state.language.toUpperCase()} · ${Math.round(state.lastConfidence * 100)}%`);
+    }
+    if (d.kind === "voiceEvent" && d.voiceEvent === "voice:debug" && d.payload) {
+      pushDebug(d.payload.stage, d.payload.msg, Object.entries(d.payload.meta || {}).map(([k, v]) => `${k}:${v}`).join(" "));
+    }
+    if (d.kind === "voiceEvent" && d.voiceEvent === "voice:outcome" && d.payload?.spokenReply) {
+      Toast(d.payload.spokenReply, "warn");
+    }
+    if (d.kind === "error" && d.text) pushDebug("error", d.text, "halted");
     if (d.text && d.kind !== "heard") logEvent(d.text, d.kind === "error" ? "err" : "ok");
     if (d.planProgress) {
       const total = Math.max(1, d.planProgress.total || 1);
       const done = d.planProgress.completed ?? Math.max(0, (d.planProgress.index || 1) - 1);
+      pushDebug("result", d.planProgress.title || `Step ${d.planProgress.index || 1}/${total}`, d.planProgress.running ? "running" : "done");
       state.plan = Array.from({ length: total }, (_, i) => ({
         title: i + 1 === d.planProgress.index && d.planProgress.title ? d.planProgress.title : `Step ${i + 1}`,
         detail: i + 1 <= done ? "Completed" : i + 1 === d.planProgress.index && d.planProgress.running ? "Running…" : "Queued",
@@ -141,16 +178,24 @@
     const promptInput = el("input", {
       id: "homePrompt",
       dir: "auto",
-      placeholder: "Ask MJ… (e.g. Notepad kholo)",
+      placeholder: t("homeComposerPh"),
       "aria-label": "Command input",
     });
     const send = async () => {
       const v = promptInput.value.trim();
       if (!v) return;
       state.orbState = "thinking";
+      pushDebug("router", v, state.language.toUpperCase());
       render();
       await runAction("send", v);
       promptInput.value = "";
+    };
+    const cycleLang = () => {
+      const order = ["en", "hi", "hinglish"];
+      const next = order[(order.indexOf(state.language) + 1) % order.length];
+      state.language = next;
+      runAction("language", next);
+      render();
     };
     const quick = [
       { icon: "app", title: "Open app", sub: "Notepad kholo", cmd: "Notepad kholo" },
@@ -167,17 +212,24 @@
           size: "lg",
           onClick: () => runAction(state.orbState === "listening" ? "stop" : "voice"),
         }),
-        el("h1", { class: "mj-hero-greet", text: "Good to see you" }),
-        el("p", { class: "mj-hero-sub", text: "Hold Space or say Hey MJ — works offline in English, Hindi & Hinglish." }),
+        el("h1", { class: "mj-hero-greet", text: t("homeGreeting") }),
+        el("p", { class: "mj-hero-sub", text: t("homeSub") }),
         el("div", { class: "mj-composer" }, [
           promptInput,
+          el("button", {
+            type: "button",
+            class: "mj-lang-pill",
+            "aria-label": "Toggle UI language",
+            text: state.language === "hi" ? "हिं · EN" : "EN · HI",
+            onClick: cycleLang,
+          }),
           Button({
             variant: state.orbState === "listening" ? "danger" : "ghost",
             iconName: state.orbState === "listening" ? "stop" : "mic",
             ariaLabel: state.orbState === "listening" ? "Stop listening" : "Voice command",
             onClick: () => runAction(state.orbState === "listening" ? "stop" : "voice"),
           }),
-          Button({ variant: "primary", iconName: "send", ariaLabel: "Send command", onClick: send }),
+          Button({ label: t("homeRun"), variant: "primary", iconName: "send", ariaLabel: "Send command", onClick: send }),
         ]),
       ]),
       el("div", { class: "mj-grid-5", style: "margin-bottom:14px" }, quick.map((q) =>
@@ -193,9 +245,9 @@
       )),
       el("div", { class: "mj-grid-2" }, [
         Card({
-          title: "Recent tasks",
+          title: t("recentTasks"),
           iconName: "history",
-          actions: Button({ label: "View all", variant: "ghost", onClick: () => setTab("history") }),
+          actions: Button({ label: t("viewAll"), variant: "ghost", onClick: () => setTab("history") }),
           body: el("div", { class: "mj-stack" }, state.history.slice(0, 3).map((h) =>
             el("div", { class: "mj-between" }, [
               el("span", { text: h.text, style: "font-size:var(--fs-sm)" }),
@@ -204,10 +256,10 @@
           )),
         }),
         Card({
-          title: "System health",
+          title: t("systemHealth"),
           iconName: "shield",
           badge: Badge({ text: state.health?.stt?.found ? "Local STT Ready" : "Ready", tone: "ok", dot: true }),
-          actions: Button({ label: "Check", variant: "secondary", onClick: refreshHealth }),
+          actions: Button({ label: t("check"), variant: "secondary", onClick: refreshHealth }),
           body: el("p", {
             class: "mj-muted",
             text: state.health?.stt?.found
@@ -239,14 +291,17 @@
         Toast("Mic test unavailable", "warn");
       }
     };
-    const vocabInput = el("input", { class: "mj-input", placeholder: "Add correct word / contact / app name…", "aria-label": "Correction word" });
+    const vocabInput = el("input", { class: "mj-input", style: "flex:1;min-width:0", placeholder: "Add correct word / contact / app name…", "aria-label": "Correction word" });
     return el("div", { class: "mj-page" }, [
       el("div", { class: "mj-page-head" }, [
         el("div", {}, [
-          el("h1", { class: "mj-page-title", text: "Voice" }),
-          el("p", { class: "mj-page-sub", text: "Live waveform, transcript confidence, and local microphone tuning." }),
+          el("h1", { class: "mj-page-title", text: t("voiceTitle") }),
+          el("p", { class: "mj-page-sub", text: t("voiceSub") }),
         ]),
-        Badge({ text: state.language.toUpperCase(), tone: "accent" }),
+        el("div", { class: "mj-row" }, [
+          Button({ label: t("navDebug"), variant: "ghost", iconName: "activity", onClick: () => setTab("debug") }),
+          Badge({ text: state.language.toUpperCase(), tone: "accent" }),
+        ]),
       ]),
       Card({
         title: "Live listening",
@@ -260,22 +315,28 @@
         body: el("div", { class: "mj-stack" }, [
           Waveform({ active: state.orbState === "listening", bars: 9 }),
           el("div", { class: "mj-between" }, [
-            el("b", { text: "What I heard" }),
+            el("b", { text: t("whatIHeard") }),
             Badge({ text: `${Math.round(state.lastConfidence * 100)}% confidence`, tone: state.lastConfidence >= 0.8 ? "ok" : "warn" }),
           ]),
           el("div", { class: "mj-card", style: "padding:12px 14px;background:var(--bg-well)" }, [
             el("span", { dir: "auto", text: state.lastHeard }),
           ]),
-          el("div", { class: "mj-row" }, [
+          el("div", { style: "display:flex;gap:10px;align-items:center;flex-wrap:nowrap" }, [
             vocabInput,
             Button({
-              label: "That was wrong",
+              label: t("thatWasWrong"),
               variant: "secondary",
               iconName: "alert",
               onClick: async () => {
                 const word = vocabInput.value.trim();
                 if (!word) return Toast("Type the word you meant first.", "warn");
-                try { await pilot.voice("addCustomVocab", { word }); } catch {}
+                try {
+                  await pilot.voice("addCustomVocab", {
+                    heard: state.lastHeard,
+                    expected: word,
+                    language: state.language,
+                  });
+                } catch {}
                 vocabInput.value = "";
                 Toast(`Saved "${word}" to custom vocabulary.`, "ok");
               },
@@ -311,6 +372,29 @@
           el("hr", { class: "mj-sep" }),
           el("div", { class: "mj-set-row" }, [
             el("div", { class: "mj-set-copy" }, [
+              el("b", { text: "Listening mode" }),
+              el("small", { text: "Continuous keeps the mic open 8 s after each reply." }),
+            ]),
+            Segmented({
+              ariaLabel: "Listening mode",
+              value: state.voiceMode,
+              options: [
+                { label: "Wake", value: "wake" },
+                { label: "PTT", value: "push_to_talk" },
+                { label: "Always", value: "always_listening" },
+                { label: "8 s Cont.", value: "continuous" },
+              ],
+              onChange: (v) => {
+                state.voiceMode = v;
+                pilot.voice("setMode", { mode: v }).catch(() => {});
+                Toast(`Voice mode: ${v.replace("_", " ")}`);
+                render();
+              },
+            }),
+          ]),
+          el("hr", { class: "mj-sep" }),
+          el("div", { class: "mj-set-row" }, [
+            el("div", { class: "mj-set-copy" }, [
               el("b", { text: "Legacy PowerShell fallback" }),
               el("small", { text: "Off by default. Enable only if local Whisper is unavailable." }),
             ]),
@@ -329,14 +413,49 @@
     ]);
   }
 
+  async function refreshUsage() {
+    try {
+      const u = await pilot.agent("getUsageSummary");
+      if (u && typeof u === "object") {
+        state.usage = u;
+        render();
+      }
+    } catch {}
+  }
+
   function viewTasks() {
     const dryInput = el("input", { class: "mj-input", style: "flex:1;min-width:0", placeholder: "Preview what MJ would do (nothing runs)…", "aria-label": "Dry-run goal" });
     const dryOut = el("div", { class: "mj-muted", style: "margin-top:8px" });
+    const haltBanner = state.pausedAfterStop
+      ? Card({
+        title: "Paused — continue, undo, or cancel?",
+        subtitle: "Execution stopped immediately. Choose your next step.",
+        iconName: "alert",
+        badge: Badge({ text: "Halted", tone: "warn", dot: true }),
+        actions: el("div", { class: "mj-row" }, [
+          Button({ label: "Continue", variant: "primary", onClick: () => { state.pausedAfterStop = false; Toast("Resumed task state."); render(); } }),
+          Button({ label: "Undo", iconName: "undo", onClick: async () => { await pilot.agent("undoLast").catch(() => {}); state.pausedAfterStop = false; Toast("Undo requested."); render(); } }),
+          Button({ label: "Cancel", variant: "danger", onClick: () => { state.pausedAfterStop = false; state.plan = state.plan.map((s) => ({ ...s, status: s.status === "active" ? "pending" : s.status })); Toast("Task cancelled."); render(); } }),
+        ]),
+      })
+      : null;
+    const u = state.usage;
+    const usageCard = Card({
+      title: "Session usage",
+      subtitle: `Active model: ${state.modelName} · Speed: ${state.speedMode} · Mouse: ${state.mouseSpeed}`,
+      iconName: "activity",
+      actions: Button({ label: "Refresh", variant: "ghost", iconName: "refresh", onClick: refreshUsage }),
+      body: el("div", { class: "mj-between" }, [
+        el("span", { class: "mj-muted", text: `Steps recorded: ${u?.eventCount ?? 0}` }),
+        el("span", { class: "mj-muted", text: `Today: $${Number(u?.dailyUsd ?? 0).toFixed(4)} / $${Number(u?.dailyLimitUsd ?? 1).toFixed(2)}` }),
+        el("span", { class: "mj-muted", text: `Week: $${Number(u?.weeklyUsd ?? 0).toFixed(4)} / $${Number(u?.weeklyLimitUsd ?? 5).toFixed(2)}` }),
+      ]),
+    });
     return el("div", { class: "mj-page" }, [
       el("div", { class: "mj-page-head" }, [
         el("div", {}, [
-          el("h1", { class: "mj-page-title", text: "Tasks" }),
-          el("p", { class: "mj-page-sub", text: "Live vertical plan stepper with Undo, Stop, and dry-run preview." }),
+          el("h1", { class: "mj-page-title", text: t("tasksTitle") }),
+          el("p", { class: "mj-page-sub", text: t("tasksSub") }),
         ]),
         Segmented({
           ariaLabel: "Execution mode",
@@ -349,24 +468,18 @@
           onChange: (v) => { state.actMode = v; localStorage.setItem("mj.actMode", v); pilot.agent("setActMode", v).catch(() => {}); render(); },
         }),
       ]),
+      haltBanner,
       Card({
         title: "Running plan",
         subtitle: state.plan.find((s) => s.status === "active")?.title || "Waiting for next command",
         iconName: "tasks",
         actions: el("div", { class: "mj-row" }, [
           Button({ label: "Undo", iconName: "undo", onClick: async () => { await pilot.agent("undoLast").catch(() => {}); Toast("Undo requested."); } }),
-          Button({ label: "Stop", variant: "danger", iconName: "stop", onClick: () => runAction("stop") }),
+          Button({ label: "Stop", variant: "danger", iconName: "stop", onClick: () => { state.pausedAfterStop = true; runAction("stop"); render(); } }),
         ]),
-        body: el("div", { class: "mj-stepper" }, state.plan.map((s, idx) =>
-          el("div", { class: `mj-step${s.status === "done" ? " is-done" : s.status === "active" ? " is-active" : ""}` }, [
-            el("div", { class: "mj-step-node", html: s.status === "done" ? icon("check", 14) : String(idx + 1) }),
-            el("div", { class: "mj-step-body" }, [
-              el("b", { text: s.title }),
-              el("small", { text: s.detail }),
-            ]),
-          ]),
-        )),
+        body: Stepper({ steps: state.plan }),
       }),
+      usageCard,
       Card({
         title: "Dry-run preview",
         subtitle: "Inspect planned steps before anything touches your screen.",
@@ -401,8 +514,8 @@
     return el("div", { class: "mj-page" }, [
       el("div", { class: "mj-page-head" }, [
         el("div", {}, [
-          el("h1", { class: "mj-page-title", text: "Connections" }),
-          el("p", { class: "mj-page-sub", text: "Pick local Ollama or cloud models with strict privacy rules." }),
+          el("h1", { class: "mj-page-title", text: t("connectionsTitle") }),
+          el("p", { class: "mj-page-sub", text: t("connectionsSub") }),
         ]),
         Segmented({
           ariaLabel: "Privacy mode",
@@ -451,8 +564,8 @@
     return el("div", { class: "mj-page" }, [
       el("div", { class: "mj-page-head" }, [
         el("div", {}, [
-          el("h1", { class: "mj-page-title", text: "History" }),
-          el("p", { class: "mj-page-sub", text: "Searchable action timeline with replay, export JSON, and clear." }),
+          el("h1", { class: "mj-page-title", text: t("historyTitle") }),
+          el("p", { class: "mj-page-sub", text: t("historySub") }),
         ]),
         el("div", { class: "mj-row" }, [
           Button({ label: "Export JSON", iconName: "download", onClick: () => { navigator.clipboard?.writeText(JSON.stringify(state.history, null, 2)).catch(() => {}); Toast(`Copied ${state.history.length} event(s) as JSON.`, "ok"); } }),
@@ -469,8 +582,8 @@
     return el("div", { class: "mj-page" }, [
       el("div", { class: "mj-page-head" }, [
         el("div", {}, [
-          el("h1", { class: "mj-page-title", text: "Settings" }),
-          el("p", { class: "mj-page-sub", text: "Inline iOS-style preferences — no popups." }),
+          el("h1", { class: "mj-page-title", text: t("settingsTitle") }),
+          el("p", { class: "mj-page-sub", text: t("settingsSub") }),
         ]),
         Badge({ text: "v0.9.0-beta", tone: "accent" }),
       ]),
@@ -526,13 +639,45 @@
               onChange: (v) => { state.reviewMode = v; runAction("reviewMode", v); render(); },
             }),
           ]),
+          el("hr", { class: "mj-sep" }),
+          el("div", { class: "mj-set-row" }, [
+            el("div", { class: "mj-set-copy" }, [el("b", { text: "Speed mode" }), el("small", { text: "Balance response speed vs extra verification." })]),
+            Segmented({
+              ariaLabel: "Speed mode",
+              value: state.speedMode,
+              options: [
+                { label: "Fast", value: "fast" },
+                { label: "Balanced", value: "balanced" },
+                { label: "Accurate", value: "accurate" },
+              ],
+              onChange: (v) => { state.speedMode = v; localStorage.setItem("mj.speedMode", v); Toast(`Speed mode: ${v}`); render(); },
+            }),
+          ]),
+          el("hr", { class: "mj-sep" }),
+          el("div", { class: "mj-set-row" }, [
+            el("div", { class: "mj-set-copy" }, [el("b", { text: "Mouse speed" }), el("small", { text: "Controls cursor glide speed during visible actions." })]),
+            Segmented({
+              ariaLabel: "Mouse speed",
+              value: state.mouseSpeed,
+              options: [
+                { label: "Slow", value: "slow" },
+                { label: "Normal", value: "normal" },
+                { label: "Fast", value: "fast" },
+                { label: "Instant", value: "instant" },
+              ],
+              onChange: (v) => { state.mouseSpeed = v; localStorage.setItem("mj.mouseSpeed", v); Toast(`Mouse speed: ${v}`); render(); },
+            }),
+          ]),
         ]),
       }),
       Card({
         title: "Health check",
         subtitle: "Voice path, Local STT, and Safety monitor diagnostics.",
         iconName: "refresh",
-        actions: Button({ label: "Re-check", iconName: "refresh", onClick: refreshHealth }),
+        actions: el("div", { class: "mj-row" }, [
+          Button({ label: t("navDebug"), variant: "ghost", iconName: "activity", onClick: () => setTab("debug") }),
+          Button({ label: "Re-check", iconName: "refresh", onClick: refreshHealth }),
+        ]),
         body: el("div", { class: "mj-stack" }, [
           el("div", { class: "mj-between" }, [el("span", { text: "Voice path" }), Badge({ text: "Ready", tone: "ok" })]),
           el("div", { class: "mj-between" }, [
@@ -600,6 +745,116 @@
     ]);
   }
 
+  function viewDebug() {
+    const stt = state.health?.stt;
+    const ol = state.ollama || state.health?.ollama;
+    const ollamaReady = ol?.state === "running_with_models";
+    const rows = [
+      {
+        title: "Microphone",
+        fix: state.devices.length ? `${state.devices.length} device(s) detected · active: ${state.devices.find((d) => d.deviceId === state.selectedMic)?.label || "Default"}` : "No microphone found — plug in or enable Mic permission.",
+        badge: state.devices.length ? "Ready" : "Missing",
+        tone: state.devices.length ? "ok" : "warn",
+        action: Button({ label: "Test mic", variant: "ghost", onClick: () => setTab("voice") }),
+      },
+      {
+        title: "Permissions",
+        fix: "Safety monitor armed outside the model. Pay, delete, send & shutdown ask \"yes, confirm\".",
+        badge: state.health?.safety === false ? "Check" : "Armed",
+        tone: state.health?.safety === false ? "warn" : "ok",
+      },
+      {
+        title: "Ollama (Local)",
+        fix: ollamaReady ? "Local server running with installed models." : "Not detected — start ollama serve or configure host in Connections.",
+        badge: ollamaReady ? "Connected" : ol ? "Offline" : "Unchecked",
+        tone: ollamaReady ? "ok" : ol ? "warn" : "neutral",
+        action: Button({ label: "Connections", variant: "ghost", onClick: () => setTab("connections") }),
+      },
+      {
+        title: "Models",
+        fix: `Active provider: ${state.provider} · model: ${state.modelName}`,
+        badge: state.provider === "local" ? "Offline" : "Cloud",
+        tone: "accent",
+      },
+      {
+        title: "GPU / Compute",
+        fix: "Uses CUDA if cuBLAS/cuDNN are installed; falls back cleanly to CPU int8.",
+        badge: "Auto",
+        tone: "neutral",
+      },
+      {
+        title: "Local STT (faster-whisper)",
+        fix: stt?.found ? `Engine detected locally (${stt.engine}).` : (stt?.installCommand ? `Missing — run: ${stt.installCommand}` : "Click Re-check to scan local Python / Whisper engine."),
+        badge: stt?.found ? "Ready" : state.health ? "Missing" : "Unchecked",
+        tone: stt?.found ? "ok" : state.health ? "warn" : "neutral",
+        action: state.health && !stt?.found ? Button({ label: "Fix STT", onClick: () => { navigator.clipboard?.writeText(stt?.installCommand || "pip install faster-whisper").catch(() => {}); Toast("Copied STT install command.", "ok"); } }) : null,
+      },
+      {
+        title: "TTS (Spoken replies)",
+        fix: "Local Windows SAPI voice output ready for English & Hindi.",
+        badge: "Ready",
+        tone: "ok",
+      },
+      {
+        title: "Network & Privacy",
+        fix: `Privacy mode: ${state.privacyMode}. Nothing leaves your PC in Local-only mode.`,
+        badge: state.privacyMode === "local-only" ? "Offline" : "Guarded",
+        tone: state.privacyMode === "local-only" ? "ok" : "accent",
+      },
+      {
+        title: "Disk & Local Logs",
+        fix: "Transcripts & action logs stay local in app data with secrets redacted.",
+        badge: "Local",
+        tone: "ok",
+      },
+    ];
+
+    return el("div", { class: "mj-page" }, [
+      el("div", { class: "mj-page-head" }, [
+        el("div", {}, [
+          el("h1", { class: "mj-page-title", text: t("debugTitle") }),
+          el("p", { class: "mj-page-sub", text: t("debugSub") }),
+        ]),
+        el("div", { class: "mj-row" }, [
+          Button({ label: "Clear log", variant: "ghost", iconName: "trash", onClick: () => { state.voiceDebug = []; render(); } }),
+          Button({ label: "Re-check", variant: "primary", iconName: "refresh", onClick: refreshHealth }),
+        ]),
+      ]),
+      Card({
+        title: "System diagnostics",
+        subtitle: "Plain-language health checks across audio, safety, models, and local storage.",
+        iconName: "activity",
+        body: el("div", {}, rows.map((r) =>
+          el("div", { class: "mj-diag-row" }, [
+            el("div", { class: "mj-diag-copy" }, [
+              el("b", { text: r.title }),
+              el("small", { text: r.fix }),
+            ]),
+            el("div", { class: "mj-row" }, [
+              r.action || null,
+              Badge({ text: r.badge, tone: r.tone, dot: true }),
+            ]),
+          ]),
+        )),
+      }),
+      Card({
+        title: "Voice pipeline timeline",
+        subtitle: "Timestamped events across mic → VAD → STT → router → tool → result.",
+        iconName: "history",
+        body: state.voiceDebug.length
+          ? el("div", { class: "mj-dbg-list" }, state.voiceDebug.map((e) =>
+            el("div", { class: "mj-dbg-row" }, [
+              el("span", { class: "mj-dbg-time", text: e.time }),
+              el("span", { class: "mj-dbg-stage", text: e.stage }),
+              el("span", { class: "mj-dbg-msg", text: e.msg }),
+              el("span", { class: "mj-dbg-meta", text: e.meta }),
+            ]),
+          ))
+          : el("p", { class: "mj-muted", text: "No voice events recorded yet. Say \"Hey MJ\" or send a command." }),
+      }),
+    ]);
+  }
+
   /* ── Command Palette (Ctrl+K) ───────────────────────────────────────────── */
   const paletteActions = [
     { label: "Go to Home", group: "Navigation", run: () => setTab("home") },
@@ -607,6 +862,7 @@
     { label: "Go to Tasks", group: "Navigation", run: () => setTab("tasks") },
     { label: "Go to Connections", group: "Navigation", run: () => setTab("connections") },
     { label: "Go to History", group: "Navigation", run: () => setTab("history") },
+    { label: "Open Voice Debug", group: "Diagnostics", run: () => setTab("debug") },
     { label: "Go to Settings", group: "Navigation", run: () => setTab("settings") },
     { label: "Theme: Light", group: "Appearance", run: () => { applyTheme("light"); render(); } },
     { label: "Theme: Dark", group: "Appearance", run: () => { applyTheme("dark"); render(); } },
@@ -706,7 +962,8 @@
   function setTab(id) {
     state.tab = id;
     render();
-    if (id === "settings" && !state.health) refreshHealth();
+    if ((id === "settings" || id === "debug") && !state.health) refreshHealth();
+    if (id === "tasks") refreshUsage();
   }
 
   function render() {
@@ -715,6 +972,7 @@
       : state.tab === "tasks" ? viewTasks()
       : state.tab === "connections" ? viewConnections()
       : state.tab === "history" ? viewHistory()
+      : state.tab === "debug" ? viewDebug()
       : state.tab === "settings" ? viewSettings()
       : viewHome();
 
@@ -729,7 +987,7 @@
         el("div", { class: "mj-tb-spacer" }),
         el("button", { type: "button", class: "mj-tb-center", onClick: openPalette, "aria-label": "Open command palette" }, [
           el("span", { html: icon("search", 13) }),
-          el("span", { text: "Search commands…" }),
+          el("span", { text: t("searchPlaceholder") }),
           Kbd({ text: "Ctrl+K" }),
         ]),
         el("div", { class: "mj-tb-spacer" }),
@@ -740,13 +998,14 @@
         ]),
       ]),
       el("aside", { class: "mj-sidebar", "aria-label": "Primary navigation" }, [
-        SidebarItem({ id: "home", label: "Home", iconName: "home", active: state.tab === "home", onClick: () => setTab("home") }),
-        SidebarItem({ id: "voice", label: "Voice", iconName: "mic", active: state.tab === "voice", onClick: () => setTab("voice") }),
-        SidebarItem({ id: "tasks", label: "Tasks", iconName: "tasks", active: state.tab === "tasks", onClick: () => setTab("tasks") }),
-        SidebarItem({ id: "connections", label: "Connections", iconName: "plug", active: state.tab === "connections", onClick: () => setTab("connections") }),
-        SidebarItem({ id: "history", label: "History", iconName: "history", active: state.tab === "history", onClick: () => setTab("history") }),
+        SidebarItem({ id: "home", label: t("navHome"), iconName: "home", active: state.tab === "home", onClick: () => setTab("home") }),
+        SidebarItem({ id: "voice", label: t("navVoice"), iconName: "mic", active: state.tab === "voice", onClick: () => setTab("voice") }),
+        SidebarItem({ id: "tasks", label: t("navTasks"), iconName: "tasks", active: state.tab === "tasks", onClick: () => setTab("tasks") }),
+        SidebarItem({ id: "connections", label: t("navConnections"), iconName: "plug", active: state.tab === "connections", onClick: () => setTab("connections") }),
+        SidebarItem({ id: "history", label: t("navHistory"), iconName: "history", active: state.tab === "history", onClick: () => setTab("history") }),
+        SidebarItem({ id: "debug", label: t("navDebug"), iconName: "activity", active: state.tab === "debug", onClick: () => setTab("debug") }),
         el("div", { class: "mj-side-push" }),
-        SidebarItem({ id: "settings", label: "Settings", iconName: "settings", active: state.tab === "settings", onClick: () => setTab("settings") }),
+        SidebarItem({ id: "settings", label: t("navSettings"), iconName: "settings", active: state.tab === "settings", onClick: () => setTab("settings") }),
         el("div", { class: "mj-side-theme" }, [
           Segmented({
             full: true,
@@ -780,7 +1039,7 @@
     } else if (e.key === "Escape") {
       if (state.paletteOpen) closePalette();
       else if (state.onboardingOpen) closeOnboarding();
-      else runAction("stop");
+      else { state.pausedAfterStop = true; runAction("stop"); render(); }
     }
   });
 
@@ -790,6 +1049,7 @@
   window.__mjUI = {
     setTab,
     setTheme: (t) => { applyTheme(t); render(); },
+    setLanguage: (l) => { state.language = l || "hinglish"; render(); },
     openPalette,
     closePalette,
     showOnboarding: (step = 0) => showOnboarding(step),
