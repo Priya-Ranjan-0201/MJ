@@ -1,13 +1,13 @@
 # Third-Party Notices (`THIRD_PARTY_NOTICES.md`)
 
-MJ (formerly DOOM DOOM 2.0) builds upon open-source software credited below. All original MIT copyright and permission notices are preserved in full.
+MJ (formerly DOOM DOOM 2.0) builds upon open-source software credited below. Copyright holders are credited, and the full MIT permission terms are included below.
 
 ## Primary Upstream Projects
 
-| Project | Version / Commit | License | Source URL | Redistribution | Commercial Use |
+| Project | Version / Commit | License | Source Reference | Redistribution | Commercial Use |
 | --- | --- | --- | --- | :---: | :---: |
-| **Jiwa** | `v0.8.0` (`8ce5784b93d13d0a112bca8b5a330ebc5e1358a5`) | MIT (`Copyright (c) 2026 Aryabandhu and Yashu Developer (Jiwa)`) | https://github.com/AryaBandhu/jiwa | Yes | Yes |
-| **Opensky** | Bundled inside Jiwa | MIT (`Copyright (c) 2026 Saad Kamal and Opensky contributors`) | Upstream base inside Jiwa | Yes | Yes |
+| **Upstream desktop base** | `v0.8.0` (`8ce5784b93d13d0a112bca8b5a330ebc5e1358a5`) | MIT (`Copyright (c) 2026 Aryabandhu and Yashu Developer`) | Source revision identified by commit above | Yes | Yes |
+| **Opensky** | Bundled in the upstream desktop base | MIT (`Copyright (c) 2026 Saad Kamal and Opensky contributors`) | Upstream base | Yes | Yes |
 | **Freefall** *(historical safety-rule heritage; no Freefall test labels remain in UI)* | `MIT` | MIT (`Copyright (c) 2026 Freefall contributors`) | https://github.com/walidboulanouar/freefall | Yes | Yes |
 
 ## Runtime npm Dependencies (from `package.json`)
@@ -39,12 +39,12 @@ MJ (formerly DOOM DOOM 2.0) builds upon open-source software credited below. All
 | --- | --- | --- | :---: | :---: |
 | `whisper.cpp` `ggml-base-q5_1.bin` | MIT (OpenAI Whisper weights) | https://huggingface.co/ggerganov/whisper.cpp | Yes | Yes |
 
-## Full Upstream MIT License Text (Jiwa / Opensky)
+## Full Upstream MIT License Text (Desktop Base / Opensky)
 
 ```
 MIT License
 
-Copyright (c) 2026 Aryabandhu and Yashu Developer (Jiwa)
+Copyright (c) 2026 Aryabandhu and Yashu Developer
 Copyright (c) 2026 Saad Kamal and Opensky contributors
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
