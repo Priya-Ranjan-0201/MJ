@@ -125,7 +125,12 @@ function start(adapter) {
         listener.kill();
         listener = null;
       }
-      if (voiceBridge) voiceBridge.stopLoop("wake_disabled");
+      if (voiceBridge && !stoppingFromHalt) {
+        const st = voiceBridge.getState?.();
+        if (st?.running || (st?.state && st.state !== "idle")) {
+          voiceBridge.stopLoop("wake_disabled");
+        }
+      }
     } finally {
       stoppingWake = false;
     }
@@ -309,6 +314,7 @@ function start(adapter) {
   let voiceBridge = null;
   let agentBridge = null;
   let agentValidChannels = null;
+  let stoppingFromHalt = false;
   function getVoiceBridge() {
     if (!voiceBridge) {
       const { createVoiceBridge } = require("./voice/bridge");
@@ -323,7 +329,11 @@ function start(adapter) {
             });
           }
         },
-        onStop: () => halt(),
+        onStop: (reason) => {
+          if (stoppingFromHalt) return;
+          if (reason === "wake_disabled" || reason === "window_closed") return;
+          halt();
+        },
       });
     }
     return voiceBridge;
@@ -590,24 +600,29 @@ function start(adapter) {
     }
   };
   function halt() {
-    wakeMode = null;
-    expires = 0;
-    disableWake();
-    generation++;
-    if (speaker) {
-      speaker.kill();
-      speaker = null;
+    stoppingFromHalt = true;
+    try {
+      wakeMode = null;
+      expires = 0;
+      disableWake();
+      generation++;
+      if (speaker) {
+        speaker.kill();
+        speaker = null;
+      }
+      if (dictation) {
+        dictation.kill();
+        dictation = null;
+      }
+      if (lab) {
+        lab.kill();
+        lab = null;
+      }
+      adapter.stop();
+      notify("stop", "Session stopped");
+    } finally {
+      stoppingFromHalt = false;
     }
-    if (dictation) {
-      dictation.kill();
-      dictation = null;
-    }
-    if (lab) {
-      lab.kill();
-      lab = null;
-    }
-    adapter.stop();
-    notify("stop", "Session stopped");
   }
   function dictate(prefix = "") {
     const { SystemRoot, APPDATA, LOCALAPPDATA, USERPROFILE, TEMP, PATH } =

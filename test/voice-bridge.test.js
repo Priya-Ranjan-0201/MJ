@@ -175,6 +175,25 @@ test("createVoiceBridge supports device discovery, diagnose, normalize, and dete
   assert.equal(events.some((e) => e.ch === "voice:stt-status"), true);
 });
 
+test("stopLoop never invokes onStop for internal wake_disabled or window_closed cleanup", () => {
+  const stopReasons = [];
+  const bridge = createVoiceBridge({
+    onStop: (reason) => stopReasons.push(reason),
+  });
+
+  bridge.startLoop();
+  bridge.stopLoop("wake_disabled");
+  assert.deepEqual(stopReasons, []);
+
+  bridge.startLoop();
+  bridge.stopLoop("window_closed");
+  assert.deepEqual(stopReasons, []);
+
+  bridge.startLoop();
+  bridge.stopLoop("user_stop");
+  assert.deepEqual(stopReasons, ["user_stop"]);
+});
+
 test("createVoiceBridge executes commands, clarifies low confidence, and honors kill phrases", async () => {
   const commands = [];
   const emitted = [];
