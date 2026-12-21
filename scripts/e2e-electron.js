@@ -91,6 +91,7 @@ async function runInsideElectron() {
     return BrowserWindow.getAllWindows().find((w) => {
       if (w.isDestroyed()) return false;
       const url = w.webContents.getURL();
+      if (pageName === "mj") return url.endsWith("/ui/index.html") || url.endsWith("/mj.html");
       return url.endsWith(`/${pageName}.html`);
     });
   }

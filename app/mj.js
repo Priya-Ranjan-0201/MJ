@@ -287,8 +287,11 @@ function start(adapter) {
     minHeight: Math.min(600, height),
     show: false,
     skipTaskbar: !!adapter.trayOnly,
-    backgroundColor: nativeTheme.shouldUseDarkColors ? "#161618" : "#F5F5F7",
-    ...(windows ? { backgroundMaterial: "acrylic" } : {}),
+    frame: false,
+    titleBarStyle: "hidden",
+    roundedCorners: true,
+    backgroundColor: nativeTheme.shouldUseDarkColors ? "#111114" : "#F2F2F5",
+    ...(windows ? { backgroundMaterial: "mica" } : {}),
     autoHideMenuBar: true,
     title: "MJ",
     icon: path.join(__dirname, "../assets/mj-dark.png"),
@@ -928,6 +931,26 @@ function start(adapter) {
     await new Promise((r) => setTimeout(r, 360));
     if (id === generation && !w.isDestroyed()) await adapter.dispatch(op, text);
   });
+  ipcMain.handle("MJ:winMinimize", (e) => {
+    if (w.isDestroyed() || e.sender !== w.webContents || e.senderFrame !== w.webContents.mainFrame) return false;
+    w.minimize();
+    return true;
+  });
+  ipcMain.handle("MJ:winMaximize", (e) => {
+    if (w.isDestroyed() || e.sender !== w.webContents || e.senderFrame !== w.webContents.mainFrame) return false;
+    if (w.isMaximized()) w.unmaximize();
+    else w.maximize();
+    return w.isMaximized();
+  });
+  ipcMain.handle("MJ:winClose", (e) => {
+    if (w.isDestroyed() || e.sender !== w.webContents || e.senderFrame !== w.webContents.mainFrame) return false;
+    w.close();
+    return true;
+  });
+  ipcMain.handle("MJ:winIsMaximized", (e) => {
+    if (w.isDestroyed() || e.sender !== w.webContents || e.senderFrame !== w.webContents.mainFrame) return false;
+    return w.isMaximized();
+  });
   w.once("closed", () => {
     disableWake();
     clearTimeout(pulseIdleTimer);
@@ -935,6 +958,10 @@ function start(adapter) {
     if (voiceBridge) voiceBridge.stopLoop("window_closed");
     ipcMain.removeHandler("MJ:voice");
     ipcMain.removeHandler("MJ:agent");
+    ipcMain.removeHandler("MJ:winMinimize");
+    ipcMain.removeHandler("MJ:winMaximize");
+    ipcMain.removeHandler("MJ:winClose");
+    ipcMain.removeHandler("MJ:winIsMaximized");
     if (speaker) speaker.kill();
     if (dictation) dictation.kill();
     if (lab) lab.kill();
@@ -947,7 +974,7 @@ function start(adapter) {
     else if (windows && !adapter.trayOnly) w.minimize();
     notify("ready", "Windows controller ready");
   });
-  w.loadFile(path.join(__dirname, "mj.html"));
+  w.loadFile(path.join(__dirname, "ui", "index.html"));
   const occupied = () =>
     !!(openingPage || lab || dictation || pending || speaker);
   return {

@@ -35,7 +35,8 @@ test("unified design tokens pass all WCAG AA contrast thresholds", () => {
 
 test("every MJ HTML window loads mj-palette.css", () => {
   const htmlFiles = [
-    "app/mj.html",
+    "app/ui/index.html",
+    "app/ui/orb.html",
     "app/bar.html",
     "app/setup.html",
     "app/island.html",
@@ -49,8 +50,8 @@ test("every MJ HTML window loads mj-palette.css", () => {
   for (const rel of htmlFiles) {
     const html = fs.readFileSync(path.join(ROOT, rel), "utf8");
     assert.ok(
-      html.includes("mj-palette.css"),
-      `${rel} is missing mj-palette.css`,
+      html.includes("mj-palette.css") || html.includes("tokens.css"),
+      `${rel} is missing mj-palette.css or tokens.css`,
     );
   }
 });

@@ -5,4 +5,8 @@ contextBridge.exposeInMainWorld("pilot", {
   voice: (op, data) => ipcRenderer.invoke("MJ:voice", op, data),
   agent: (op, data) => ipcRenderer.invoke("MJ:agent", op, data),
   watch: (fn) => ipcRenderer.on("MJ:event", (_, data) => fn(data)),
+  winMinimize: () => ipcRenderer.invoke("MJ:winMinimize"),
+  winMaximize: () => ipcRenderer.invoke("MJ:winMaximize"),
+  winClose: () => ipcRenderer.invoke("MJ:winClose"),
+  winIsMaximized: () => ipcRenderer.invoke("MJ:winIsMaximized"),
 });

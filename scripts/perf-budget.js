@@ -182,7 +182,10 @@ require(${JSON.stringify(path.join(ROOT, "app", "main.js"))});
 let reported = false;
 function reportIfReady() {
   if (reported) return;
-  const win = BrowserWindow.getAllWindows().find((w) => w.webContents.getURL().endsWith("/mj.html"));
+  const win = BrowserWindow.getAllWindows().find((w) => {
+    const u = w.webContents.getURL();
+    return u.endsWith("/ui/index.html") || u.endsWith("/mj.html");
+  });
   if (!win) return;
   const emit = () => {
     if (reported) return;
