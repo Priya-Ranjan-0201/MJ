@@ -172,7 +172,7 @@ test("model list keeps only image models and sends the key", async () => {
 test("DeepSeek saves its own key and rejects keys for other services", () => {
   const prefs = {
     provider: "deepseek",
-    key: "sk-0123456789abcdef",
+    key: "deepseek-test-key",
     preferences: "",
     model: defaults.deepseek,
   };
