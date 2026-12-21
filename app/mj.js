@@ -516,23 +516,30 @@ function start(adapter) {
   w.on("restore", () => {
     if (pulse && !pulse.isDestroyed()) pulse.hide();
   });
+  let lastAutoWakeAt = 0;
   const notify = (kind, text = "") => {
     if (kind === "voice" || kind === "stop") disableWake();
+    if (kind === "stop") wakeMode = null;
     if (kind === "voice") chime("on");
     if (kind === "mute" || kind === "unmute") chime(kind);
     if (kind === "ended") {
       chime("off");
-      // Hands-free: listen for Hey MJ again once the AI voice session ends.
-      if (wakeMode && !listener && !w.isDestroyed())
+      const now = Date.now();
+      // Hands-free: only re-arm wake listening after a real session (never in a tight restart loop).
+      if (wakeMode && !listener && !w.isDestroyed() && now - lastAutoWakeAt > 4000) {
+        lastAutoWakeAt = now;
+        const modeToRestore = wakeMode;
         setTimeout(() => {
           if (
-            wakeMode &&
+            wakeMode === modeToRestore &&
             !listener &&
             !w.isDestroyed() &&
-            !adapter.state().voice
+            !adapter.state().voice &&
+            !adapter.state().active
           )
-            enableWake(wakeMode === "live");
-        }, 900);
+            enableWake(modeToRestore === "live");
+        }, 1200);
+      }
     }
     if (!w.isDestroyed())
       w.webContents.send("MJ:event", { kind, text, ...state() });
@@ -925,6 +932,11 @@ function start(adapter) {
     // Minimizing first can hand the keyboard to an unrelated window.
     if (op === "send" && adapter.directOpen(text)) {
       await adapter.dispatch(op, text);
+      return;
+    }
+    if (op === "voice") {
+      // Do not minimize the dashboard when starting live voice — keep UI & mic visible.
+      if (id === generation && !w.isDestroyed()) await adapter.dispatch(op, text);
       return;
     }
     w.minimize();
