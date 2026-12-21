@@ -94,11 +94,13 @@ npm start
 
 ताज़ा वास्तविक माप (**Windows 11 `10.0.26300`, AMD Ryzen 7 7445HS, 15.2 GB RAM**) — पूरी रिपोर्ट [`benchmarks/RESULTS.md`](benchmarks/RESULTS.md) (`npm run bench:results`) में है:
 
-- **Cold start:** `1149 ms` (बजट `< 2500 ms`) — **PASS**
-- **Idle CPU (7 Electron processes):** `0 %` (बजट `< 3 %`) — **PASS**
-- **Idle RAM (working set, 7 Electron processes):** `677.3 MB` (बजट `< 400 MB`) — **MISS**
-- **Real Electron E2E (`scripts/e2e-electron.js`):** `6/6 PASS` (`0` renderer errors) — **PASS**
-- **Real Chromium click accuracy (`1×`–`2×`, 48 checks):** `48/48 (100.0%)` — **PASS**
+- **Cold start:** `1152 ms` (बजट `< 2500 ms`) — **PASS**
+- **Idle CPU (5 Electron processes):** `2.16 %` (बजट `< 3 %`) — **PASS**
+- **Idle RAM (working set, 5 Electron processes):** `513.0 MB` (पहले `677.3 MB` / 7 processes, बजट `< 400 MB`) — **MISS**
+- **Real Electron E2E (`scripts/e2e-electron.js`):** `6/6 PASS` (`0` renderer errors, लाइव IPC) — **PASS**
+- **Writing flow E2E (`scripts/e2e-writing-flow.js`):** `6/6 PASS` (लोकल टेस्ट मेल पेज) — **PASS**
+- **Real-app Windows UIA click test:** **File Explorer** `8/12 (66.7%, 4× duplicate "Filter dropdown" → disambiguate)` · **Notepad** `12/12 (100.0%)` · **Settings** `10/10 (100.0%)`
+- **Chromium click *harness* (`1×`–`2×`, harness number):** `48/48 (100.0%)` — **PASS**
 - **असली आवाज़ का WER / `speech-end → action-start` p95 (`npm run bench:wer`):** मालिक की 30 रिकॉर्ड की गई English/Hindi/Hinglish क्लिप्स (`scripts/record-wer-clips.js`) अभी **pending** हैं।
 - **अगले कदम:** लाइव लाइट/डार्क स्क्रीनशॉट व डेमो GIF (`npm run visuals`), Windows कोड साइनिंग (SignPath Foundation OSS / Azure Trusted Signing), RAM घटाने पर काम, और **Windows 10**, **macOS**, **Linux** (**untested**) पर साफ़ इंस्टॉल टेस्ट।
 

@@ -16,20 +16,23 @@
 
 ## 1. Live Electron Performance Budgets (`scripts/perf-budget.js --live`)
 
-*Measured across all **7 live Electron processes** spawned for MJ with an isolated temp `userData` directory.*
+*Measured across all **5 live Electron processes** spawned for MJ with an isolated temp `userData` directory (Phase 32 lazy-created `overlay` and `pulse` windows + lazy-loaded voice/agent bridges + disabled unused Chromium features, reduced from **7 processes / 677.3 MB**).*
 
 | Metric | Measured | Budget | Status |
 | --- | ---: | ---: | --- |
-| Cold start (launch -> mj.html ready) | 1149.00 ms | < 2500 ms | **PASS** |
-| Idle CPU (2 s window, all processes) | 0 % | < 3 % | **PASS** |
-| Idle RAM (working set, all processes) | 677.3 MB | < 400 MB | **MISS** |
+| Cold start (launch -> mj.html ready) | 1152.00 ms | < 2500 ms | **PASS** |
+| Idle CPU (2 s window, all processes) | 2.16 % | < 3 % | **PASS** |
+| Idle RAM (working set, all processes) | 513.0 MB | < 400 MB | **MISS** *(−164.3 MB vs 677.3 MB baseline)* |
 | Speech-end -> action-start p95 | Pending owner clips | < 1500 ms | **PENDING** |
 
-- **Action-route latency (50 EN/HI/Hinglish samples):** p50 = `0.030 ms (< 0.1 ms)`, p95 = `0.47 ms`
+- **Action-route latency (50 EN/HI/Hinglish samples):** p50 = `0.058 ms (< 0.1 ms)`, p95 = `0.96 ms`
+- **Per-process RAM profile (5 live processes, `507.8 MB` WS / `317.4 MB` private):** GPU `157.9 MB`, Browser `121.6 MB`, `mj.html` `100.8 MB`, `bar.html` `78.1 MB`, Network Service `49.4 MB`.
+- **Other GPU flags profiled (not enabled by default for stability/transparency):** `--in-process-gpu` (`4` procs, `411.5 MB` WS / `277.4 MB` private — merges GPU crashes into Browser process); `app.disableHardwareAcceleration()` (`5` procs, `451.4 MB` WS / `150.4 MB` private — software rendering risk on transparent windows).
 
-## 2. Real Electron E2E Verification (`scripts/e2e-electron.js`)
+## 2. Real Electron E2E Verification (`scripts/e2e-electron.js` & `scripts/e2e-writing-flow.js`)
 
-- **Mode:** `real-electron` (`bootedMain: true`, renderer errors: `0`) · **Summary:** **6/6 PASS**
+- **Core E2E (`scripts/e2e-electron.js`):** `real-electron` (`bootedMain: true`, renderer errors: `0`) · **6/6 PASS** (including live renderer → IPC round-trip: `toolCount: 19`, `reviewBlocked: true`, `runToolBlocked: true`, `execActionBlocked: true`, `pluginBlocked: true`, `sttFound: true`, `faster-whisper`).
+- **Writing flow E2E (`scripts/e2e-writing-flow.js`):** **PASS (6/6 steps)** — `dictate → read back → weak confirmation rejected → send blocked (dom sentCount=0) → "yes, confirm" → sent (dom sentCount=1)`.
 
 | Check | Scope | Status |
 | --- | --- | --- |
@@ -39,10 +42,25 @@
 | History / Action Log renders entries | `electron-ui` | **PASS** |
 | Stop button triggers cancel cleanly | `electron-main-ipc` | **PASS** |
 | Safety gate blocks unconfirmed shutdown/delete/send until 'yes, confirm' | `electron-main-ipc` | **PASS** |
+| Writing flow: dictate → read back → voice confirm → send (local DOM test page) | `electron-main-ipc` | **PASS** |
 
-## 3. Real Electron Click-Grounding Accuracy (`scripts/click-accuracy-real.js`)
+## 3. Real-App Windows UIA Click Accuracy (`scripts/click-accuracy-apps.js`)
 
-*Real Chromium `BrowserWindow` DOM `getBoundingClientRect()` + `click-grounding` round-trip + `document.elementFromPoint()` hit test across 12 target controls per scale factor.*
+*Measured live on Windows 11 (`10.0.26300`, x64) using `System.Windows.Automation` + `SetForegroundWindow` + `FromPoint` verification across 4 real apps (`0` skipped). Every failure is listed explicitly.*
+
+| App | Hits / Total | Accuracy | Status | Failures |
+| --- | ---: | ---: | --- | --- |
+| File Explorer (`CabinetWClass`) | 8/12 | 66.7% | **PARTIAL** | 4× `"Filter dropdown"` (Button) → `disambiguate` (refused to guess duplicate label) |
+| Notepad | 12/12 | 100.0% | **PASS** | None |
+| Settings (`ApplicationFrameWindow`) | 10/10 | 100.0% | **PASS** | None |
+| Browser *(local Chromium test page harness, 1×–2×)* | 48/48 | 100.0% | **PASS** | None |
+| **Combined (4 apps tested, 0 skipped)** | **78/82** | **95.1%** | — | 4 duplicate-label disambiguations in File Explorer |
+
+## 4. Harness Numbers (Local Chromium & Synthetic Offset Math)
+
+*The tables below are **harness numbers** verifying coordinate math inside controlled test fixtures — not arbitrary third-party web pages.*
+
+### 4a. Local Chromium DOM Harness (`scripts/click-accuracy-real.js`)
 
 - **Overall:** **48/48 (100.0%)**
 
@@ -53,7 +71,7 @@
 | 1.5× | 1.875 | 12/12 | 100.0% | 0.600 px |
 | 2× | 2.5 | 12/12 | 100.0% | 0.758 px |
 
-## 4. Synthetic Multi-Monitor Offset Harness (`scripts/click-accuracy-harness.js`)
+### 4b. Synthetic Multi-Monitor Offset Harness (`scripts/click-accuracy-harness.js`)
 
 *Synthetic UIA + OCR targets checking logical-to-physical DPI math including negative left-monitor offsets. Complements the real Chromium test above.*
 
