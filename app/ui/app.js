@@ -25,6 +25,7 @@
     privacyMode: "ask-before-cloud",
     reviewMode: "matters",
     language: "hinglish",
+    voiceMode: "wake",
     legacyPsFallback: false,
     provider: "local",
     modelName: "Local commands",
@@ -127,6 +128,12 @@
       state.lastHeard = d.text;
       if (typeof d.confidence === "number") state.lastConfidence = d.confidence;
       pushDebug("STT", d.text, `${state.language.toUpperCase()} · ${Math.round(state.lastConfidence * 100)}%`);
+    }
+    if (d.kind === "voiceEvent" && d.voiceEvent === "voice:debug" && d.payload) {
+      pushDebug(d.payload.stage, d.payload.msg, Object.entries(d.payload.meta || {}).map(([k, v]) => `${k}:${v}`).join(" "));
+    }
+    if (d.kind === "voiceEvent" && d.voiceEvent === "voice:outcome" && d.payload?.spokenReply) {
+      Toast(d.payload.spokenReply, "warn");
     }
     if (d.kind === "error" && d.text) pushDebug("error", d.text, "halted");
     if (d.text && d.kind !== "heard") logEvent(d.text, d.kind === "error" ? "err" : "ok");
@@ -319,7 +326,13 @@
               onClick: async () => {
                 const word = vocabInput.value.trim();
                 if (!word) return Toast("Type the word you meant first.", "warn");
-                try { await pilot.voice("addCustomVocab", { word }); } catch {}
+                try {
+                  await pilot.voice("addCustomVocab", {
+                    heard: state.lastHeard,
+                    expected: word,
+                    language: state.language,
+                  });
+                } catch {}
                 vocabInput.value = "";
                 Toast(`Saved "${word}" to custom vocabulary.`, "ok");
               },
@@ -350,6 +363,29 @@
                 { label: "Hinglish", value: "hinglish" },
               ],
               onChange: (v) => { state.language = v; runAction("language", v); render(); },
+            }),
+          ]),
+          el("hr", { class: "mj-sep" }),
+          el("div", { class: "mj-set-row" }, [
+            el("div", { class: "mj-set-copy" }, [
+              el("b", { text: "Listening mode" }),
+              el("small", { text: "Continuous keeps the mic open 8 s after each reply." }),
+            ]),
+            Segmented({
+              ariaLabel: "Listening mode",
+              value: state.voiceMode,
+              options: [
+                { label: "Wake", value: "wake" },
+                { label: "PTT", value: "push_to_talk" },
+                { label: "Always", value: "always_listening" },
+                { label: "8 s Cont.", value: "continuous" },
+              ],
+              onChange: (v) => {
+                state.voiceMode = v;
+                pilot.voice("setMode", { mode: v }).catch(() => {});
+                Toast(`Voice mode: ${v.replace("_", " ")}`);
+                render();
+              },
             }),
           ]),
           el("hr", { class: "mj-sep" }),

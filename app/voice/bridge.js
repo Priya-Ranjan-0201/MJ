@@ -30,6 +30,61 @@ const {
 } = require("./hinglish-norm");
 const { HandsFreeLoop } = require("./hands-free-loop");
 
+const ALLOWED_STOP_REASONS = Object.freeze(
+  new Set([
+    "user_stop",
+    "timeout",
+    "wake_disabled",
+    "window_closed",
+    "kill_phrase",
+    "app_quit",
+    "emergency_stop",
+  ]),
+);
+
+const VALID_VOICE_MODES = Object.freeze([
+  "wake",
+  "push_to_talk",
+  "always_listening",
+  "continuous",
+]);
+
+function buildOutcome({ kind, reason, language = "en", detail = "" } = {}) {
+  const isHi = language === "hi";
+  const isHx = language === "hinglish";
+  let spokenReply = "";
+  if (kind === "heard_nothing") {
+    spokenReply = isHi
+      ? "मुझे कुछ सुनाई नहीं दिया। कृपया फिर से बोलें।"
+      : isHx
+        ? "Mujhe kuch sunai nahi diya. Please phir se bolo."
+        : "I didn't hear anything. Please try again.";
+  } else if (kind === "low_confidence") {
+    spokenReply = detail || (isHi ? "क्या आप दोबारा बोल सकते हैं?" : "Could you repeat that?");
+  } else if (kind === "did_not_understand") {
+    spokenReply = isHi
+      ? `मैंने "${detail}" सुना, लेकिन समझ नहीं पाया। कृपया अलग तरह से बोलें।`
+      : isHx
+        ? `Maine "${detail}" suna, lekin samajh nahi aaya. Please dobara try karo.`
+        : `I heard "${detail}", but didn't understand what to do. Try rephrasing or tap retry.`;
+  } else if (kind === "stt_unavailable") {
+    spokenReply = isHi
+      ? "लोकल स्पीच इंजन उपलब्ध नहीं है। Voice Debug में Fix STT दबाएँ।"
+      : "Local speech recognition isn't ready yet. Open Voice Debug to install or fix it.";
+  } else {
+    spokenReply = isHi
+      ? `कमांड समझ आया, लेकिन चला नहीं पाया: ${detail || reason}`
+      : `I understood that, but it failed: ${detail || reason}. Tap retry to try again.`;
+  }
+  return {
+    kind,
+    reason: reason || kind,
+    spokenReply,
+    retryable: true,
+    at: Date.now(),
+  };
+}
+
 /**
  * Unified IPC-safe bridge wiring mic-pipeline, vad, stt-engine, tts,
  * hinglish-norm, and hands-free-loop into one coordinated voice pipeline.
@@ -47,6 +102,10 @@ function createVoiceBridge({
   contacts = [],
   apps = [],
   clarificationThreshold = 0.65,
+  mode: initialMode = "wake",
+  continuousWindowMs = 8000,
+  autoSpeakOutcomes = false,
+  maxDebugTrace = 120,
 } = {}) {
   const adapter = deviceAdapter || createDeviceAdapter();
   const meter = new LevelMeter();
@@ -66,7 +125,66 @@ function createVoiceBridge({
 
   let cachedStt = null;
   let running = false;
+  let voiceMode = VALID_VOICE_MODES.includes(initialMode) ? initialMode : "wake";
+  let continuousUntil = 0;
+  let lastOutcome = null;
+  const debugTrace = [];
   let lastLevel = computeLevel(new Float32Array(0));
+
+  function recordTrace(stage, msg, meta = {}) {
+    const entry = {
+      at: Date.now(),
+      time: new Date().toLocaleTimeString("en-GB"),
+      stage: String(stage || "event"),
+      msg: String(msg || "").slice(0, 180),
+      meta,
+    };
+    debugTrace.unshift(entry);
+    if (debugTrace.length > maxDebugTrace) debugTrace.pop();
+    emit("voice:debug", entry);
+    return entry;
+  }
+
+  function getDebugTrace() {
+    return [...debugTrace];
+  }
+
+  function clearDebugTrace() {
+    debugTrace.length = 0;
+    return { cleared: true };
+  }
+
+  function emitOutcome(outcome) {
+    lastOutcome = outcome;
+    recordTrace("outcome", `${outcome.kind}: ${outcome.reason}`, {
+      retryable: outcome.retryable,
+    });
+    emit("voice:outcome", outcome);
+    if (autoSpeakOutcomes && typeof activeTts.synthesizeFn === "function") {
+      Promise.resolve(activeTts.speak(outcome.spokenReply)).catch(() => {});
+    }
+    return outcome;
+  }
+
+  function setMode(nextMode) {
+    if (!VALID_VOICE_MODES.includes(nextMode)) {
+      return { ok: false, error: `invalid_voice_mode:${String(nextMode)}`, mode: voiceMode };
+    }
+    voiceMode = nextMode;
+    if (nextMode !== "continuous") continuousUntil = 0;
+    recordTrace("mode", `Voice mode set to ${nextMode}`);
+    emit("voice:mode", { mode: voiceMode, continuousWindowMs });
+    return { ok: true, mode: voiceMode, continuousWindowMs };
+  }
+
+  function getMode() {
+    return {
+      mode: voiceMode,
+      continuousWindowMs,
+      continuousUntil,
+      inContinuousWindow: voiceMode === "continuous" && Date.now() < continuousUntil,
+    };
+  }
 
   const loop = new HandsFreeLoop({
     onStopTts: (reason) => activeTts.stop(reason),
@@ -121,10 +239,15 @@ function createVoiceBridge({
     return {
       running,
       state: loop.getState(),
+      mode: voiceMode,
+      continuousWindowMs,
+      continuousUntil,
       level: lastLevel,
       vad: activeVad.getStats(),
       playback: activeTts.getPlaybackState(),
       stt: cachedStt,
+      lastOutcome,
+      debugCount: debugTrace.length,
     };
   }
 
@@ -213,15 +336,36 @@ function createVoiceBridge({
     } else if (loop.getState() === "wake") {
       loop.startListening("loop_ready");
     }
+    recordTrace("mic", "Listening session started", { mode: voiceMode });
     return getState();
   }
 
   function stopLoop(reason = "user_stop") {
+    const normalizedReason = String(reason || "").trim() || "user_stop";
+    // Session stability guard (Phase B5): never stop an active session on stray internal reasons.
+    if (running && !ALLOWED_STOP_REASONS.has(normalizedReason)) {
+      recordTrace("stop_blocked", `Ignored non-authorized stop reason: ${normalizedReason}`, {
+        state: loop.getState(),
+      });
+      emit("voice:stop-blocked", { reason: normalizedReason, state: loop.getState() });
+      return {
+        stopped: false,
+        blocked: true,
+        running: true,
+        state: loop.getState(),
+        reason: normalizedReason,
+      };
+    }
     running = false;
+    continuousUntil = 0;
     activeVad.reset();
-    const report = loop.stop(reason);
+    const report = loop.stop(normalizedReason);
+    recordTrace("stop", `Session stopped (${normalizedReason})`, {
+      elapsedMs: Number(report.elapsedMs.toFixed(2)),
+    });
     return {
       stopped: true,
+      blocked: false,
       running: false,
       state: loop.getState(),
       reason: report.reason,
@@ -253,10 +397,15 @@ function createVoiceBridge({
 
     if (typeof activeStt.transcribeFn !== "function") {
       const sttStatus = detectStt();
+      const outcome = emitOutcome(buildOutcome({
+        kind: "stt_unavailable",
+        reason: "stt_unavailable",
+      }));
       const missing = {
         ok: false,
         reason: "stt_unavailable",
         stt: sttStatus,
+        outcome,
       };
       emit("voice:stt-unavailable", sttStatus);
       if (running) loop.bargeIn({ reason: "stt_unavailable" });
@@ -275,18 +424,32 @@ function createVoiceBridge({
       if (error?.name === "AbortError") {
         return { ok: false, cancelled: true };
       }
+      recordTrace("error", `STT error: ${error.message}`, { stage: "stt" });
       emit("voice:error", { stage: "stt", message: error.message });
+      const outcome = emitOutcome(buildOutcome({
+        kind: "action_failed",
+        reason: "stt_error",
+        detail: error.message,
+      }));
       if (running && loop.getState() !== "listening") {
         loop.bargeIn({ reason: "stt_error" });
       }
-      return { ok: false, error: error.message };
+      return { ok: false, error: error.message, outcome };
     }
+
+    recordTrace("stt", transcript.text || "(empty)", {
+      language: transcript.language,
+      confidence: transcript.confidence,
+      durationMs: meta.durationMs ?? null,
+    });
 
     // Instant kill-phrase check before any command execution.
     const killCheck = loop.handleTranscript(transcript);
     if (killCheck.killed) {
       running = false;
+      continuousUntil = 0;
       activeVad.reset();
+      recordTrace("kill_phrase", `Kill phrase halted session: ${transcript.text}`);
       return {
         ok: true,
         killed: true,
@@ -299,22 +462,36 @@ function createVoiceBridge({
       transcript.clarification ||
       needsClarification(transcript, clarificationThreshold);
     if (clarification.needed) {
+      const outcomeKind =
+        clarification.reason === "empty_transcript" ? "heard_nothing" : "low_confidence";
+      const outcome = emitOutcome(buildOutcome({
+        kind: outcomeKind,
+        reason: clarification.reason,
+        language: transcript.language,
+        detail: clarification.prompt,
+      }));
       emit("voice:clarify", {
         text: transcript.text,
         confidence: transcript.confidence,
         prompt: clarification.prompt,
         reason: clarification.reason,
+        outcome,
       });
       if (running) loop.bargeIn({ reason: "await_clarification" });
       return {
         ok: false,
         needsClarification: true,
         clarification,
+        outcome,
         transcript,
       };
     }
 
     const normalized = normalize(transcript.text);
+    recordTrace("router", normalized.normalized, {
+      intent: normalized.intent,
+      language: normalized.language,
+    });
     emit("voice:transcript", {
       text: transcript.text,
       language: transcript.language,
@@ -332,16 +509,35 @@ function createVoiceBridge({
       transcript,
       signal: loop.getSignal(),
     });
+    let outcome = null;
+    if (actionResult && actionResult.matched === false) {
+      outcome = emitOutcome(buildOutcome({
+        kind: "did_not_understand",
+        reason: "unmatched",
+        language: normalized.language,
+        detail: transcript.text,
+      }));
+    } else if (actionResult && actionResult.ok === false) {
+      outcome = emitOutcome(buildOutcome({
+        kind: "action_failed",
+        reason: actionResult.reason || "command_failed",
+        language: normalized.language,
+        detail: actionResult.error || actionResult.reason || "execution error",
+      }));
+    } else {
+      recordTrace("result", `Executed: ${normalized.normalized}`, { ok: true });
+    }
     if (running && loop.getState() !== "listening") {
       loop.bargeIn({ reason: "turn_complete" });
     } else if (!running && loop.getState() !== "idle") {
       loop.finishTurn("single_turn_complete");
     }
     return {
-      ok: true,
+      ok: !outcome,
       transcript,
       normalized,
       actionResult,
+      ...(outcome ? { outcome } : {}),
     };
   }
 
@@ -379,6 +575,10 @@ function createVoiceBridge({
           preRollSamples: ev.preRollSamples,
         });
         emit("voice:speech-start", { preRollSamples: ev.preRollSamples });
+        recordTrace("vad_start", "Speech onset detected", {
+          preRollSamples: ev.preRollSamples,
+          dbfs: Number((frameLevel.dbfs ?? -120).toFixed(1)),
+        });
       } else if (ev.type === "speech_end") {
         events.push({
           type: "speech_end",
@@ -390,6 +590,10 @@ function createVoiceBridge({
           durationMs: ev.durationMs,
           clipped: ev.clipped,
           reason: ev.reason,
+        });
+        recordTrace("vad_end", `Speech ended (${ev.reason || "hangover"})`, {
+          durationMs: Math.round(ev.durationMs || 0),
+          clipped: Boolean(ev.clipped),
         });
         utteranceResult = await _handleUtterance(normalizeGain(ev.audio), {
           clipped: ev.clipped,
@@ -425,6 +629,9 @@ function createVoiceBridge({
     }
     try {
       const res = await activeTts.speak(clean, { language: lang });
+      if (voiceMode === "continuous") {
+        continuousUntil = Date.now() + continuousWindowMs;
+      }
       if (running && loop.getState() === "speaking") {
         loop.transition("listening", { reason: "tts_done" });
       } else if (!running && loop.getState() === "speaking") {
@@ -457,6 +664,10 @@ function createVoiceBridge({
     stopSpeaking,
     normalize,
     getState,
+    setMode,
+    getMode,
+    getDebugTrace,
+    clearDebugTrace,
     // Internal handle exposed only for diagnostics/tests.
     _loop: loop,
     _vad: activeVad,
@@ -466,5 +677,8 @@ function createVoiceBridge({
 }
 
 module.exports = {
+  ALLOWED_STOP_REASONS,
+  VALID_VOICE_MODES,
+  buildOutcome,
   createVoiceBridge,
 };
