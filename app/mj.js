@@ -114,14 +114,21 @@ function start(adapter) {
     p.webContents.send("MJ:chime", kind);
     schedulePulseDispose();
   }
+  let stoppingWake = false;
   function disableWake() {
-    clearTimeout(idle);
-    wakeState = "off";
-    if (listener) {
-      listener.kill();
-      listener = null;
+    if (stoppingWake) return;
+    stoppingWake = true;
+    try {
+      clearTimeout(idle);
+      wakeState = "off";
+      if (listener) {
+        listener.kill();
+        listener = null;
+      }
+      if (voiceBridge) voiceBridge.stopLoop("wake_disabled");
+    } finally {
+      stoppingWake = false;
     }
-    if (voiceBridge) voiceBridge.stopLoop("wake_disabled");
   }
   function enableWake(cloud) {
     wakeMode = cloud ? "live" : "local";
@@ -303,7 +310,16 @@ function start(adapter) {
     if (!voiceBridge) {
       const { createVoiceBridge } = require("./voice/bridge");
       voiceBridge = createVoiceBridge({
-        emit: (evt) => notify("voice", typeof evt === "string" ? evt : evt?.type || "update"),
+        emit: (evt, payload) => {
+          if (!w.isDestroyed()) {
+            w.webContents.send("MJ:event", {
+              ...state(),
+              kind: "voiceEvent",
+              voiceEvent: typeof evt === "string" ? evt : evt?.type || "update",
+              payload: payload ?? null,
+            });
+          }
+        },
         onStop: () => halt(),
       });
     }
