@@ -958,7 +958,7 @@
           el("p", {
             class: "mj-muted",
             style: "font-size:var(--fs-xs);margin-top:2px",
-            text: "Optional model: WeSpeaker ResNet34-LM ONNX (Apache-2.0, downloaded only on click — never automatic; SHA-256 checked when provided).",
+            text: "Optional model: WeSpeaker ResNet34-LM ONNX (code: Apache-2.0; VoxCeleb pretrained weights: CC BY 4.0 — attribution required; downloaded only on click — never automatic; SHA-256 checked when provided).",
           }),
           el("p", {
             class: "mj-muted",
@@ -1214,7 +1214,7 @@
         body: el("p", {
           class: "mj-muted",
           style: "font-size:var(--fs-xs)",
-          text: "Credits: Optional speaker-embedding runtime via onnxruntime-node (MIT) and Wespeaker/ECAPA-TDNN ONNX model attribution (Apache-2.0, downloaded only on explicit first use). See THIRD_PARTY_NOTICES.md for full license notices.",
+          text: "Credits: Optional speaker-embedding runtime via onnxruntime-node (MIT) and WeSpeaker ResNet34-LM ONNX (wenet-e2e/wespeaker — code: Apache-2.0; VoxCeleb pretrained weights: CC BY 4.0, attribution required; downloaded only on explicit first use). See THIRD_PARTY_NOTICES.md for full license notices.",
         }),
       }),
     ]);
