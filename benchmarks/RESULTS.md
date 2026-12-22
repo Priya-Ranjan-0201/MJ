@@ -103,11 +103,11 @@
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
 | `DEV_SET` | Development | `text-only` | 367 | `367/367` (`100.0%`) | `0` (`0.0%`) | `36/36` (`100.0%`) | `0.090` / `0.802 ms` |
 | `heldout_set_v3.json` | **Development** *(reclassified)* | `text-only` | 165 | Historical snapshot | — | `18/18` (`100.0%`) | — |
-| `heldout_set_v4.json` | **Development** *(reclassified)* | `text-only` | 210 | `207/210` (`98.6%`) | `0` (`0.0%`) | `21/21` (`100.0%`) | `0.073` / `0.596 ms` |
-| `heldout_set_v5.json` | **Development** *(reclassified)* | `text-only` | 210 | `203/210` (`96.7%`) | `1` (`1.6%`) | `21/21` (`100.0%`) | `0.068` / `0.556 ms` |
+| `heldout_set_v4.json` | **Development** *(reclassified)* | `text-only` | 210 | `208/210` (`99.0%`) | `0` (`0.0%`) | `21/21` (`100.0%`) | `0.071` / `0.654 ms` |
+| `heldout_set_v5.json` | **Development** *(reclassified)* | `text-only` | 210 | `204/210` (`97.1%`) | `0` (`0.0%`) | `21/21` (`100.0%`) | `0.088` / `0.529 ms` |
 | **`benchmarks/owner_commands.txt`** | **True Frozen Held-Out** | `text-only` | — | **PENDING** *(owner file not yet provided)* | — | — | — |
 
-- **Remaining `v5` false match (reported verbatim):** `[hi/negative] "अच्छा लैपटॉप चुनते समय क्या देखें"` → matched `time_date:get_time` (caused by `"समय"` appearing inside `"चुनते समय"`).
+- **Remaining `v5` false matches:** **`0` (`0.0%`)** — the prior Hindi temporal-noun false positive (`"अच्छा लैपटॉप चुनते समय क्या देखें"`) was resolved by the general `(?:ते|ने|के)\s+(?:समय|वक्त)` rule.
 - **Held-out freeze (`scripts/check-heldout-freeze.js`):** **PASS** (`heldout_set_v2 freeze: ok`).
 - **Checked-in router snapshot (`2026-12-19`, `benchmarks/heldout_set_v2.json`):** 7/177 (4%) trigger recall, 0/33 (0%) false match, p50 = `0.090 ms (< 0.1 ms)`, p95 = `1.44 ms`.
 

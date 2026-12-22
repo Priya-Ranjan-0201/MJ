@@ -194,7 +194,7 @@ All numbers below are freshly measured on **Windows 11 (`10.0.26300`, x64), AMD 
 | Real-app UIA click test — **Settings** | `10/10 (100.0%)` | — | **PASS** |
 | Click **harness** — local Chromium test page (`1×`–`2×`) | `48/48 (100.0%)` *(harness number)* | `<= 1 px` hit | **PASS** |
 | Action-route latency (50 EN/HI/Hinglish samples) | p50 `0.058 ms (< 0.1 ms)` · p95 `0.96 ms` | — | **Measured** |
-| Fast-path dev sets (`v3`/`v4`/`v5`, reclassified as **DEVELOPMENT**) | `v4` `207/210 (98.6%)` · `v5` `203/210 (96.7%)` · `1` FP (`text-only`) | — | **DEV** *(not unseen)* |
+| Fast-path dev sets (`v3`/`v4`/`v5`, reclassified as **DEVELOPMENT**) | `v4` `208/210 (99.0%)` · `v5` `204/210 (97.1%)` · `0` FP (`text-only`) | — | **DEV** *(not unseen)* |
 | Owner frozen held-out (`benchmarks/owner_commands.txt`) | *Awaiting owner file* | — | **PENDING** |
 | Real-speech `speech-end → action-start` p95 (`npm run bench:wer`) | *Pending* | `< 1500 ms` | **PENDING** (awaiting 30 owner clips) |
 
