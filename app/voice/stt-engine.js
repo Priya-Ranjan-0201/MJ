@@ -769,7 +769,13 @@ class SttEngine extends EventEmitter {
  */
 function buildPcmTranscribeScript() {
   return [
-    "import json, sys, wave, numpy as np",
+    "import json, os, sys, wave, numpy as np",
+    "for cand in [os.path.join(os.environ.get('CUDA_PATH', ''), 'bin'), r'D:\\Ollama\\lib\\ollama\\cuda_v12', os.path.join(os.environ.get('LOCALAPPDATA', ''), 'Programs', 'Ollama', 'lib', 'ollama', 'cuda_v12'), r'C:\\Program Files\\Ollama\\lib\\ollama\\cuda_v12']:",
+    "    if cand and os.path.isfile(os.path.join(cand, 'cublas64_12.dll')):",
+    "        try: os.add_dll_directory(cand)",
+    "        except Exception: pass",
+    "        os.environ['PATH'] = cand + os.pathsep + os.environ.get('PATH', '')",
+    "        break",
     "from faster_whisper import WhisperModel",
     "cfg = json.loads(sys.argv[1])",
     "def load_wav(p):",
@@ -779,7 +785,7 @@ function buildPcmTranscribeScript() {
     "        if ch > 1:",
     "            pcm = pcm.reshape(-1, ch).mean(axis=1).astype(np.int16)",
     "    return pcm.astype(np.float32) / 32768.0",
-    "m = WhisperModel(cfg['model'], device=cfg['device'], compute_type=cfg['computeType'])",
+    "m = WhisperModel(cfg['model'], device=cfg['device'], compute_type=cfg['computeType'], local_files_only=cfg.get('localOnly', False))",
     "segs, info = m.transcribe(load_wav(cfg['wavPath']), beam_size=cfg.get('beamSize', 1), vad_filter=False, language=cfg.get('language') or None)",
     "text = ' '.join(s.text.strip() for s in segs).strip()",
     "print(json.dumps({'text': text, 'language': getattr(info, 'language', None), 'languageProb': round(float(getattr(info, 'language_probability', 0.0)), 4)}))",

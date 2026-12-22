@@ -23,6 +23,7 @@ const CONFIGS = [
   { model: "tiny", device: "cpu", computeType: "int8" },
   { model: "tiny", device: "cuda", computeType: "float16" },
   { model: "base", device: "cpu", computeType: "int8" },
+  { model: "base", device: "cuda", computeType: "float16" },
 ];
 
 function synth(text, outPath) {
@@ -52,7 +53,13 @@ function main() {
     });
 
     const py = [
-      "import json, sys, time, wave, numpy as np",
+      "import json, os, sys, time, wave, numpy as np",
+      "for cand in [os.path.join(os.environ.get('CUDA_PATH', ''), 'bin'), r'D:\\Ollama\\lib\\ollama\\cuda_v12', os.path.join(os.environ.get('LOCALAPPDATA', ''), 'Programs', 'Ollama', 'lib', 'ollama', 'cuda_v12'), r'C:\\Program Files\\Ollama\\lib\\ollama\\cuda_v12']:",
+      "    if cand and os.path.isfile(os.path.join(cand, 'cublas64_12.dll')):",
+      "        try: os.add_dll_directory(cand)",
+      "        except Exception: pass",
+      "        os.environ['PATH'] = cand + os.pathsep + os.environ.get('PATH', '')",
+      "        break",
       "from faster_whisper import WhisperModel",
       "cfg = json.loads(sys.argv[1])",
       "items = cfg['items']",

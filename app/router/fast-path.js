@@ -30,7 +30,7 @@ const DEFAULT_APPS = Object.freeze({
   chrome: ["chrome", "google chrome", "browser", "krome", "chrom", "krom"],
   edge: ["edge", "microsoft edge", "ms edge", "ej"],
   firefox: ["firefox", "mozilla", "phayarphoks", "fayarphoks"],
-  notepad: ["notepad", "note pad", "notpaid", "notepaid", "noteped"],
+  notepad: ["notepad", "note pad", "node pad", "nodepad", "notpaid", "notepaid", "noteped"],
   calculator: ["calculator", "calc", "kailkuletar", "kalkuletar", "hisab"],
   whatsapp: ["whatsapp", "whats app", "watsapp", "whtsapp", "whatsap"],
   spotify: ["spotify", "spotifai", "spotiphaai"],

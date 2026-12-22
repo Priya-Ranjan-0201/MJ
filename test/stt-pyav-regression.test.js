@@ -14,7 +14,7 @@ const {
 
 test("Gate 3.5: PyAV-free PCM loader script never calls av.open", () => {
   const script = buildPcmTranscribeScript();
-  assert.ok(script.includes("import json, sys, wave, numpy as np"));
+  assert.ok(script.includes("wave, numpy as np"));
   assert.ok(!script.includes("av.open"));
   assert.ok(!script.includes("metadata_errors"));
 });

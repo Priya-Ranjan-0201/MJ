@@ -96,9 +96,14 @@ function redactSecrets(input, { includeContactPII = false } = {}) {
   });
 
   // Aadhaar-style 12-digit numbers (starts with 2-9).
+  // Context check: ignore unlabelled tracking/order/invoice/shipment/serial references.
+  const NON_ID_CONTEXT_RE =
+    /\b(?:tracking|shipment|parcel|order|invoice|receipt|serial|ticket|ref(?:erence)?)\s*(?:no\.?|number|id|ref|#)?\s*[:=-]?\s*$/i;
   AADHAAR_RE.lastIndex = 0;
-  text = text.replace(AADHAAR_RE, (match) => {
+  text = text.replace(AADHAAR_RE, (match, _g1, _g2, _g3, _g4, offset, whole) => {
     if (match.includes("[REDACTED:")) return match;
+    const prefix = String(whole).slice(Math.max(0, offset - 32), offset);
+    if (NON_ID_CONTEXT_RE.test(prefix)) return match;
     count++;
     catSet.add("aadhaar_id");
     return "[REDACTED:ID_NUMBER]";
