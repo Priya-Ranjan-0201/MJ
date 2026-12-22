@@ -69,6 +69,8 @@
       modelPresent: false,
       modelStatus: "fallback_no_model",
       modelLicense: "MIT (pure-JS acoustic-proxy-fallback — no ONNX model downloaded)",
+      modelDownloading: false,
+      modelProgress: "",
       prompts: null,
     },
     voiceIdPromptsOpen: false,
@@ -156,6 +158,20 @@
         "ignored: not owner",
         d.payload?.score != null ? `score:${Number(d.payload.score).toFixed(2)}` : "",
       );
+    }
+    if (d.kind === "voiceEvent" && d.voiceEvent === "voice:model-progress" && d.payload) {
+      const p = d.payload;
+      state.voiceId.modelDownloading = !p.done && !p.cancelled && !p.error;
+      state.voiceId.modelProgress = p.error
+        ? `Error: ${p.error}`
+        : p.cancelled
+          ? "Download cancelled."
+          : p.done
+            ? `Model saved (${Math.round((p.bytes || 0) / 1024)} KB).`
+            : p.total
+              ? `Downloading… ${Math.round(((p.bytes || 0) / p.total) * 100)}%`
+              : `Downloading… ${Math.round((p.bytes || 0) / 1024)} KB`;
+      if (p.done) refreshVoiceId();
     }
     if (d.kind === "voiceEvent" && d.voiceEvent === "voice:outcome" && d.payload?.spokenReply) {
       Toast(d.payload.spokenReply, "warn");
@@ -855,6 +871,60 @@
             style: "font-size:var(--fs-xs);margin-top:2px",
             text: `Model license: ${state.voiceId.modelLicense}`,
           }),
+          el("div", { class: "mj-row", style: "margin-top:4px;flex-wrap:wrap" }, [
+            Button({
+              label: state.voiceId.modelDownloading
+                ? "Downloading…"
+                : state.voiceId.modelPresent
+                  ? "Re-verify ONNX model"
+                  : "Download ONNX model",
+              variant: "secondary",
+              iconName: "download",
+              onClick: async () => {
+                if (state.voiceId.modelDownloading) return;
+                state.voiceId.modelDownloading = true;
+                state.voiceId.modelProgress = "Starting user-initiated ONNX download…";
+                render();
+                try {
+                  const res = await pilot.voice("voiceIdDownloadModel", {});
+                  if (res?.ok) {
+                    state.voiceId.modelDownloading = false;
+                    state.voiceId.modelProgress = `Saved (${Math.round((res.bytes || 0) / 1024)} KB). Voice ID stays OFF until enabled.`;
+                    await refreshVoiceId();
+                    Toast("ONNX model ready (Voice ID remains Experimental/Off).", "ok");
+                  } else {
+                    state.voiceId.modelDownloading = false;
+                    state.voiceId.modelProgress = res?.message || res?.error || "No verified model URL configured yet.";
+                    Toast(state.voiceId.modelProgress, "warn");
+                  }
+                } catch {
+                  state.voiceId.modelDownloading = false;
+                  state.voiceId.modelProgress = "Download unavailable.";
+                }
+                render();
+              },
+            }),
+            state.voiceId.modelDownloading
+              ? Button({
+                label: "Cancel",
+                variant: "danger",
+                onClick: async () => {
+                  await pilot.voice("voiceIdCancelDownload").catch(() => {});
+                  state.voiceId.modelDownloading = false;
+                  state.voiceId.modelProgress = "Download cancelled.";
+                  render();
+                },
+              })
+              : null,
+            state.voiceId.modelProgress
+              ? el("small", { class: "mj-muted", text: state.voiceId.modelProgress })
+              : null,
+          ]),
+          el("p", {
+            class: "mj-muted",
+            style: "font-size:var(--fs-xs);margin-top:2px",
+            text: "Optional model: WeSpeaker ResNet34-LM ONNX (Apache-2.0, downloaded only on click — never automatic; SHA-256 checked when provided).",
+          }),
           el("p", {
             class: "mj-muted",
             style: "font-size:var(--fs-xs);margin-top:4px",
@@ -1007,6 +1077,22 @@
       },
     ];
 
+    const lastOf = (stages) => state.voiceDebug.find((e) => stages.includes(e.stage));
+    const liveSummary = [
+      `VAD:${lastOf(["vad_start", "vad_end"])?.stage === "vad_start" ? "active" : "idle"}`,
+      `STT:${lastOf(["stt", "STT"])?.msg?.slice(0, 18) || "—"}`,
+      `lang:${state.language}`,
+      `conf:${Math.round((state.lastConfidence || 0) * 100)}%`,
+      `VoiceID:${!state.voiceId.enabled ? "off" : state.voiceId.guestMode ? "guest" : state.voiceId.enrolled ? "on" : "unset"}`,
+      `route:${lastOf(["fast_path", "safety_gate", "planner"])?.stage || "—"}`,
+      `ms:${(() => {
+        const m = String(lastOf(["fast_path", "safety_gate", "planner"])?.meta || "").match(/ms:([0-9.]+)/);
+        return m ? m[1] : "—";
+      })()}`,
+      `tool:${lastOf(["tool"])?.msg?.slice(0, 16) || "—"}`,
+      `res:${lastOf(["result", "outcome", "error"])?.stage || "—"}`,
+    ].join(" · ");
+
     return el("div", { class: "mj-page" }, [
       el("div", { class: "mj-page-head" }, [
         el("div", {}, [
@@ -1018,6 +1104,24 @@
           Button({ label: "Re-check", variant: "primary", iconName: "refresh", onClick: refreshHealth }),
         ]),
       ]),
+      el("div", { class: "mj-card", style: "padding:10px 14px;margin-bottom:12px;font-family:var(--font-mono,monospace);font-size:var(--fs-xs);white-space:nowrap;overflow:hidden;text-overflow:ellipsis" }, [
+        el("span", { text: liveSummary }),
+      ]),
+      Card({
+        title: "Voice pipeline timeline",
+        subtitle: "Timestamped events across mic → VAD → STT → router → tool → result.",
+        iconName: "history",
+        body: state.voiceDebug.length
+          ? el("div", { class: "mj-dbg-list" }, state.voiceDebug.map((e) =>
+            el("div", { class: "mj-dbg-row" }, [
+              el("span", { class: "mj-dbg-time", text: e.time }),
+              el("span", { class: "mj-dbg-stage", text: e.stage }),
+              el("span", { class: "mj-dbg-msg", text: e.msg }),
+              el("span", { class: "mj-dbg-meta", text: e.meta }),
+            ]),
+          ))
+          : el("p", { class: "mj-muted", text: "No voice events recorded yet. Say \"Hey MJ\" or send a command." }),
+      }),
       Card({
         title: "System diagnostics",
         subtitle: "Plain-language health checks across audio, safety, models, and local storage.",
@@ -1034,21 +1138,6 @@
             ]),
           ]),
         )),
-      }),
-      Card({
-        title: "Voice pipeline timeline",
-        subtitle: "Timestamped events across mic → VAD → STT → router → tool → result.",
-        iconName: "history",
-        body: state.voiceDebug.length
-          ? el("div", { class: "mj-dbg-list" }, state.voiceDebug.map((e) =>
-            el("div", { class: "mj-dbg-row" }, [
-              el("span", { class: "mj-dbg-time", text: e.time }),
-              el("span", { class: "mj-dbg-stage", text: e.stage }),
-              el("span", { class: "mj-dbg-msg", text: e.msg }),
-              el("span", { class: "mj-dbg-meta", text: e.meta }),
-            ]),
-          ))
-          : el("p", { class: "mj-muted", text: "No voice events recorded yet. Say \"Hey MJ\" or send a command." }),
       }),
     ]);
   }

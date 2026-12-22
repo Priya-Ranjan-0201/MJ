@@ -315,6 +315,7 @@ function start(adapter) {
   let agentBridge = null;
   let agentValidChannels = null;
   let stoppingFromHalt = false;
+  let voiceIdDownloadAbort = null;
   let orbWin = null;
   const ORB_VALID_STATES = new Set([
     "idle",
@@ -543,6 +544,87 @@ function start(adapter) {
     }
     if (op === "voiceIdForget") {
       return vb.forgetVoiceId();
+    }
+    if (op === "voiceIdCancelDownload") {
+      if (voiceIdDownloadAbort) {
+        voiceIdDownloadAbort.abort();
+        voiceIdDownloadAbort = null;
+        return { ok: true, cancelled: true };
+      }
+      return { ok: true, cancelled: false };
+    }
+    if (op === "voiceIdDownloadModel") {
+      const modelUrl = typeof data?.url === "string" ? data.url.trim() : "";
+      const expectedSha256 =
+        typeof data?.expectedSha256 === "string" ? data.expectedSha256.trim().toLowerCase() : "";
+      if (expectedSha256 && !/^[0-9a-f]{64}$/.test(expectedSha256)) {
+        return { ok: false, error: "invalid_sha256" };
+      }
+      if (!modelUrl) {
+        return {
+          ok: false,
+          error: "model_url_required",
+          message: "No verified ONNX model URL configured. Provide an HTTPS WeSpeaker ResNet34-LM ONNX URL (Apache-2.0) to download; Voice ID remains on acoustic-proxy-fallback (Off/Experimental).",
+        };
+      }
+      let parsed;
+      try {
+        parsed = new URL(modelUrl);
+      } catch {
+        return { ok: false, error: "invalid_model_url" };
+      }
+      if (parsed.protocol !== "https:") {
+        return { ok: false, error: "https_required" };
+      }
+      const targetPath = path.join(app.getPath("userData"), "models", "voice-id-wespeaker.onnx");
+      const sendProgress = (payload) => {
+        if (!w.isDestroyed()) {
+          w.webContents.send("MJ:event", {
+            ...state(),
+            kind: "voiceEvent",
+            voiceEvent: "voice:model-progress",
+            payload,
+          });
+        }
+      };
+      if (voiceIdDownloadAbort) voiceIdDownloadAbort.abort();
+      const ac = new AbortController();
+      voiceIdDownloadAbort = ac;
+      try {
+        const { ensureVoiceIdModel } = require("./voice/voice-id");
+        const crypto = require("node:crypto");
+        sendProgress({ bytes: 0, total: 0, done: false });
+        const dlRes = await ensureVoiceIdModel({
+          targetPath,
+          url: parsed.toString(),
+          fetchFn: async (u) => {
+            const resp = await fetch(u, { signal: ac.signal });
+            return resp;
+          },
+        });
+        if (expectedSha256 && dlRes?.modelPath && fs.existsSync(dlRes.modelPath)) {
+          const actual = crypto.createHash("sha256").update(fs.readFileSync(dlRes.modelPath)).digest("hex");
+          if (actual !== expectedSha256) {
+            try { fs.unlinkSync(dlRes.modelPath); } catch {}
+            sendProgress({ error: "sha256_mismatch", done: false });
+            return { ok: false, error: "sha256_mismatch" };
+          }
+        }
+        sendProgress({ bytes: dlRes.bytes || 0, total: dlRes.bytes || 0, done: true });
+        return {
+          ok: true,
+          bytes: dlRes.bytes || 0,
+          downloaded: Boolean(dlRes.downloaded),
+          sha256Verified: Boolean(expectedSha256),
+          license: "Apache-2.0 (WeSpeaker ResNet34-LM ONNX)",
+        };
+      } catch (err) {
+        const cancelled = err?.name === "AbortError";
+        sendProgress({ cancelled, error: cancelled ? null : String(err?.message || "download_failed") });
+        return { ok: false, cancelled, error: cancelled ? "cancelled" : "download_failed" };
+      } finally {
+        if (voiceIdDownloadAbort === ac) voiceIdDownloadAbort = null;
+      }
     }
     if (op === "voiceIdPrompts") {
       const { ENROLLMENT_PROMPTS } = require("./voice/voice-id");
