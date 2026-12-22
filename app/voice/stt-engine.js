@@ -767,17 +767,62 @@ class SttEngine extends EventEmitter {
  * directly via stdlib `wave` + `numpy` float32 array.
  * Avoids `av.open(..., metadata_errors="ignore")` TypeError with newer PyAV releases.
  */
+/**
+ * Ordered CUDA 12 runtime discovery (zero dependency on any single external app):
+ *   (a) MJ bundled/downloaded folder (`%LOCALAPPDATA%/mj-voice-agent/cuda12` or opts.mjCudaDir)
+ *   (b) System CUDA 12 runtime (`CUDA_PATH/bin` or PATH entries)
+ *   (c) Convenience fallback: existing Ollama CUDA 12 runtime
+ * Returns `{ found, dir, source }` or `{ found: false, dir: null, source: "cpu_fallback" }`.
+ */
+function findCuda12Runtime(opts = {}) {
+  const fs = opts.fs || require("node:fs");
+  const path = require("node:path");
+  const env = opts.env || process.env;
+  if (opts.simulateNoCuda) return { found: false, dir: null, source: "cpu_fallback" };
+
+  const candidates = [];
+  if (opts.mjCudaDir) candidates.push({ dir: opts.mjCudaDir, source: "mj_bundled" });
+  if (env.LOCALAPPDATA) {
+    candidates.push({ dir: path.join(env.LOCALAPPDATA, "mj-voice-agent", "cuda12"), source: "mj_bundled" });
+  }
+  if (env.CUDA_PATH) {
+    candidates.push({ dir: path.join(env.CUDA_PATH, "bin"), source: "cuda_path" });
+  }
+  const pathEntries = String(env.PATH || "").split(path.delimiter).filter(Boolean);
+  for (const p of pathEntries) {
+    candidates.push({ dir: p, source: "system_path" });
+  }
+  candidates.push({ dir: "D:\\Ollama\\lib\\ollama\\cuda_v12", source: "ollama_convenience" });
+  if (env.LOCALAPPDATA) {
+    candidates.push({
+      dir: path.join(env.LOCALAPPDATA, "Programs", "Ollama", "lib", "ollama", "cuda_v12"),
+      source: "ollama_convenience",
+    });
+  }
+  candidates.push({ dir: "C:\\Program Files\\Ollama\\lib\\ollama\\cuda_v12", source: "ollama_convenience" });
+
+  for (const c of candidates) {
+    try {
+      if (c.dir && fs.existsSync(path.join(c.dir, "cublas64_12.dll"))) {
+        return { found: true, dir: c.dir, source: c.source };
+      }
+    } catch {
+      // ignore inaccessible directories
+    }
+  }
+  return { found: false, dir: null, source: "cpu_fallback" };
+}
+
 function buildPcmTranscribeScript() {
   return [
     "import json, os, sys, wave, numpy as np",
-    "for cand in [os.path.join(os.environ.get('CUDA_PATH', ''), 'bin'), r'D:\\Ollama\\lib\\ollama\\cuda_v12', os.path.join(os.environ.get('LOCALAPPDATA', ''), 'Programs', 'Ollama', 'lib', 'ollama', 'cuda_v12'), r'C:\\Program Files\\Ollama\\lib\\ollama\\cuda_v12']:",
-    "    if cand and os.path.isfile(os.path.join(cand, 'cublas64_12.dll')):",
-    "        try: os.add_dll_directory(cand)",
-    "        except Exception: pass",
-    "        os.environ['PATH'] = cand + os.pathsep + os.environ.get('PATH', '')",
-    "        break",
-    "from faster_whisper import WhisperModel",
     "cfg = json.loads(sys.argv[1])",
+    "dll_dir = cfg.get('cudaDir')",
+    "if dll_dir and os.path.isfile(os.path.join(dll_dir, 'cublas64_12.dll')):",
+    "    try: os.add_dll_directory(dll_dir)",
+    "    except Exception: pass",
+    "    os.environ['PATH'] = dll_dir + os.pathsep + os.environ.get('PATH', '')",
+    "from faster_whisper import WhisperModel",
     "def load_wav(p):",
     "    with wave.open(p, 'rb') as w:",
     "        ch = w.getnchannels()",
@@ -786,9 +831,9 @@ function buildPcmTranscribeScript() {
     "            pcm = pcm.reshape(-1, ch).mean(axis=1).astype(np.int16)",
     "    return pcm.astype(np.float32) / 32768.0",
     "m = WhisperModel(cfg['model'], device=cfg['device'], compute_type=cfg['computeType'], local_files_only=cfg.get('localOnly', False))",
-    "segs, info = m.transcribe(load_wav(cfg['wavPath']), beam_size=cfg.get('beamSize', 1), vad_filter=False, language=cfg.get('language') or None)",
+    "segs, info = m.transcribe(load_wav(cfg['wavPath']), beam_size=cfg.get('beamSize', 1), vad_filter=False, language=cfg.get('language') or None, initial_prompt=cfg.get('initialPrompt') or None)",
     "text = ' '.join(s.text.strip() for s in segs).strip()",
-    "print(json.dumps({'text': text, 'language': getattr(info, 'language', None), 'languageProb': round(float(getattr(info, 'language_probability', 0.0)), 4)}))",
+    "print(json.dumps({'text': text, 'device': cfg['device'], 'language': getattr(info, 'language', None), 'languageProb': round(float(getattr(info, 'language_probability', 0.0)), 4)}))",
   ].join("\n");
 }
 
@@ -798,20 +843,26 @@ function transcribeWavWithFasterWhisper(wavPath, opts = {}) {
   if (!stt || !stt.found || stt.engine !== "faster-whisper") {
     throw new Error("Local faster-whisper Python environment not found.");
   }
+  const cuda = findCuda12Runtime(opts);
+  const useCuda = opts.device === "cuda" ? cuda.found : opts.device === "cpu" ? false : cuda.found;
+  const device = useCuda ? "cuda" : "cpu";
   const cfg = {
     wavPath,
-    model: opts.model || "tiny",
-    device: opts.device || "cpu",
-    computeType: opts.computeType || (opts.device === "cuda" ? "float16" : "int8"),
+    cudaDir: useCuda ? cuda.dir : null,
+    model: opts.model || (useCuda ? "base" : "tiny"),
+    device,
+    computeType: opts.computeType || (useCuda ? "float16" : "int8"),
     beamSize: opts.beamSize || 1,
     language: opts.language || null,
+    initialPrompt: opts.initialPrompt || null,
+    localOnly: Boolean(opts.localOnly),
   };
   const raw = execFileSync(stt.binary, ["-c", buildPcmTranscribeScript(), JSON.stringify(cfg)], {
     encoding: "utf8",
     timeout: opts.timeoutMs || 120_000,
     stdio: ["ignore", "pipe", "pipe"],
   });
-  return JSON.parse(raw.trim().split("\n").pop());
+  return { ...JSON.parse(raw.trim().split("\n").pop()), cudaSource: useCuda ? cuda.source : "cpu_fallback" };
 }
 
 module.exports = {
@@ -822,6 +873,7 @@ module.exports = {
   needsClarification,
   listSttCandidates,
   findLocalStt,
+  findCuda12Runtime,
   buildPcmTranscribeScript,
   transcribeWavWithFasterWhisper,
   SttEngine,
