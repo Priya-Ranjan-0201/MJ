@@ -373,6 +373,86 @@ function createVoiceBridge({
     };
   }
 
+  async function checkMicBeforeSession(deviceId = null, { noiseFloor = 0.003 } = {}) {
+    const devices = await adapter.listInputDevices();
+    if (devices.length === 0) {
+      const out = {
+        ok: false,
+        device: null,
+        reason: "No microphone detected.",
+        fixAction: { id: "connect_mic", label: "Connect or enable a microphone" },
+        diagnosis: diagnoseNoSpeech({ disconnected: true }),
+        level: computeLevel(new Float32Array(0)),
+      };
+      recordTrace("mic_check", out.reason, { ok: false, fix: out.fixAction.id });
+      return out;
+    }
+    const target =
+      (deviceId && devices.find((d) => d.id === deviceId)) ||
+      devices.find((d) => d.isDefault) ||
+      devices[0];
+    if (target.permissionDenied) {
+      const out = {
+        ok: false,
+        device: target,
+        reason: "Microphone permission is denied.",
+        fixAction: { id: "grant_permission", label: "Open Windows Microphone Privacy" },
+        diagnosis: diagnoseNoSpeech({ permissionDenied: true }),
+        level: computeLevel(new Float32Array(0)),
+      };
+      recordTrace("mic_check", out.reason, { ok: false, fix: out.fixAction.id });
+      return out;
+    }
+    if (target.connected === false) {
+      const out = {
+        ok: false,
+        device: target,
+        reason: `Microphone "${target.label || target.id}" is disconnected.`,
+        fixAction: { id: "pick_mic", label: "Choose another microphone" },
+        diagnosis: diagnoseNoSpeech({ disconnected: true }),
+        level: computeLevel(new Float32Array(0)),
+      };
+      recordTrace("mic_check", out.reason, { ok: false, fix: out.fixAction.id });
+      return out;
+    }
+    if (target.muted) {
+      const out = {
+        ok: false,
+        device: target,
+        reason: `Microphone "${target.label || target.id}" is muted.`,
+        fixAction: { id: "unmute_mic", label: "Unmute microphone" },
+        diagnosis: diagnoseNoSpeech({ muted: true }),
+        level: computeLevel(new Float32Array(0)),
+      };
+      recordTrace("mic_check", out.reason, { ok: false, fix: out.fixAction.id });
+      return out;
+    }
+    const res = await testDevice(target, { captureSample: adapter.captureSample });
+    const rms = Number(res.level?.rms ?? 0);
+    if (!res.active && rms <= noiseFloor) {
+      const out = {
+        ok: false,
+        device: target,
+        reason: "Microphone level is at or below the noise floor.",
+        fixAction: { id: "test_mic", label: "Switch mic or speak closer" },
+        diagnosis: res.diagnosis || diagnoseNoSpeech({ rms }),
+        level: res.level,
+      };
+      recordTrace("mic_check", out.reason, { ok: false, rms: Number(rms.toFixed(4)), fix: out.fixAction.id });
+      return out;
+    }
+    const out = {
+      ok: true,
+      device: target,
+      reason: `Microphone "${target.label || target.id}" ready.`,
+      fixAction: null,
+      diagnosis: null,
+      level: res.level,
+    };
+    recordTrace("mic_check", out.reason, { ok: true, rms: Number(rms.toFixed(4)) });
+    return out;
+  }
+
   function detectStt({ refresh = false } = {}) {
     if (!cachedStt || refresh) {
       cachedStt = findLocalSttFn();
@@ -545,6 +625,13 @@ function createVoiceBridge({
             ignored: true,
             reason: "ignored: not owner",
             score,
+            outcome: {
+              kind: "ignored_not_owner",
+              reason: "ignored: not owner",
+              spokenReply: "",
+              retryable: true,
+              at: Date.now(),
+            },
           };
         }
       }
@@ -816,6 +903,7 @@ function createVoiceBridge({
   return {
     listDevices,
     diagnose,
+    checkMicBeforeSession,
     testMic,
     detectStt,
     startLoop,

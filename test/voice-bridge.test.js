@@ -571,3 +571,46 @@ test("G3: fast path routes safe commands, blocks irreversible actions, and escal
   assert.ok(planDbg);
   assert.equal(planDbg.meta.route, "planner");
 });
+
+test("H2: checkMicBeforeSession diagnoses silent/muted/ready mic and logs debug trace", async () => {
+  // 1. No devices
+  const bEmpty = createVoiceBridge({
+    deviceAdapter: createDeviceAdapter({ enumerateDevices: async () => [] }),
+  });
+  const rEmpty = await bEmpty.checkMicBeforeSession();
+  assert.equal(rEmpty.ok, false);
+  assert.equal(rEmpty.fixAction.id, "connect_mic");
+  assert.ok(bEmpty.getDebugTrace().some((e) => e.stage === "mic_check"));
+
+  // 2. Muted mic
+  const bMuted = createVoiceBridge({
+    deviceAdapter: createDeviceAdapter({
+      enumerateDevices: async () => [{ deviceId: "m1", kind: "audioinput", label: "USB Mic", muted: true, isDefault: true }],
+    }),
+  });
+  const rMuted = await bMuted.checkMicBeforeSession();
+  assert.equal(rMuted.ok, false);
+  assert.equal(rMuted.fixAction.id, "unmute_mic");
+
+  // 3. Silent mic below noise floor
+  const bSilent = createVoiceBridge({
+    deviceAdapter: createDeviceAdapter({
+      enumerateDevices: async () => [{ deviceId: "m2", kind: "audioinput", label: "Quiet Mic", isDefault: true }],
+      captureSample: async () => makeConstant(16000, 100, 0),
+    }),
+  });
+  const rSilent = await bSilent.checkMicBeforeSession();
+  assert.equal(rSilent.ok, false);
+  assert.equal(rSilent.fixAction.id, "test_mic");
+
+  // 4. Healthy active mic
+  const bOk = createVoiceBridge({
+    deviceAdapter: createDeviceAdapter({
+      enumerateDevices: async () => [{ deviceId: "m3", kind: "audioinput", label: "Good Mic", isDefault: true }],
+      captureSample: async () => makeSine(16000, 100, 440, 0.2),
+    }),
+  });
+  const rOk = await bOk.checkMicBeforeSession();
+  assert.equal(rOk.ok, true);
+  assert.equal(rOk.fixAction, null);
+});
