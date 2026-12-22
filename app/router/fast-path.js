@@ -368,9 +368,13 @@ const IRREVERSIBLE_RULES = [
 // "laptop kharidte waqt kya dekhna chahiye", "volume badhane ka tarika") from firing
 // safe fast-path commands. Checked AFTER stop & safety_gate so safety stays 100%.
 const INFORMATIONAL_RE =
-  /\b(?:how\s+(?:do|to|does|can|is)|why\s+(?:is|are|do|does|did|my|keep)|what\s+(?:is\s+(?:a|an|the\s+best|the\s+difference)|does|happens|are\s+the)|where\s+(?:are|is|can|do)|can\s+\w+(?:\s+\w+){0,5}\s+(?:grow|work|help|survive|last|run|harm|damage)|should\s+i|compare|explain|tips|guide\s+to|write\s+(?:a|an)|recommend|history\s+of|best\s+\w+\s+for|difference\s+between|better\s+hai|sahi\s+hai|kharidte|dekhna\s+chahiye|rakhni\s+chahiye|chahiye|tarika|tareeka|fayde|faayde|nuksan|nuksaan|upay|upaay|antar|kyu|kyun|kyon|kaise|samjhao|samjhaie|shortcut\s+kya|kya\s+difference|kya\s+farak|vs|versus|badhane\s+ka|bachane\s+ke|karne\s+ke|lagane\s+ke|sunne\s+se|rakhne\s+chahiye|waqt\s+kya|vakt\s+kya|sahi\s+time\s+kab|kaunsa|kaunsi|use\s+kare[in]?)\b/i;
+  /\b(?:how\s+(?:do|to|does|can|is)|why\s+(?:is|are|do|does|did|my|keep)|what\s+(?:is\s+(?:a|an|the\s+best|the\s+difference)|does|happens|are\s+the)|where\s+(?:are|is|can|do)|can\s+\w+(?:\s+\w+){0,5}\s+(?:grow|work|help|survive|last|run|harm|damage)|should\s+i|compare|explain|tips|guide\s+to|write\s+(?:a|an)|recommend|history\s+of|best\s+\w+\s+for|difference\s+between|better\s+hai|sahi\s+hai|kharidte|dekhna\s+chahiye|rakhni\s+chahiye|chahiye|tarika|tareeka|fayde|faayde|nuksan|nuksaan|upay|upaay|antar|kyu|kyun|kyon|kaise|kab|kahan|kahaan|kaun(?!\s*(?:sa\s+din|si\s+tareekh))|samjhao|samjhaie|shortcut\s+kya|kya\s+difference|kya\s+farak|kya\s+dekh|kya\s+kar|vs|versus|badhane\s+ka|bachane\s+ke|karne\s+ke|lagane\s+ke|sunne\s+se|rakhne\s+chahiye|waqt\s+kya|vakt\s+kya|sahi\s+time\s+kab|kaunsa(?!\s+din)|kaunsi(?!\s+tareekh)|use\s+kare[in]?|[a-z]+(?:te|ne|ke)\s+(?:samay|waqt|vakt))\b/i;
 
-function isInformationalQuestion(norm) {
+const HINDI_QUESTION_OR_NOUN_TIME_RE =
+  /(?:^|\s)(?:कैसे|क्यों|कब|कहाँ|कहां|कौन(?!\s*(?:सा|सी)?\s*(?:दिन|तारीख))|कौनसा(?!\s*दिन)|कौनसी(?!\s*तारीख))(?:\s|$)|(?:ते|ने|के)\s+(?:समय|वक्त|वक़्त)/u;
+
+function isInformationalQuestion(norm, raw = "") {
+  if (raw && HINDI_QUESTION_OR_NOUN_TIME_RE.test(raw)) return true;
   return INFORMATIONAL_RE.test(norm);
 }
 
@@ -529,7 +533,7 @@ function createFastPath(options = {}) {
 
     // 2.5 Informational question / statement guard -> escalate to planner.
     // Runs after stop & safety_gate so irreversible actions stay 100% blocked.
-    if (isInformationalQuestion(norm)) {
+    if (isInformationalQuestion(norm, raw)) {
       return {
         matched: false,
         ambiguous: false,

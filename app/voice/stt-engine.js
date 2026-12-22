@@ -762,6 +762,52 @@ class SttEngine extends EventEmitter {
   }
 }
 
+/**
+ * Build a PyAV-free Python transcription snippet that loads 16 kHz mono PCM
+ * directly via stdlib `wave` + `numpy` float32 array.
+ * Avoids `av.open(..., metadata_errors="ignore")` TypeError with newer PyAV releases.
+ */
+function buildPcmTranscribeScript() {
+  return [
+    "import json, sys, wave, numpy as np",
+    "from faster_whisper import WhisperModel",
+    "cfg = json.loads(sys.argv[1])",
+    "def load_wav(p):",
+    "    with wave.open(p, 'rb') as w:",
+    "        ch = w.getnchannels()",
+    "        pcm = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16)",
+    "        if ch > 1:",
+    "            pcm = pcm.reshape(-1, ch).mean(axis=1).astype(np.int16)",
+    "    return pcm.astype(np.float32) / 32768.0",
+    "m = WhisperModel(cfg['model'], device=cfg['device'], compute_type=cfg['computeType'])",
+    "segs, info = m.transcribe(load_wav(cfg['wavPath']), beam_size=cfg.get('beamSize', 1), vad_filter=False, language=cfg.get('language') or None)",
+    "text = ' '.join(s.text.strip() for s in segs).strip()",
+    "print(json.dumps({'text': text, 'language': getattr(info, 'language', None), 'languageProb': round(float(getattr(info, 'language_probability', 0.0)), 4)}))",
+  ].join("\n");
+}
+
+function transcribeWavWithFasterWhisper(wavPath, opts = {}) {
+  const { execFileSync } = require("node:child_process");
+  const stt = opts.pythonPath ? { found: true, engine: "faster-whisper", binary: opts.pythonPath } : findLocalStt();
+  if (!stt || !stt.found || stt.engine !== "faster-whisper") {
+    throw new Error("Local faster-whisper Python environment not found.");
+  }
+  const cfg = {
+    wavPath,
+    model: opts.model || "tiny",
+    device: opts.device || "cpu",
+    computeType: opts.computeType || (opts.device === "cuda" ? "float16" : "int8"),
+    beamSize: opts.beamSize || 1,
+    language: opts.language || null,
+  };
+  const raw = execFileSync(stt.binary, ["-c", buildPcmTranscribeScript(), JSON.stringify(cfg)], {
+    encoding: "utf8",
+    timeout: opts.timeoutMs || 120_000,
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  return JSON.parse(raw.trim().split("\n").pop());
+}
+
 module.exports = {
   resolveExecutionPlan,
   detectLanguage,
@@ -770,5 +816,7 @@ module.exports = {
   needsClarification,
   listSttCandidates,
   findLocalStt,
+  buildPcmTranscribeScript,
+  transcribeWavWithFasterWhisper,
   SttEngine,
 };

@@ -158,6 +158,24 @@ async function runDoctor() {
     stt.found ? "" : stt.installCommand || "Install faster-whisper or whisper.cpp for offline STT.",
   );
 
+  if (stt.found && stt.engine === "faster-whisper" && stt.binary) {
+    const pyCheck = safeExec(
+      stt.binary,
+      ["-c", "import json, wave, numpy, faster_whisper, ctranslate2; print(json.dumps({'fw': faster_whisper.__version__, 'ct2': ctranslate2.__version__, 'cuda': ctranslate2.get_cuda_device_count()}))"],
+      5000,
+    );
+    let info = null;
+    try { info = pyCheck ? JSON.parse(pyCheck) : null; } catch { info = null; }
+    add(
+      "STT Decode (PyAV-free)",
+      info ? "ok" : "warn",
+      info
+        ? `wave+numpy PCM loader ready (faster-whisper ${info.fw}, ctranslate2 ${info.ct2}, cuda=${info.cuda})`
+        : "wave+numpy PCM loader check failed",
+      info ? "" : "Ensure numpy and faster-whisper are installed in the STT venv.",
+    );
+  }
+
   const hasSapi = process.platform === "win32";
   const piperBin = safeExec(process.platform === "win32" ? "where" : "which", ["piper"]);
   add(
