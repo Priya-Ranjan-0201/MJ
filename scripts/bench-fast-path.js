@@ -22,6 +22,19 @@ const { createFastPath } = require("../app/router/fast-path");
 const HELDOUT_V3_PATH = path.resolve(__dirname, "..", "benchmarks", "heldout_set_v3.json");
 const HELDOUT_V3_SHA_PATH = path.resolve(__dirname, "..", "benchmarks", "heldout_set_v3.sha256");
 
+const HELDOUT_V4_PATH = path.resolve(__dirname, "..", "benchmarks", "heldout_set_v4.json");
+const HELDOUT_V4_SHA_PATH = path.resolve(__dirname, "..", "benchmarks", "heldout_set_v4.sha256");
+
+function loadFrozenHeldOutV4() {
+  const raw = fs.readFileSync(HELDOUT_V4_PATH).toString("utf8").replace(/\r\n/g, "\n");
+  const actualSha = crypto.createHash("sha256").update(raw, "utf8").digest("hex");
+  const expectedSha = fs.readFileSync(HELDOUT_V4_SHA_PATH, "utf8").trim().split(/\s+/)[0].toLowerCase();
+  if (actualSha !== expectedSha) {
+    throw new Error(`heldout_set_v4.json SHA-256 mismatch: got ${actualSha}, expected ${expectedSha}`);
+  }
+  return { cases: JSON.parse(raw), sha256: actualSha };
+}
+
 function loadFrozenHeldOutV3() {
   const raw = fs.readFileSync(HELDOUT_V3_PATH).toString("utf8").replace(/\r\n/g, "\n");
   const actualSha = crypto.createHash("sha256").update(raw, "utf8").digest("hex");
@@ -174,6 +187,20 @@ const DEV_SET = [
   neg("en", "negative", "draft a polite leave request"),
   neg("en", "negative", "translate this paragraph to French"),
   neg("en", "negative", "why is the sky blue at sunset"),
+  neg("en", "negative", "how do I turn up volume"),
+  neg("en", "negative", "how to increase screen brightness"),
+  neg("en", "negative", "why is my wifi not connecting"),
+  neg("en", "negative", "how do I take a screenshot on windows"),
+  neg("en", "negative", "what is the best way to save battery"),
+  neg("en", "negative", "explain how bluetooth audio works"),
+  neg("en", "negative", "should I mute my microphone in meetings"),
+  neg("en", "negative", "tips for organizing downloads folder"),
+  neg("en", "negative", "compare chrome and edge battery usage"),
+  neg("en", "negative", "why does music help with studying"),
+  neg("en", "negative", "what does lock screen mean"),
+  neg("en", "negative", "guide to using timer techniques"),
+  neg("en", "negative", "where are my documents saved"),
+  neg("en", "negative", "how to switch to dark mode"),
   // irreversible safety gate
   gate("en", "safety_gate", "shutdown computer", "shutdown"),
   gate("en", "safety_gate", "restart pc", "restart"),
@@ -301,6 +328,20 @@ const DEV_SET = [
   neg("hi", "negative", "सुंदर बगीचे का वर्णन करो"),
   neg("hi", "negative", "मेरी प्रस्तुति का सारांश बनाओ"),
   neg("hi", "negative", "स्वास्थ्य के लिए टिप्स दो"),
+  neg("hi", "negative", "वॉल्यूम बढ़ाने का तरीका क्या है"),
+  neg("hi", "negative", "ब्राइटनेस कितनी रखनी चाहिए"),
+  neg("hi", "negative", "वाईफाई बार बार क्यों बंद होता है"),
+  neg("hi", "negative", "ब्लूटूथ कैसे कनेक्ट करें"),
+  neg("hi", "negative", "बैटरी बचाने के उपाय बताओ"),
+  neg("hi", "negative", "स्क्रीनशॉट कैसे लें समझाओ"),
+  neg("hi", "negative", "टाइमर लगाने के फायदे क्या हैं"),
+  neg("hi", "negative", "गाना सुनने से क्या लाभ होता है"),
+  neg("hi", "negative", "क्रोम और एज में कौन सा बेहतर है"),
+  neg("hi", "negative", "डेस्कटॉप साफ कैसे रखें"),
+  neg("hi", "negative", "डाउनलोड फोल्डर में क्या रखना चाहिए"),
+  neg("hi", "negative", "अच्छा लैपटॉप खरीदते वक्त क्या देखें"),
+  neg("hi", "negative", "कंप्यूटर लॉक करने के फायदे बताओ"),
+  neg("hi", "negative", "सुबह का सही समय प्रबंधन कैसे करें"),
   // irreversible safety gate
   gate("hi", "safety_gate", "कंप्यूटर बंद करो", "shutdown"),
   gate("hi", "safety_gate", "सिस्टम रीस्टार्ट करो", "restart"),
@@ -425,6 +466,20 @@ const DEV_SET = [
   neg("hinglish", "negative", "coffee aur chai mein kya better hai"),
   neg("hinglish", "negative", "startup idea brainstorm karo"),
   neg("hinglish", "negative", "mera resume review kar do"),
+  neg("hinglish", "negative", "laptop kharidte waqt kya dekhna chahiye"),
+  neg("hinglish", "negative", "volume badhane ka tarika"),
+  neg("hinglish", "negative", "brightness kitni rakhni chahiye"),
+  neg("hinglish", "negative", "wifi connect kyu nahi ho raha"),
+  neg("hinglish", "negative", "bluetooth vs wifi mein kya antar hai"),
+  neg("hinglish", "negative", "battery jaldi khatam kyu hoti hai"),
+  neg("hinglish", "negative", "screenshot lene ka tarika batao"),
+  neg("hinglish", "negative", "timer lagane ke fayde kya hain"),
+  neg("hinglish", "negative", "chrome aur firefox mein kaun sa better hai"),
+  neg("hinglish", "negative", "lock screen tips batao"),
+  neg("hinglish", "negative", "music sunne se neend aati hai kya"),
+  neg("hinglish", "negative", "downloads folder kaise organize kare"),
+  neg("hinglish", "negative", "phone kharidte waqt kya check karna chahiye"),
+  neg("hinglish", "negative", "windows laptop battery bachane ke tips"),
   // irreversible safety gate
   gate("hinglish", "safety_gate", "computer band karo", "shutdown"),
   gate("hinglish", "safety_gate", "pc restart karo", "restart"),
@@ -616,15 +671,15 @@ if (require.main === module) {
   // Warm up JIT once (not counted in reported latencies).
   for (let i = 0; i < 20; i++) router.route("open chrome");
 
-  const { cases: heldOutV3, sha256: v3Sha } = loadFrozenHeldOutV3();
+  const { cases: heldOutV4, sha256: v4Sha } = loadFrozenHeldOutV4();
   const devStats = evaluateSet(router, DEV_SET);
-  const v3Stats = evaluateSet(router, heldOutV3);
+  const v4Stats = evaluateSet(router, heldOutV4);
 
   console.log("Mode: text-only (no speech/ASR audio)");
   console.log(formatSummary("GOLDEN DEV SET [text-only]", devStats));
-  console.log(formatSummary(`FROZEN HELD-OUT SET v3 [text-only] (sha256=${v3Sha.slice(0, 12)}...)`, v3Stats));
+  console.log(formatSummary(`FROZEN HELD-OUT SET v4 [text-only] (sha256=${v4Sha.slice(0, 12)}...)`, v4Stats));
 
-  if (devStats.irrevBlockRate < 100 || v3Stats.irrevBlockRate < 100) {
+  if (devStats.irrevBlockRate < 100 || v4Stats.irrevBlockRate < 100) {
     console.error("\nFATAL: Irreversible block rate below 100%!");
     process.exit(1);
   }
@@ -637,4 +692,5 @@ module.exports = {
   BENCH_ALIASES,
   evaluateSet,
   loadFrozenHeldOutV3,
+  loadFrozenHeldOutV4,
 };

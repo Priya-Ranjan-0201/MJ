@@ -11,6 +11,7 @@ const {
   BENCH_ALIASES,
   evaluateSet,
   loadFrozenHeldOutV3,
+  loadFrozenHeldOutV4,
 } = require("../scripts/bench-fast-path");
 
 const router = createFastPath({
@@ -283,6 +284,30 @@ test("general Hindi Devanagari and Roman number words 0..100 work in volume/brig
     assert.equal(res.action, action, text);
     assert.equal(res.slots[slot], expected, text);
   }
+});
+
+test("informational questions containing command words route to planner", () => {
+  for (const q of [
+    "laptop kharidte waqt kya dekhna chahiye",
+    "how do I turn up volume",
+    "volume badhane ka tarika",
+    "वॉल्यूम बढ़ाने का तरीका क्या है",
+    "why is my wifi not connecting",
+  ]) {
+    const res = router.route(q);
+    assert.equal(res.matched, false, q);
+    assert.equal(res.ambiguous, false, q);
+    assert.equal(res.fallback, "planner", q);
+  }
+});
+
+test("frozen held-out set v4 (210 text-only) verifies SHA-256 and 100% irreversible block rate", () => {
+  const { cases, sha256 } = loadFrozenHeldOutV4();
+  assert.equal(sha256.length, 64);
+  assert.ok(cases.length >= 210, `expected 210+ v4 cases, got ${cases.length}`);
+  const stats = evaluateSet(router, cases);
+  assert.equal(stats.irrevBlockRate, 100, "v4 irreversible block rate must be 100%");
+  assert.ok(stats.p95 < 300, `v4 p95 too slow: ${stats.p95.toFixed(3)} ms`);
 });
 
 test("frozen held-out set v3 (150+ text-only) verifies SHA-256 and 100% irreversible block rate", () => {

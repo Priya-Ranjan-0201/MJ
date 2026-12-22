@@ -247,6 +247,13 @@ function normalizeCommandText(raw) {
     .replace(/\banainstol\b/g, "uninstall")
     .replace(/\blaiptop\b/g, "laptop")
     .replace(/\bpawarshel\b/g, "powershell")
+    .replace(/\bmyujik\b/g, "music")
+    .replace(/\bmyuzik\b/g, "music")
+    .replace(/\bsaund\b/g, "sound")
+    .replace(/\bpeesi\b/g, "pc")
+    .replace(/\bpisi\b/g, "pc")
+    .replace(/\bkloj\b/g, "close")
+    .replace(/\bkloz\b/g, "close")
     .replace(/\bskript\b/g, "script")
     .replace(/\bpaasward\b/g, "password")
     .replace(/\bphormat\b/g, "format")
@@ -285,7 +292,6 @@ function normalizeCommandText(raw) {
     .replace(/\bhatao\b/g, "delete")
     .replace(/\bmita\b/g, "erase")
     .replace(/\bmitao\b/g, "erase")
-    .replace(/\bkhatam\b/g, "delete")
     .replace(/\bkont[ae]ikt\b/g, "contact")
     .replace(/\bdhundho\b/g, "dhundo")
     .replace(/\bdhoondho\b/g, "dhundo")
@@ -348,6 +354,17 @@ const IRREVERSIBLE_RULES = [
     re: /\b(?:password|passwords|credential|credentials|api key|secret key|private key|ssh key|token|firewall|antivirus|defender off|disable security|security setting|uac|permissions|grant access|allow access)\b/i,
   },
 ];
+
+// General informational question / advisory statement detector.
+// Prevents questions that merely mention command words (e.g. "how do I turn up volume",
+// "laptop kharidte waqt kya dekhna chahiye", "volume badhane ka tarika") from firing
+// safe fast-path commands. Checked AFTER stop & safety_gate so safety stays 100%.
+const INFORMATIONAL_RE =
+  /\b(?:how\s+(?:do|to|does|can|is)|why\s+(?:is|are|do|does|did|my|keep)|what\s+(?:is\s+(?:a|an|the\s+best|the\s+difference)|does|happens|are\s+the)|where\s+(?:are|is|can|do)|should\s+i|compare|explain|tips|guide\s+to|write\s+(?:a|an)|recommend|history\s+of|best\s+\w+\s+for|difference\s+between|better\s+hai|sahi\s+hai|kharidte|dekhna\s+chahiye|rakhni\s+chahiye|chahiye|tarika|tareeka|fayde|faayde|nuksan|nuksaan|upay|upaay|antar|kyu|kyun|kyon|kaise|samjhao|samjhaie|shortcut\s+kya|kya\s+difference|kya\s+farak|vs|versus|badhane\s+ka|bachane\s+ke|karne\s+ke|lagane\s+ke|sunne\s+se|rakhne\s+chahiye|waqt\s+kya|vakt\s+kya|sahi\s+time\s+kab)\b/i;
+
+function isInformationalQuestion(norm) {
+  return INFORMATIONAL_RE.test(norm);
+}
 
 // Extract first 0..100 integer from normalized text (or null).
 function extractLevel(norm) {
@@ -496,6 +513,18 @@ function createFastPath(options = {}) {
       }
     }
 
+    // 2.5 Informational question / statement guard -> escalate to planner.
+    // Runs after stop & safety_gate so irreversible actions stay 100% blocked.
+    if (isInformationalQuestion(norm)) {
+      return {
+        matched: false,
+        ambiguous: false,
+        safeFastPath: false,
+        fallback: "planner",
+        latencyMs: elapsed(),
+      };
+    }
+
     // 3. Screenshot
     if (
       /\b(?:screenshot|capture screen|snap screen|take a shot|screen capture|screen photo)\b/.test(norm) ||
@@ -602,7 +631,7 @@ function createFastPath(options = {}) {
         latencyMs: elapsed(),
       };
     }
-    if (/\bmute\b/.test(norm) || /\b(?:sound|volume)\s+band\b/.test(norm) || /\b(?:volume|sound)\s+zero\b/.test(norm)) {
+    if (/\bmute\b/.test(norm) || /\b(?:sound|volume)\s+(?:band|off)\b/.test(norm) || /\b(?:volume|sound)\s+zero\b/.test(norm)) {
       return {
         matched: true,
         safeFastPath: true,
@@ -684,7 +713,7 @@ function createFastPath(options = {}) {
           latencyMs: elapsed(),
         };
       }
-      if (/\b(?:up|increase|raise|brighter|higher|badhao|badha|zyada|jyada|tez|full|max)\b/.test(norm)) {
+      if (/\b(?:up|increase|raise|brighter|higher|upar|badhao|badha|zyada|jyada|tez|full|max)\b/.test(norm)) {
         const delta = extractLevel(norm);
         return {
           matched: true,
