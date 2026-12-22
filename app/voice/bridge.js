@@ -107,6 +107,7 @@ function createVoiceBridge({
   autoSpeakOutcomes = false,
   maxDebugTrace = 120,
   voiceId = null,
+  fastPath = null,
 } = {}) {
   const adapter = deviceAdapter || createDeviceAdapter();
   const meter = new LevelMeter();
@@ -125,6 +126,7 @@ function createVoiceBridge({
     });
 
   let cachedStt = null;
+  let cachedFastPath = fastPath;
   let running = false;
   let voiceMode = VALID_VOICE_MODES.includes(initialMode) ? initialMode : "wake";
   let continuousUntil = 0;
@@ -185,6 +187,58 @@ function createVoiceBridge({
       continuousUntil,
       inContinuousWindow: voiceMode === "continuous" && Date.now() < continuousUntil,
     };
+  }
+
+  function getFastPath() {
+    if (!cachedFastPath) {
+      const { createFastPath } = require("../router/fast-path");
+      cachedFastPath = createFastPath({ contacts, apps });
+    }
+    return cachedFastPath;
+  }
+
+  function routeWithFastPath(text) {
+    const fp = getFastPath();
+    const start = typeof performance !== "undefined" && typeof performance.now === "function"
+      ? performance.now()
+      : Date.now();
+    const res = fp.route(text);
+    const end = typeof performance !== "undefined" && typeof performance.now === "function"
+      ? performance.now()
+      : Date.now();
+    const ms = Number(Math.max(0, end - start).toFixed(3));
+    if (res && (res.fallback === "safety_gate" || (res.requiresConfirm === true && res.safeFastPath === false))) {
+      const action = res.action || res.intent || "action";
+      recordTrace("safety_gate", `blocked irreversible: ${action}`, {
+        route: "safety_gate",
+        action,
+        ms,
+      });
+      emit("voice:route", { route: "safety_gate", action, ms, fastPath: res });
+      return { route: "safety_gate", requiresConfirm: true, ms, fastPath: res };
+    }
+    if (res && res.safeFastPath === true) {
+      const action = res.action || res.intent || "command";
+      recordTrace("fast_path", `${action} -> fast_path`, {
+        route: "fast_path",
+        action,
+        ms,
+      });
+      emit("voice:route", { route: "fast_path", action, ms, fastPath: res });
+      return { route: "fast_path", requiresConfirm: false, ms, fastPath: res };
+    }
+    recordTrace("planner", "escalated to planner", {
+      route: "planner",
+      ambiguous: Boolean(res?.ambiguous),
+      ms,
+    });
+    emit("voice:route", {
+      route: "planner",
+      ambiguous: Boolean(res?.ambiguous),
+      ms,
+      fastPath: res,
+    });
+    return { route: "planner", requiresConfirm: false, ms, fastPath: res };
   }
 
   const loop = new HandsFreeLoop({
@@ -538,6 +592,8 @@ function createVoiceBridge({
       clipped: Boolean(meta.clipped),
     });
 
+    const fpRoute = routeWithFastPath(transcript.text);
+
     if (loop.getState() === "planning") {
       loop.startActing("execute_command");
     }
@@ -545,6 +601,10 @@ function createVoiceBridge({
       text: transcript.text,
       normalized,
       transcript,
+      route: fpRoute.route,
+      requiresConfirm: fpRoute.requiresConfirm,
+      fastPath: fpRoute.fastPath,
+      routeMs: fpRoute.ms,
       signal: loop.getSignal(),
     });
     let outcome = null;
@@ -769,6 +829,7 @@ function createVoiceBridge({
     getMode,
     getDebugTrace,
     clearDebugTrace,
+    routeWithFastPath,
     getVoiceIdStatus,
     setVoiceIdEnabled,
     setVoiceIdThreshold,

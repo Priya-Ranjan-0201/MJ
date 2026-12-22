@@ -66,6 +66,9 @@
       threshold: 0.78,
       needsReenroll: false,
       backend: "acoustic-proxy-fallback",
+      modelPresent: false,
+      modelStatus: "fallback_no_model",
+      modelLicense: "MIT (pure-JS acoustic-proxy-fallback — no ONNX model downloaded)",
       prompts: null,
     },
     voiceIdPromptsOpen: false,
@@ -204,6 +207,9 @@
           threshold: typeof st.threshold === "number" ? st.threshold : state.voiceId.threshold,
           needsReenroll: Boolean(st.needsReenroll),
           backend: typeof st.backend === "string" ? st.backend : state.voiceId.backend,
+          modelPresent: Boolean(st.modelPresent),
+          modelStatus: typeof st.modelStatus === "string" ? st.modelStatus : state.voiceId.modelStatus,
+          modelLicense: typeof st.modelLicense === "string" ? st.modelLicense : state.voiceId.modelLicense,
         };
         render();
       }
@@ -707,10 +713,11 @@
           ]),
         ]),
       }),
-      Card({
-        title: "Voice ID (Owner filter)",
-        subtitle: `Filters out other voices locally using an encrypted voiceprint. Backend: ${state.voiceId.backend}.`,
-        iconName: "mic",
+      el("div", { id: "voiceIdCard" }, [
+        Card({
+          title: "Voice ID (Owner filter)",
+          subtitle: `Filters out other voices locally. activeBackend: ${state.voiceId.backend} · status: ${state.voiceId.modelStatus}.`,
+          iconName: "mic",
         badge: el("div", { class: "mj-row" }, [
           state.voiceId.experimental ? Badge({ text: "Experimental", tone: "warn" }) : null,
           Badge({
@@ -845,11 +852,17 @@
             : null,
           el("p", {
             class: "mj-muted",
+            style: "font-size:var(--fs-xs);margin-top:2px",
+            text: `Model license: ${state.voiceId.modelLicense}`,
+          }),
+          el("p", {
+            class: "mj-muted",
             style: "font-size:var(--fs-xs);margin-top:4px",
             text: "Convenience filter, not authentication. Irreversible actions still require spoken 'yes, confirm', and 'stop'/'ruko' always works from any voice.",
           }),
         ]),
       }),
+      ]),
       Card({
         title: "Health check",
         subtitle: "Voice path, Local STT, and Safety monitor diagnostics.",
@@ -1241,6 +1254,12 @@
     showOnboarding: (step = 0) => showOnboarding(step),
     setOnboardingStep: (step) => showOnboarding(step),
     setOrbState: (s) => { state.orbState = s; render(); },
+    showVoiceId: () => {
+      setTab("settings");
+      setTimeout(() => {
+        document.getElementById("voiceIdCard")?.scrollIntoView({ behavior: "instant", block: "center" });
+      }, 30);
+    },
   };
 
   render();

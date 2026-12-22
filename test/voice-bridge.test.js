@@ -533,3 +533,41 @@ test("G1: Voice ID is off by default, activates with setVoiceIdEnabled(true), by
   bridge.forgetVoiceId();
   assert.equal(bridge.getVoiceIdStatus().enrolled, false);
 });
+
+test("G3: fast path routes safe commands, blocks irreversible actions, and escalates unmatched to planner", () => {
+  const emitted = [];
+  const bridge = createVoiceBridge({
+    emit: (ch, payload) => emitted.push({ ch, payload }),
+  });
+
+  // (a) Safe command hits fast_path and emits voice:debug with latency ms.
+  const safeRes = bridge.routeWithFastPath("what time is it");
+  assert.equal(safeRes.route, "fast_path");
+  assert.equal(safeRes.requiresConfirm, false);
+  assert.equal(typeof safeRes.ms, "number");
+  assert.equal(safeRes.fastPath.safeFastPath, true);
+  const safeDbg = bridge.getDebugTrace().find((e) => e.stage === "fast_path");
+  assert.ok(safeDbg);
+  assert.equal(safeDbg.meta.route, "fast_path");
+  assert.equal(typeof safeDbg.meta.ms, "number");
+
+  // (b) Irreversible commands (delete / shutdown) are blocked with route: safety_gate.
+  for (const cmd of ["delete all files", "shutdown pc"]) {
+    const blocked = bridge.routeWithFastPath(cmd);
+    assert.equal(blocked.route, "safety_gate", `expected safety_gate for "${cmd}"`);
+    assert.equal(blocked.requiresConfirm, true);
+    assert.equal(blocked.fastPath.safeFastPath, false);
+  }
+  const gateDbg = bridge.getDebugTrace().find((e) => e.stage === "safety_gate");
+  assert.ok(gateDbg);
+  assert.equal(gateDbg.meta.route, "safety_gate");
+  assert.match(gateDbg.msg, /blocked irreversible/);
+
+  // (c) Unmatched command falls through with route: planner.
+  const planRes = bridge.routeWithFastPath("compose a thoughtful haiku about monsoons in patna");
+  assert.equal(planRes.route, "planner");
+  assert.equal(planRes.requiresConfirm, false);
+  const planDbg = bridge.getDebugTrace().find((e) => e.stage === "planner");
+  assert.ok(planDbg);
+  assert.equal(planDbg.meta.route, "planner");
+});

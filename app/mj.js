@@ -315,6 +315,96 @@ function start(adapter) {
   let agentBridge = null;
   let agentValidChannels = null;
   let stoppingFromHalt = false;
+  let orbWin = null;
+  const ORB_VALID_STATES = new Set([
+    "idle",
+    "wake",
+    "listening",
+    "thinking",
+    "tool",
+    "speaking",
+    "confirming",
+    "done",
+    "error",
+  ]);
+  const orbPosPath = path.join(app.getPath("userData"), "orb-pos.json");
+  function relayOrbState(nextState, extra = {}) {
+    if (!orbWin || orbWin.isDestroyed()) return;
+    const mapped = nextState === "acting" ? "tool" : String(nextState || "");
+    const safeState = ORB_VALID_STATES.has(mapped) ? mapped : null;
+    const level =
+      typeof extra.level === "number" && Number.isFinite(extra.level)
+        ? Math.max(0, Math.min(1, extra.level))
+        : null;
+    const ttsLevel =
+      typeof extra.ttsLevel === "number" && Number.isFinite(extra.ttsLevel)
+        ? Math.max(0, Math.min(1, extra.ttsLevel))
+        : null;
+    const parts = [];
+    if (safeState) parts.push(`window.__mjOrb?.setState(${JSON.stringify(safeState)})`);
+    if (level !== null) parts.push(`window.__mjOrb?.setLevel(${level})`);
+    if (ttsLevel !== null) parts.push(`window.__mjOrb?.setTtsLevel(${ttsLevel})`);
+    if (parts.length > 0) {
+      orbWin.webContents.executeJavaScript(parts.join(";"), true).catch(() => {});
+    }
+  }
+  function ensureOrbWin() {
+    if (orbWin && !orbWin.isDestroyed()) return orbWin;
+    let savedPos = null;
+    try {
+      const raw = JSON.parse(fs.readFileSync(orbPosPath, "utf8"));
+      if (Number.isFinite(raw?.x) && Number.isFinite(raw?.y)) savedPos = { x: Math.round(raw.x), y: Math.round(raw.y) };
+    } catch {}
+    const area = require("electron").screen.getPrimaryDisplay().workArea;
+    const width = 600;
+    const height = 150;
+    const x = savedPos ? savedPos.x : area.x + area.width - width - 24;
+    const y = savedPos ? savedPos.y : area.y + area.height - height - 24;
+    orbWin = new BrowserWindow({
+      width,
+      height,
+      x,
+      y,
+      show: false,
+      frame: false,
+      transparent: true,
+      alwaysOnTop: true,
+      resizable: false,
+      skipTaskbar: true,
+      hasShadow: false,
+      backgroundColor: "#00000000",
+      webPreferences: {
+        preload: path.join(__dirname, "mj-preload.js"),
+        sandbox: true,
+        contextIsolation: true,
+        nodeIntegration: false,
+      },
+    });
+    orbWin.removeMenu();
+    orbWin.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
+    orbWin.webContents.on("will-navigate", (ev) => ev.preventDefault());
+    orbWin.on("moved", () => {
+      if (!orbWin || orbWin.isDestroyed()) return;
+      const [mx, my] = orbWin.getPosition();
+      try {
+        fs.writeFileSync(orbPosPath, JSON.stringify({ x: mx, y: my }), "utf8");
+      } catch {}
+    });
+    orbWin.once("closed", () => {
+      orbWin = null;
+    });
+    orbWin.loadFile(path.join(__dirname, "ui", "orb.html"));
+    return orbWin;
+  }
+  function toggleOrbWin() {
+    if (orbWin && !orbWin.isDestroyed() && orbWin.isVisible()) {
+      orbWin.hide();
+      return false;
+    }
+    const win = ensureOrbWin();
+    win.showInactive();
+    return true;
+  }
   function getVoiceBridge() {
     if (!voiceBridge) {
       const { createVoiceBridge } = require("./voice/bridge");
@@ -334,13 +424,21 @@ function start(adapter) {
       voiceBridge = createVoiceBridge({
         voiceId,
         emit: (evt, payload) => {
+          const eventName = typeof evt === "string" ? evt : evt?.type || "update";
           if (!w.isDestroyed()) {
             w.webContents.send("MJ:event", {
               ...state(),
               kind: "voiceEvent",
-              voiceEvent: typeof evt === "string" ? evt : evt?.type || "update",
+              voiceEvent: eventName,
               payload: payload ?? null,
             });
+          }
+          if (eventName === "voice:state" && payload?.state) {
+            relayOrbState(payload.state);
+          } else if (eventName === "voice:level" && typeof payload?.rms === "number") {
+            relayOrbState(null, { level: payload.rms });
+          } else if (eventName === "voice:error") {
+            relayOrbState("error");
           }
         },
         onStop: (reason) => {
@@ -628,6 +726,13 @@ function start(adapter) {
     }
     if (!w.isDestroyed())
       w.webContents.send("MJ:event", { kind, text, ...state() });
+    if (kind === "voice") relayOrbState("listening");
+    else if (kind === "wake") relayOrbState("wake");
+    else if (kind === "review") relayOrbState("confirming");
+    else if (kind === "done") relayOrbState("done");
+    else if (kind === "error") relayOrbState("error");
+    else if (kind === "stop" || kind === "ended") relayOrbState("idle");
+    else if (kind === "step" || kind === "busy") relayOrbState("tool");
     if (w.isDestroyed()) return;
     if (kind === "stop") {
       if (pulse && !pulse.isDestroyed()) pulse.hide();
@@ -966,7 +1071,7 @@ function start(adapter) {
     if (openingPage || lab || dictation || pending || adapter.state().active)
       return "Stop the current task first.";
     if (op === "bar") {
-      adapter.toggleBar();
+      toggleOrbWin();
       return state();
     }
     if (op === "wake") {
@@ -1013,6 +1118,14 @@ function start(adapter) {
     if (op === "send" && (!text || text.length > 5000))
       return "Use a command up to 5,000 characters.";
     if (op === "send" && (await web(text))) return;
+    if (op === "send") {
+      const fpRoute = getVoiceBridge().routeWithFastPath(text);
+      if (fpRoute.route === "safety_gate") {
+        const actionLabel = fpRoute.fastPath?.action || "sensitive action";
+        notify("review", `Blocked irreversible action (${actionLabel}) — confirmation required.`);
+        return { ok: false, route: "safety_gate", requiresConfirm: true, action: actionLabel, ms: fpRoute.ms };
+      }
+    }
     if (["main", "ai", "ask", "key", "server"].includes(op)) {
       await adapter.panel(op);
       return;
@@ -1057,6 +1170,7 @@ function start(adapter) {
     disableWake();
     clearTimeout(pulseIdleTimer);
     if (pulse && !pulse.isDestroyed()) pulse.destroy();
+    if (orbWin && !orbWin.isDestroyed()) orbWin.destroy();
     if (voiceBridge) voiceBridge.stopLoop("window_closed");
     ipcMain.removeHandler("MJ:voice");
     ipcMain.removeHandler("MJ:agent");
