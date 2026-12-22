@@ -106,6 +106,8 @@ function createVoiceBridge({
   continuousWindowMs = 8000,
   autoSpeakOutcomes = false,
   maxDebugTrace = 120,
+  voiceId = null,
+  fastPath = null,
 } = {}) {
   const adapter = deviceAdapter || createDeviceAdapter();
   const meter = new LevelMeter();
@@ -124,6 +126,7 @@ function createVoiceBridge({
     });
 
   let cachedStt = null;
+  let cachedFastPath = fastPath;
   let running = false;
   let voiceMode = VALID_VOICE_MODES.includes(initialMode) ? initialMode : "wake";
   let continuousUntil = 0;
@@ -184,6 +187,58 @@ function createVoiceBridge({
       continuousUntil,
       inContinuousWindow: voiceMode === "continuous" && Date.now() < continuousUntil,
     };
+  }
+
+  function getFastPath() {
+    if (!cachedFastPath) {
+      const { createFastPath } = require("../router/fast-path");
+      cachedFastPath = createFastPath({ contacts, apps });
+    }
+    return cachedFastPath;
+  }
+
+  function routeWithFastPath(text) {
+    const fp = getFastPath();
+    const start = typeof performance !== "undefined" && typeof performance.now === "function"
+      ? performance.now()
+      : Date.now();
+    const res = fp.route(text);
+    const end = typeof performance !== "undefined" && typeof performance.now === "function"
+      ? performance.now()
+      : Date.now();
+    const ms = Number(Math.max(0, end - start).toFixed(3));
+    if (res && (res.fallback === "safety_gate" || (res.requiresConfirm === true && res.safeFastPath === false))) {
+      const action = res.action || res.intent || "action";
+      recordTrace("safety_gate", `blocked irreversible: ${action}`, {
+        route: "safety_gate",
+        action,
+        ms,
+      });
+      emit("voice:route", { route: "safety_gate", action, ms, fastPath: res });
+      return { route: "safety_gate", requiresConfirm: true, ms, fastPath: res };
+    }
+    if (res && res.safeFastPath === true) {
+      const action = res.action || res.intent || "command";
+      recordTrace("fast_path", `${action} -> fast_path`, {
+        route: "fast_path",
+        action,
+        ms,
+      });
+      emit("voice:route", { route: "fast_path", action, ms, fastPath: res });
+      return { route: "fast_path", requiresConfirm: false, ms, fastPath: res };
+    }
+    recordTrace("planner", "escalated to planner", {
+      route: "planner",
+      ambiguous: Boolean(res?.ambiguous),
+      ms,
+    });
+    emit("voice:route", {
+      route: "planner",
+      ambiguous: Boolean(res?.ambiguous),
+      ms,
+      fastPath: res,
+    });
+    return { route: "planner", requiresConfirm: false, ms, fastPath: res };
   }
 
   const loop = new HandsFreeLoop({
@@ -318,6 +373,86 @@ function createVoiceBridge({
     };
   }
 
+  async function checkMicBeforeSession(deviceId = null, { noiseFloor = 0.003 } = {}) {
+    const devices = await adapter.listInputDevices();
+    if (devices.length === 0) {
+      const out = {
+        ok: false,
+        device: null,
+        reason: "No microphone detected.",
+        fixAction: { id: "connect_mic", label: "Connect or enable a microphone" },
+        diagnosis: diagnoseNoSpeech({ disconnected: true }),
+        level: computeLevel(new Float32Array(0)),
+      };
+      recordTrace("mic_check", out.reason, { ok: false, fix: out.fixAction.id });
+      return out;
+    }
+    const target =
+      (deviceId && devices.find((d) => d.id === deviceId)) ||
+      devices.find((d) => d.isDefault) ||
+      devices[0];
+    if (target.permissionDenied) {
+      const out = {
+        ok: false,
+        device: target,
+        reason: "Microphone permission is denied.",
+        fixAction: { id: "grant_permission", label: "Open Windows Microphone Privacy" },
+        diagnosis: diagnoseNoSpeech({ permissionDenied: true }),
+        level: computeLevel(new Float32Array(0)),
+      };
+      recordTrace("mic_check", out.reason, { ok: false, fix: out.fixAction.id });
+      return out;
+    }
+    if (target.connected === false) {
+      const out = {
+        ok: false,
+        device: target,
+        reason: `Microphone "${target.label || target.id}" is disconnected.`,
+        fixAction: { id: "pick_mic", label: "Choose another microphone" },
+        diagnosis: diagnoseNoSpeech({ disconnected: true }),
+        level: computeLevel(new Float32Array(0)),
+      };
+      recordTrace("mic_check", out.reason, { ok: false, fix: out.fixAction.id });
+      return out;
+    }
+    if (target.muted) {
+      const out = {
+        ok: false,
+        device: target,
+        reason: `Microphone "${target.label || target.id}" is muted.`,
+        fixAction: { id: "unmute_mic", label: "Unmute microphone" },
+        diagnosis: diagnoseNoSpeech({ muted: true }),
+        level: computeLevel(new Float32Array(0)),
+      };
+      recordTrace("mic_check", out.reason, { ok: false, fix: out.fixAction.id });
+      return out;
+    }
+    const res = await testDevice(target, { captureSample: adapter.captureSample });
+    const rms = Number(res.level?.rms ?? 0);
+    if (!res.active && rms <= noiseFloor) {
+      const out = {
+        ok: false,
+        device: target,
+        reason: "Microphone level is at or below the noise floor.",
+        fixAction: { id: "test_mic", label: "Switch mic or speak closer" },
+        diagnosis: res.diagnosis || diagnoseNoSpeech({ rms }),
+        level: res.level,
+      };
+      recordTrace("mic_check", out.reason, { ok: false, rms: Number(rms.toFixed(4)), fix: out.fixAction.id });
+      return out;
+    }
+    const out = {
+      ok: true,
+      device: target,
+      reason: `Microphone "${target.label || target.id}" ready.`,
+      fixAction: null,
+      diagnosis: null,
+      level: res.level,
+    };
+    recordTrace("mic_check", out.reason, { ok: true, rms: Number(rms.toFixed(4)) });
+    return out;
+  }
+
   function detectStt({ refresh = false } = {}) {
     if (!cachedStt || refresh) {
       cachedStt = findLocalSttFn();
@@ -443,7 +578,7 @@ function createVoiceBridge({
       durationMs: meta.durationMs ?? null,
     });
 
-    // Instant kill-phrase check before any command execution.
+    // Instant kill-phrase check before any command execution or Voice ID gate.
     const killCheck = loop.handleTranscript(transcript);
     if (killCheck.killed) {
       running = false;
@@ -456,6 +591,50 @@ function createVoiceBridge({
         transcript,
         stopReport: killCheck.stopReport,
       };
+    }
+
+    // Optional Voice ID owner filter (default OFF; never blocks kill phrases above).
+    if (voiceId && typeof voiceId.verify === "function") {
+      const vidStatus = typeof voiceId.getStatus === "function" ? voiceId.getStatus() : null;
+      const shouldVerify = vidStatus
+        ? Boolean(vidStatus.enabled !== false && vidStatus.enrolled && !vidStatus.guestMode)
+        : true;
+      if (shouldVerify) {
+        const vRes = await voiceId.verify(audio, {
+          micDeviceId: meta.micDeviceId ?? null,
+          transcript: transcript?.text ?? "",
+        });
+        if (vRes && vRes.allowed === false) {
+          const score = typeof vRes.score === "number" ? vRes.score : null;
+          recordTrace("voice_id", "ignored: not owner", {
+            reason: vRes.reason || "ignored: not owner",
+            score,
+          });
+          emit("voice:ignored", {
+            reason: vRes.reason || "ignored: not owner",
+            score,
+            at: Date.now(),
+          });
+          if (running && loop.getState() !== "listening") {
+            loop.bargeIn({ reason: "voice_id_ignored" });
+          } else if (!running && loop.getState() !== "idle") {
+            loop.finishTurn("voice_id_ignored");
+          }
+          return {
+            ok: false,
+            ignored: true,
+            reason: "ignored: not owner",
+            score,
+            outcome: {
+              kind: "ignored_not_owner",
+              reason: "ignored: not owner",
+              spokenReply: "",
+              retryable: true,
+              at: Date.now(),
+            },
+          };
+        }
+      }
     }
 
     const clarification =
@@ -500,6 +679,8 @@ function createVoiceBridge({
       clipped: Boolean(meta.clipped),
     });
 
+    const fpRoute = routeWithFastPath(transcript.text);
+
     if (loop.getState() === "planning") {
       loop.startActing("execute_command");
     }
@@ -507,6 +688,10 @@ function createVoiceBridge({
       text: transcript.text,
       normalized,
       transcript,
+      route: fpRoute.route,
+      requiresConfirm: fpRoute.requiresConfirm,
+      fastPath: fpRoute.fastPath,
+      routeMs: fpRoute.ms,
       signal: loop.getSignal(),
     });
     let outcome = null;
@@ -652,9 +837,73 @@ function createVoiceBridge({
     return activeTts.stop(reason);
   }
 
+  function getVoiceIdStatus() {
+    if (!voiceId || typeof voiceId.getStatus !== "function") {
+      return {
+        available: false,
+        enabled: false,
+        experimental: true,
+        enrolled: false,
+        guestMode: false,
+        threshold: null,
+        needsReenroll: false,
+        backend: "acoustic-proxy-fallback",
+      };
+    }
+    return { available: true, ...voiceId.getStatus() };
+  }
+
+  function setVoiceIdEnabled(enabled) {
+    if (!voiceId || typeof voiceId.setEnabled !== "function") {
+      return { ok: false, error: "voice_id_unavailable" };
+    }
+    const res = voiceId.setEnabled(Boolean(enabled));
+    return typeof res === "object" && res !== null
+      ? { ok: true, ...res }
+      : { ok: true, enabled: Boolean(res) };
+  }
+
+  function setVoiceIdThreshold(value) {
+    if (!voiceId || typeof voiceId.setThreshold !== "function") {
+      return { ok: false, error: "voice_id_unavailable" };
+    }
+    const res = voiceId.setThreshold(value);
+    return typeof res === "object" && res !== null
+      ? { ok: true, ...res }
+      : { ok: true, threshold: res ?? value };
+  }
+
+  function setVoiceIdGuestMode(enabled) {
+    if (!voiceId || typeof voiceId.setGuestMode !== "function") {
+      return { ok: false, error: "voice_id_unavailable" };
+    }
+    const res = voiceId.setGuestMode(Boolean(enabled));
+    return typeof res === "object" && res !== null
+      ? { ok: true, ...res }
+      : { ok: true, guestMode: Boolean(enabled) };
+  }
+
+  function forgetVoiceId() {
+    if (!voiceId || typeof voiceId.forget !== "function") {
+      return { ok: false, error: "voice_id_unavailable" };
+    }
+    const res = voiceId.forget();
+    return typeof res === "object" && res !== null
+      ? { ok: true, ...res }
+      : { ok: true, enrolled: false };
+  }
+
+  async function enrollVoiceId(samples, opts = {}) {
+    if (!voiceId || typeof voiceId.enroll !== "function") {
+      return { ok: false, error: "voice_id_unavailable" };
+    }
+    return voiceId.enroll(samples, opts);
+  }
+
   return {
     listDevices,
     diagnose,
+    checkMicBeforeSession,
     testMic,
     detectStt,
     startLoop,
@@ -668,6 +917,13 @@ function createVoiceBridge({
     getMode,
     getDebugTrace,
     clearDebugTrace,
+    routeWithFastPath,
+    getVoiceIdStatus,
+    setVoiceIdEnabled,
+    setVoiceIdThreshold,
+    setVoiceIdGuestMode,
+    forgetVoiceId,
+    enrollVoiceId,
     // Internal handle exposed only for diagnostics/tests.
     _loop: loop,
     _vad: activeVad,

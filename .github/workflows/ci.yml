@@ -37,6 +37,12 @@ jobs:
       - name: Run unit tests
         run: npm test
 
+      - name: Red-team & redaction corpus proof
+        run: node --test test/red-team.test.js test/redaction-corpus.test.js
+
+      - name: License compliance scan
+        run: node scripts/check-licenses.js
+
       - name: Build palette & brand assets
         run: npm run build
 

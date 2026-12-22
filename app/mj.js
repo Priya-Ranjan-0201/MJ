@@ -1,4 +1,4 @@
-const { BrowserWindow, ipcMain, app, shell } = require("electron");
+const { BrowserWindow, ipcMain, app, shell, safeStorage } = require("electron");
 const path = require("node:path"),
   fs = require("node:fs"),
   { promisify } = require("node:util"),
@@ -314,19 +314,313 @@ function start(adapter) {
   let voiceBridge = null;
   let agentBridge = null;
   let agentValidChannels = null;
+  let cursorCtrl = null;
+  let cursorWin = null;
+  let cursorEnabled = true;
+  let cursorContentProtectionOk = true;
+  let cloudBrain = null;
+  const cloudSentLog = [];
+  let connectorsHost = null;
   let stoppingFromHalt = false;
+
+  const VALID_CLOUD_PROVIDERS = new Set(["nvidia", "openrouter", "gemini", "openai"]);
+  const VALID_PRIVACY_MODES = new Set(["local-only", "ask-before-cloud", "cloud-allowed"]);
+  const VALID_CURSOR_SPEEDS = new Set(["slow", "normal", "fast", "instant"]);
+  const VALID_CURSOR_SIZES = new Set(["sm", "md", "lg"]);
+  const VALID_CONNECTOR_NAMES = new Set(["telegram", "gmail", "calendar"]);
+
+  function ensureCursorWin() {
+    if (cursorWin && !cursorWin.isDestroyed()) return cursorWin;
+    const { screen } = require("electron");
+    const primary = screen.getPrimaryDisplay();
+    const b = primary.bounds || { x: 0, y: 0, width: 1280, height: 720 };
+    cursorWin = new BrowserWindow({
+      x: b.x,
+      y: b.y,
+      width: b.width,
+      height: b.height,
+      frame: false,
+      transparent: true,
+      alwaysOnTop: true,
+      skipTaskbar: true,
+      focusable: false,
+      resizable: false,
+      movable: false,
+      hasShadow: false,
+      show: false,
+      webPreferences: {
+        sandbox: true,
+        contextIsolation: true,
+        nodeIntegration: false,
+      },
+    });
+    cursorWin.removeMenu();
+    cursorWin.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
+    cursorWin.webContents.on("will-navigate", (ev) => ev.preventDefault());
+    cursorWin.setIgnoreMouseEvents(true, { forward: true });
+    cursorWin.setAlwaysOnTop(true, "screen-saver");
+    try {
+      if (typeof cursorWin.setContentProtection === "function") {
+        const protect = getCursorCtrl().getCapturePolicy().setContentProtection;
+        cursorWin.setContentProtection(protect);
+        cursorContentProtectionOk = protect;
+      } else {
+        cursorContentProtectionOk = false;
+      }
+    } catch {
+      cursorContentProtectionOk = false;
+    }
+    cursorWin.loadFile(path.join(__dirname, "ui", "cursor-overlay.html"));
+    cursorWin.on("closed", () => { cursorWin = null; });
+    return cursorWin;
+  }
+
+  function pushCursorPayload(payload) {
+    if (!cursorWin || cursorWin.isDestroyed()) return;
+    if (payload.type === "config" && typeof cursorWin.setContentProtection === "function") {
+      try {
+        cursorWin.setContentProtection(payload.captureMode === "content_protection");
+      } catch {
+        cursorContentProtectionOk = false;
+      }
+    }
+    if (payload.type === "capture_hide" && cursorWin.isVisible()) {
+      cursorWin.hide();
+    } else if (payload.type === "capture_restore" && payload.visible && !cursorWin.isVisible()) {
+      cursorWin.showInactive();
+    } else if (payload.visible && !cursorWin.isVisible()) {
+      cursorWin.showInactive();
+    } else if (!payload.visible && cursorWin.isVisible() && payload.type === "destroy") {
+      cursorWin.hide();
+    }
+    cursorWin.webContents.executeJavaScript(
+      `window.__mjCursorOverlay && window.__mjCursorOverlay.applyPayload(${JSON.stringify(payload)}); 0`,
+      true,
+    ).catch(() => {});
+  }
+
+  function getCursorCtrl() {
+    if (!cursorCtrl) {
+      const { createCursorController } = require("./controls/mj-cursor");
+      cursorCtrl = createCursorController({
+        send: pushCursorPayload,
+        speed: "normal",
+        size: "md",
+        theme: "dark",
+        trail: true,
+        label: true,
+        highContrast: false,
+        followRealPointer: false,
+        contentProtectionSupported: cursorContentProtectionOk,
+      });
+    }
+    return cursorCtrl;
+  }
+
+  function cloudKeysPath() {
+    return path.join(app.getPath("userData"), "cloud-keys.enc");
+  }
+  function loadCloudKeysMap() {
+    try {
+      const p = cloudKeysPath();
+      if (!fs.existsSync(p)) return {};
+      if (!safeStorage?.isEncryptionAvailable?.()) return {};
+      const raw = safeStorage.decryptString(fs.readFileSync(p));
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === "object" ? parsed : {};
+    } catch {
+      return {};
+    }
+  }
+  function saveCloudKeysMap(map) {
+    if (!safeStorage?.isEncryptionAvailable?.()) {
+      throw new Error("OS safeStorage encryption is unavailable; refusing to store API key in plain text.");
+    }
+    const enc = safeStorage.encryptString(JSON.stringify(map));
+    const p = cloudKeysPath();
+    fs.mkdirSync(path.dirname(p), { recursive: true });
+    fs.writeFileSync(p, enc, { mode: 0o600 });
+  }
+
+  function getCloudBrain() {
+    if (!cloudBrain) {
+      const { createCloudBrain } = require("./router/cloud-brain");
+      const { redact } = require("./agent/redaction");
+      cloudBrain = createCloudBrain({
+        getApiKey: async (providerId) => loadCloudKeysMap()[providerId] || null,
+        redactFn: (txt) => redact(txt, { redactEmail: false, redactPhone: false }),
+        privacyMode: "ask-before-cloud",
+      });
+    }
+    return cloudBrain;
+  }
+
+  function connectorsStorePath() {
+    return path.join(app.getPath("userData"), "connectors-creds.json");
+  }
+  function createPersistentCredStore() {
+    const file = connectorsStorePath();
+    const readAll = () => {
+      try {
+        if (!fs.existsSync(file)) return {};
+        const parsed = JSON.parse(fs.readFileSync(file, "utf8"));
+        return parsed && typeof parsed === "object" ? parsed : {};
+      } catch {
+        return {};
+      }
+    };
+    const writeAll = (obj) => {
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      fs.writeFileSync(file, JSON.stringify(obj, null, 2), { mode: 0o600 });
+    };
+    return {
+      get: (k) => { const d = readAll(); return Object.prototype.hasOwnProperty.call(d, k) ? d[k] : null; },
+      set: (k, v) => { const d = readAll(); d[k] = String(v); writeAll(d); },
+      delete: (k) => { const d = readAll(); delete d[k]; writeAll(d); },
+      has: (k) => Object.prototype.hasOwnProperty.call(readAll(), k),
+    };
+  }
+
+  function getConnectors() {
+    if (!connectorsHost) {
+      const { createConnectors } = require("./agent/connectors");
+      connectorsHost = createConnectors({
+        safeStorage: safeStorage?.isEncryptionAvailable?.() ? safeStorage : null,
+        store: createPersistentCredStore(),
+        onLog: (entry) => {
+          if (!w.isDestroyed()) {
+            w.webContents.send("MJ:event", { ...state(), kind: "connectorEvent", payload: entry });
+          }
+        },
+      });
+    }
+    return connectorsHost;
+  }
+  let voiceIdDownloadAbort = null;
+  let orbWin = null;
+  const ORB_VALID_STATES = new Set([
+    "idle",
+    "wake",
+    "listening",
+    "thinking",
+    "tool",
+    "speaking",
+    "confirming",
+    "done",
+    "error",
+  ]);
+  const orbPosPath = path.join(app.getPath("userData"), "orb-pos.json");
+  function relayOrbState(nextState, extra = {}) {
+    if (!orbWin || orbWin.isDestroyed()) return;
+    const mapped = nextState === "acting" ? "tool" : String(nextState || "");
+    const safeState = ORB_VALID_STATES.has(mapped) ? mapped : null;
+    const level =
+      typeof extra.level === "number" && Number.isFinite(extra.level)
+        ? Math.max(0, Math.min(1, extra.level))
+        : null;
+    const ttsLevel =
+      typeof extra.ttsLevel === "number" && Number.isFinite(extra.ttsLevel)
+        ? Math.max(0, Math.min(1, extra.ttsLevel))
+        : null;
+    const parts = [];
+    if (safeState) parts.push(`window.__mjOrb?.setState(${JSON.stringify(safeState)})`);
+    if (level !== null) parts.push(`window.__mjOrb?.setLevel(${level})`);
+    if (ttsLevel !== null) parts.push(`window.__mjOrb?.setTtsLevel(${ttsLevel})`);
+    if (parts.length > 0) {
+      orbWin.webContents.executeJavaScript(parts.join(";"), true).catch(() => {});
+    }
+  }
+  function ensureOrbWin() {
+    if (orbWin && !orbWin.isDestroyed()) return orbWin;
+    let savedPos = null;
+    try {
+      const raw = JSON.parse(fs.readFileSync(orbPosPath, "utf8"));
+      if (Number.isFinite(raw?.x) && Number.isFinite(raw?.y)) savedPos = { x: Math.round(raw.x), y: Math.round(raw.y) };
+    } catch {}
+    const area = require("electron").screen.getPrimaryDisplay().workArea;
+    const width = 600;
+    const height = 150;
+    const x = savedPos ? savedPos.x : area.x + area.width - width - 24;
+    const y = savedPos ? savedPos.y : area.y + area.height - height - 24;
+    orbWin = new BrowserWindow({
+      width,
+      height,
+      x,
+      y,
+      show: false,
+      frame: false,
+      transparent: true,
+      alwaysOnTop: true,
+      resizable: false,
+      skipTaskbar: true,
+      hasShadow: false,
+      backgroundColor: "#00000000",
+      webPreferences: {
+        preload: path.join(__dirname, "mj-preload.js"),
+        sandbox: true,
+        contextIsolation: true,
+        nodeIntegration: false,
+      },
+    });
+    orbWin.removeMenu();
+    orbWin.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
+    orbWin.webContents.on("will-navigate", (ev) => ev.preventDefault());
+    orbWin.on("moved", () => {
+      if (!orbWin || orbWin.isDestroyed()) return;
+      const [mx, my] = orbWin.getPosition();
+      try {
+        fs.writeFileSync(orbPosPath, JSON.stringify({ x: mx, y: my }), "utf8");
+      } catch {}
+    });
+    orbWin.once("closed", () => {
+      orbWin = null;
+    });
+    orbWin.loadFile(path.join(__dirname, "ui", "orb.html"));
+    return orbWin;
+  }
+  function toggleOrbWin() {
+    if (orbWin && !orbWin.isDestroyed() && orbWin.isVisible()) {
+      orbWin.hide();
+      return false;
+    }
+    const win = ensureOrbWin();
+    win.showInactive();
+    return true;
+  }
   function getVoiceBridge() {
     if (!voiceBridge) {
       const { createVoiceBridge } = require("./voice/bridge");
+      const { createVoiceId, DEFAULT_VOICE_ID_THRESHOLD } = require("./voice/voice-id");
+      const { isKillPhrase } = require("./voice/hinglish-norm");
+      let voiceId = null;
+      try {
+        voiceId = createVoiceId({
+          safeStorage,
+          storagePath: path.join(app.getPath("userData"), "voiceprint.enc"),
+          threshold: DEFAULT_VOICE_ID_THRESHOLD,
+          isKillPhraseFn: isKillPhrase,
+        });
+      } catch {
+        voiceId = null;
+      }
       voiceBridge = createVoiceBridge({
+        voiceId,
         emit: (evt, payload) => {
+          const eventName = typeof evt === "string" ? evt : evt?.type || "update";
           if (!w.isDestroyed()) {
             w.webContents.send("MJ:event", {
               ...state(),
               kind: "voiceEvent",
-              voiceEvent: typeof evt === "string" ? evt : evt?.type || "update",
+              voiceEvent: eventName,
               payload: payload ?? null,
             });
+          }
+          if (eventName === "voice:state" && payload?.state) {
+            relayOrbState(payload.state);
+          } else if (eventName === "voice:level" && typeof payload?.rms === "number") {
+            relayOrbState(null, { level: payload.rms });
+          } else if (eventName === "voice:error") {
+            relayOrbState("error");
           }
         },
         onStop: (reason) => {
@@ -405,6 +699,144 @@ function start(adapter) {
         return { ok: true, entries: [] };
       }
     }
+    if (op === "voiceIdStatus") {
+      const st = vb.getVoiceIdStatus();
+      const { embedding: _e, vector: _v, ...safe } = st && typeof st === "object" ? st : {};
+      return { ok: true, ...safe };
+    }
+    if (op === "voiceIdSetEnabled") {
+      if (typeof data?.enabled !== "boolean") {
+        return { ok: false, error: "invalid_enabled" };
+      }
+      return vb.setVoiceIdEnabled(data.enabled);
+    }
+    if (op === "voiceIdSetThreshold") {
+      const v = data?.threshold;
+      if (typeof v !== "number" || !Number.isFinite(v) || v < 0.5 || v > 0.95) {
+        return { ok: false, error: "invalid_threshold" };
+      }
+      return vb.setVoiceIdThreshold(v);
+    }
+    if (op === "voiceIdSetGuestMode") {
+      if (typeof data?.enabled !== "boolean") {
+        return { ok: false, error: "invalid_guest_mode" };
+      }
+      return vb.setVoiceIdGuestMode(data.enabled);
+    }
+    if (op === "voiceIdForget") {
+      return vb.forgetVoiceId();
+    }
+    if (op === "voiceIdCancelDownload") {
+      if (voiceIdDownloadAbort) {
+        voiceIdDownloadAbort.abort();
+        voiceIdDownloadAbort = null;
+        return { ok: true, cancelled: true };
+      }
+      return { ok: true, cancelled: false };
+    }
+    if (op === "voiceIdDownloadModel") {
+      const modelUrl = typeof data?.url === "string" ? data.url.trim() : "";
+      const expectedSha256 =
+        typeof data?.expectedSha256 === "string" ? data.expectedSha256.trim().toLowerCase() : "";
+      if (expectedSha256 && !/^[0-9a-f]{64}$/.test(expectedSha256)) {
+        return { ok: false, error: "invalid_sha256" };
+      }
+      if (!modelUrl) {
+        return {
+          ok: false,
+          error: "model_url_required",
+          message: "No verified ONNX model URL configured. Provide an HTTPS WeSpeaker ResNet34-LM ONNX URL (Apache-2.0) to download; Voice ID remains on acoustic-proxy-fallback (Off/Experimental).",
+        };
+      }
+      let parsed;
+      try {
+        parsed = new URL(modelUrl);
+      } catch {
+        return { ok: false, error: "invalid_model_url" };
+      }
+      if (parsed.protocol !== "https:") {
+        return { ok: false, error: "https_required" };
+      }
+      const targetPath = path.join(app.getPath("userData"), "models", "voice-id-wespeaker.onnx");
+      const sendProgress = (payload) => {
+        if (!w.isDestroyed()) {
+          w.webContents.send("MJ:event", {
+            ...state(),
+            kind: "voiceEvent",
+            voiceEvent: "voice:model-progress",
+            payload,
+          });
+        }
+      };
+      if (voiceIdDownloadAbort) voiceIdDownloadAbort.abort();
+      const ac = new AbortController();
+      voiceIdDownloadAbort = ac;
+      try {
+        const { ensureVoiceIdModel } = require("./voice/voice-id");
+        const crypto = require("node:crypto");
+        sendProgress({ bytes: 0, total: 0, done: false });
+        const dlRes = await ensureVoiceIdModel({
+          targetPath,
+          url: parsed.toString(),
+          fetchFn: async (u) => {
+            const resp = await fetch(u, { signal: ac.signal });
+            return resp;
+          },
+        });
+        if (expectedSha256 && dlRes?.modelPath && fs.existsSync(dlRes.modelPath)) {
+          const actual = crypto.createHash("sha256").update(fs.readFileSync(dlRes.modelPath)).digest("hex");
+          if (actual !== expectedSha256) {
+            try { fs.unlinkSync(dlRes.modelPath); } catch {}
+            sendProgress({ error: "sha256_mismatch", done: false });
+            return { ok: false, error: "sha256_mismatch" };
+          }
+        }
+        sendProgress({ bytes: dlRes.bytes || 0, total: dlRes.bytes || 0, done: true });
+        return {
+          ok: true,
+          bytes: dlRes.bytes || 0,
+          downloaded: Boolean(dlRes.downloaded),
+          sha256Verified: Boolean(expectedSha256),
+          license: "Apache-2.0 (WeSpeaker ResNet34-LM ONNX)",
+        };
+      } catch (err) {
+        const cancelled = err?.name === "AbortError";
+        sendProgress({ cancelled, error: cancelled ? null : String(err?.message || "download_failed") });
+        return { ok: false, cancelled, error: cancelled ? "cancelled" : "download_failed" };
+      } finally {
+        if (voiceIdDownloadAbort === ac) voiceIdDownloadAbort = null;
+      }
+    }
+    if (op === "voiceIdPrompts") {
+      const { ENROLLMENT_PROMPTS } = require("./voice/voice-id");
+      return { ok: true, prompts: ENROLLMENT_PROMPTS };
+    }
+    if (op === "voiceIdEnroll") {
+      const samples = data?.samples;
+      if (!Array.isArray(samples) || samples.length < 3 || samples.length > 10) {
+        return { ok: false, error: "invalid_enrollment_samples" };
+      }
+      const MAX_SAMPLE_BYTES = 2 * 1024 * 1024;
+      const MAX_SAMPLE_LEN = 16000 * 15;
+      const normalizedSamples = [];
+      for (const s of samples) {
+        if (s instanceof Float32Array || s instanceof Int16Array || Buffer.isBuffer(s)) {
+          if (s.byteLength === 0 || s.byteLength > MAX_SAMPLE_BYTES) {
+            return { ok: false, error: "invalid_sample_size" };
+          }
+          normalizedSamples.push(s);
+        } else if (Array.isArray(s) && s.length > 0 && s.length <= MAX_SAMPLE_LEN) {
+          normalizedSamples.push(Float32Array.from(s));
+        } else {
+          return { ok: false, error: "invalid_sample_format" };
+        }
+      }
+      const language = typeof data?.language === "string" ? data.language.slice(0, 16) : "en";
+      const micDeviceId = typeof data?.micDeviceId === "string" ? data.micDeviceId.slice(0, 128) : null;
+      const res = await vb.enrollVoiceId(normalizedSamples, { language, micDeviceId });
+      const { embedding: _e, vector: _v, ...safe } = res && typeof res === "object" ? res : {};
+      return safe;
+    }
     if (op === "getState") return { ...vb.getState(), voicePath: activeVoicePath(), legacyPsVoice };
     return { ok: false, error: "unknown_voice_op" };
   });
@@ -447,6 +879,228 @@ function start(adapter) {
     if (op === "getHealth") return ab.getHealth();
     if (op === "listTools") return ab.listTools();
     return { ok: false, error: "unsupported_channel" };
+  });
+  ipcMain.handle("MJ:cursor", async (e, op, data) => {
+    if (!isTrustedSender(e) || typeof op !== "string") return { ok: false, error: "forbidden" };
+    const ctrl = getCursorCtrl();
+    if (op === "getStatus") {
+      return { ok: true, enabled: cursorEnabled, ...ctrl.getSnapshot(), capturePolicy: ctrl.getCapturePolicy() };
+    }
+    if (op === "setEnabled") {
+      if (typeof data?.enabled !== "boolean") return { ok: false, error: "invalid_enabled" };
+      cursorEnabled = data.enabled;
+      if (!cursorEnabled) ctrl.setState("idle", { visible: false });
+      return { ok: true, enabled: cursorEnabled, ...ctrl.getSnapshot() };
+    }
+    if (op === "configure") {
+      const patch = {};
+      if (data?.speed !== undefined) {
+        if (!VALID_CURSOR_SPEEDS.has(data.speed)) return { ok: false, error: "invalid_speed" };
+        patch.speed = data.speed;
+      }
+      if (data?.size !== undefined) {
+        if (!VALID_CURSOR_SIZES.has(data.size)) return { ok: false, error: "invalid_size" };
+        patch.size = data.size;
+      }
+      if (data?.theme !== undefined) {
+        if (data.theme !== "dark" && data.theme !== "light") return { ok: false, error: "invalid_theme" };
+        patch.theme = data.theme;
+      }
+      if (data?.trail !== undefined) {
+        if (typeof data.trail !== "boolean") return { ok: false, error: "invalid_trail" };
+        patch.trail = data.trail;
+      }
+      if (data?.label !== undefined) {
+        if (typeof data.label !== "boolean") return { ok: false, error: "invalid_label" };
+        patch.label = data.label;
+      }
+      if (data?.highContrast !== undefined) {
+        if (typeof data.highContrast !== "boolean") return { ok: false, error: "invalid_high_contrast" };
+        patch.highContrast = data.highContrast;
+      }
+      if (data?.demoMode !== undefined) {
+        if (typeof data.demoMode !== "boolean") return { ok: false, error: "invalid_demo_mode" };
+        patch.demoMode = data.demoMode;
+      }
+      return { ok: true, ...ctrl.configure(patch) };
+    }
+    if (op === "setState") {
+      const { CURSOR_STATES } = require("./controls/mj-cursor");
+      if (!CURSOR_STATES.includes(data?.state)) return { ok: false, error: "invalid_cursor_state" };
+      const text = typeof data?.text === "string" ? data.text.slice(0, 80) : undefined;
+      return { ok: true, ...ctrl.setState(data.state, { text, visible: data?.visible }) };
+    }
+    if (op === "moveTo") {
+      if (!Number.isFinite(Number(data?.x)) || !Number.isFinite(Number(data?.y))) {
+        return { ok: false, error: "invalid_coords" };
+      }
+      if (cursorEnabled) ensureCursorWin();
+      const { screen } = require("electron");
+      const display = screen.getPrimaryDisplay();
+      return {
+        ok: true,
+        ...ctrl.moveTo(
+          { x: Number(data.x), y: Number(data.y), space: data.space === "physical" ? "physical" : "dip" },
+          display,
+          { text: typeof data.text === "string" ? data.text.slice(0, 80) : undefined, state: data.state },
+        ),
+      };
+    }
+    if (op === "test") {
+      if (!cursorEnabled) return { ok: false, error: "cursor_disabled" };
+      ensureCursorWin();
+      const { screen } = require("electron");
+      const d = screen.getPrimaryDisplay();
+      const cx = d.bounds.x + Math.round(d.bounds.width * 0.5);
+      const cy = d.bounds.y + Math.round(d.bounds.height * 0.45);
+      const mv = ctrl.moveTo({ x: cx, y: cy }, d, { state: "clicking", text: "Test click" });
+      return { ok: true, ...mv };
+    }
+    if (op === "handleHumanInput") {
+      return { ok: true, ...ctrl.handleHumanInput(data || {}) };
+    }
+    if (op === "resume") return { ok: true, ...ctrl.resume() };
+    if (op === "prepareForCapture") return { ok: true, ...ctrl.prepareForCapture() };
+    if (op === "restoreAfterCapture") return { ok: true, ...ctrl.restoreAfterCapture() };
+    return { ok: false, error: "unknown_cursor_op" };
+  });
+  ipcMain.handle("MJ:cloud", async (e, op, data) => {
+    if (!isTrustedSender(e) || typeof op !== "string") return { ok: false, error: "forbidden" };
+    const cb = getCloudBrain();
+    if (op === "getStatus") {
+      const keys = loadCloudKeysMap();
+      const providers = cb.getProviders();
+      const configured = {};
+      for (const id of Object.keys(providers)) configured[id] = Boolean(keys[id]);
+      return {
+        ok: true,
+        usage: cb.getUsage(),
+        providers,
+        configured,
+        sentLogCount: cloudSentLog.length,
+        recentSent: cloudSentLog.slice(0, 10),
+      };
+    }
+    if (op === "setPrivacyMode") {
+      if (!VALID_PRIVACY_MODES.has(data?.mode)) return { ok: false, error: "invalid_privacy_mode" };
+      return { ok: true, privacyMode: cb.setPrivacyMode(data.mode) };
+    }
+    if (op === "setModels") {
+      if (!VALID_CLOUD_PROVIDERS.has(data?.provider) || !Array.isArray(data?.models)) {
+        return { ok: false, error: "invalid_models" };
+      }
+      const clean = data.models.filter((m) => typeof m === "string" && m.trim()).slice(0, 10);
+      return { ok: cb.setModels(data.provider, clean), models: clean };
+    }
+    if (op === "setKey") {
+      if (!VALID_CLOUD_PROVIDERS.has(data?.provider) || typeof data?.key !== "string" || !data.key.trim() || data.key.length > 500) {
+        return { ok: false, error: "invalid_key" };
+      }
+      try {
+        const map = loadCloudKeysMap();
+        map[data.provider] = data.key.trim();
+        saveCloudKeysMap(map);
+        return { ok: true, provider: data.provider, configured: true };
+      } catch (err) {
+        return { ok: false, error: err?.message || "safestorage_unavailable" };
+      }
+    }
+    if (op === "deleteKey") {
+      if (!VALID_CLOUD_PROVIDERS.has(data?.provider)) return { ok: false, error: "invalid_provider" };
+      try {
+        const map = loadCloudKeysMap();
+        delete map[data.provider];
+        saveCloudKeysMap(map);
+        return { ok: true, provider: data.provider, configured: false };
+      } catch (err) {
+        return { ok: false, error: err?.message || "delete_failed" };
+      }
+    }
+    if (op === "advise") {
+      const os = require("node:os");
+      return { ok: true, ...cb.adviseLocalVsCloud({ ramGb: Math.round(os.totalmem() / 1024 ** 3), vramGb: Number(data?.vramGb || 6), task: String(data?.task || "general").slice(0, 40) }) };
+    }
+    if (op === "resetUsage") {
+      cb.resetDailyUsage();
+      return { ok: true, usage: cb.getUsage() };
+    }
+    if (op === "getSentLog") {
+      return { ok: true, entries: cloudSentLog.slice(0, 50) };
+    }
+    if (op === "complete") {
+      if (typeof data?.prompt !== "string" || !data.prompt.trim() || data.prompt.length > 8000) {
+        return { ok: false, error: "invalid_prompt" };
+      }
+      const res = await cb.complete({
+        prompt: data.prompt,
+        system: typeof data.system === "string" ? data.system.slice(0, 2000) : "",
+        allowCloudVision: data.allowCloudVision === true,
+        hasScreenshot: data.hasScreenshot === true,
+        hasAudio: data.hasAudio === true,
+        approvedForCloud: data.approvedForCloud === true,
+      });
+      if (res && res.ok && res.provider !== "ollama" && res.provider !== "rules") {
+        cloudSentLog.unshift({
+          at: new Date().toISOString(),
+          provider: res.provider,
+          model: res.model,
+          redactionCount: res.redactionCount || 0,
+        });
+        if (cloudSentLog.length > 100) cloudSentLog.pop();
+        if (!w.isDestroyed()) {
+          w.webContents.send("MJ:event", {
+            ...state(),
+            kind: "cloudSent",
+            payload: { provider: res.provider, model: res.model, redactionCount: res.redactionCount || 0 },
+          });
+        }
+      }
+      return res;
+    }
+    return { ok: false, error: "unknown_cloud_op" };
+  });
+  ipcMain.handle("MJ:connectors", async (e, op, data) => {
+    if (!isTrustedSender(e) || typeof op !== "string") return { ok: false, error: "forbidden" };
+    const ch = getConnectors();
+    if (op === "getStatus") return { ok: true, ...ch.getStatus() };
+    if (op === "enableTelegram") {
+      if (typeof data?.token !== "string" || !data.token.trim() || typeof data?.pairingCode !== "string" || !data.pairingCode.trim()) {
+        return { ok: false, error: "invalid_telegram_config" };
+      }
+      return ch.enableTelegram({ token: data.token.trim(), pairingCode: data.pairingCode.trim() });
+    }
+    if (op === "enableGmail") {
+      if (typeof data?.credential !== "string" || !data.credential.trim()) {
+        return { ok: false, error: "invalid_gmail_config" };
+      }
+      return ch.enableGmail({ credential: data.credential.trim() });
+    }
+    if (op === "enableCalendar") {
+      if (typeof data?.icalUrl !== "string" || !data.icalUrl.trim()) {
+        return { ok: false, error: "invalid_calendar_url" };
+      }
+      try {
+        return ch.enableCalendar({ icalUrl: data.icalUrl.trim() });
+      } catch (err) {
+        return { ok: false, error: err?.message || "https_required" };
+      }
+    }
+    if (op === "disconnect") {
+      if (!VALID_CONNECTOR_NAMES.has(data?.name)) return { ok: false, error: "invalid_connector" };
+      return ch.disconnect(data.name);
+    }
+    if (op === "morningBrief") {
+      const events = Array.isArray(data?.events) ? data.events.slice(0, 50) : [];
+      return ch.morningBrief(events);
+    }
+    if (op === "draftOrSendGmail") {
+      return ch.draftOrSendGmail({
+        to: String(data?.to || "").slice(0, 200),
+        subject: String(data?.subject || "").slice(0, 200),
+        body: String(data?.body || "").slice(0, 5000),
+      });
+    }
+    return { ok: false, error: "unknown_connector_op" };
   });
   let generation = 0,
     lab,
@@ -557,6 +1211,13 @@ function start(adapter) {
     }
     if (!w.isDestroyed())
       w.webContents.send("MJ:event", { kind, text, ...state() });
+    if (kind === "voice") relayOrbState("listening");
+    else if (kind === "wake") relayOrbState("wake");
+    else if (kind === "review") relayOrbState("confirming");
+    else if (kind === "done") relayOrbState("done");
+    else if (kind === "error") relayOrbState("error");
+    else if (kind === "stop" || kind === "ended") relayOrbState("idle");
+    else if (kind === "step" || kind === "busy") relayOrbState("tool");
     if (w.isDestroyed()) return;
     if (kind === "stop") {
       if (pulse && !pulse.isDestroyed()) pulse.hide();
@@ -895,7 +1556,7 @@ function start(adapter) {
     if (openingPage || lab || dictation || pending || adapter.state().active)
       return "Stop the current task first.";
     if (op === "bar") {
-      adapter.toggleBar();
+      toggleOrbWin();
       return state();
     }
     if (op === "wake") {
@@ -942,6 +1603,14 @@ function start(adapter) {
     if (op === "send" && (!text || text.length > 5000))
       return "Use a command up to 5,000 characters.";
     if (op === "send" && (await web(text))) return;
+    if (op === "send") {
+      const fpRoute = getVoiceBridge().routeWithFastPath(text);
+      if (fpRoute.route === "safety_gate") {
+        const actionLabel = fpRoute.fastPath?.action || "sensitive action";
+        notify("review", `Blocked irreversible action (${actionLabel}) — confirmation required.`);
+        return { ok: false, route: "safety_gate", requiresConfirm: true, action: actionLabel, ms: fpRoute.ms };
+      }
+    }
     if (["main", "ai", "ask", "key", "server"].includes(op)) {
       await adapter.panel(op);
       return;
@@ -986,9 +1655,14 @@ function start(adapter) {
     disableWake();
     clearTimeout(pulseIdleTimer);
     if (pulse && !pulse.isDestroyed()) pulse.destroy();
+    if (orbWin && !orbWin.isDestroyed()) orbWin.destroy();
+    if (cursorWin && !cursorWin.isDestroyed()) cursorWin.destroy();
     if (voiceBridge) voiceBridge.stopLoop("window_closed");
     ipcMain.removeHandler("MJ:voice");
     ipcMain.removeHandler("MJ:agent");
+    ipcMain.removeHandler("MJ:cursor");
+    ipcMain.removeHandler("MJ:cloud");
+    ipcMain.removeHandler("MJ:connectors");
     ipcMain.removeHandler("MJ:winMinimize");
     ipcMain.removeHandler("MJ:winMaximize");
     ipcMain.removeHandler("MJ:winClose");

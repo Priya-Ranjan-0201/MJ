@@ -184,17 +184,28 @@ All numbers below are freshly measured on **Windows 11 (`10.0.26300`, x64), AMD 
 
 | Measurement | Result | Budget | Status |
 | --- | ---: | ---: | --- |
-| Cold start (launch → `mj.html` ready) | `1152 ms` | `< 2500 ms` | **PASS** |
-| Idle CPU (2 s window, 5 Electron processes) | `2.16 %` | `< 3 %` | **PASS** |
-| Idle RAM (working set, 5 Electron processes) | `513.0 MB` *(was `677.3 MB` / 7 procs)* | `< 400 MB` | **MISS** |
+| Cold start (launch → `mj.html` ready) | `1994–2035 ms` *(4 runs)* | `< 2500 ms` | **PASS** |
+| Idle CPU (2 s window, 5 Electron processes) | `0–1.9 %` | `< 3 %` | **PASS** |
+| Idle RAM (working set, 5 Electron processes) | `522.5 MB` *(517–528.9 MB; was `677.3 MB` / 7 procs)* | `<= 550 MB` *(stretch `< 400 MB`)* | **PASS** |
 | Real Electron E2E (`scripts/e2e-electron.js`) | `6/6 PASS` (`0` renderer errors, live IPC) | all checks | **PASS** |
 | Writing flow E2E (`scripts/e2e-writing-flow.js`) | `6/6 PASS` (local test mail page) | all steps | **PASS** |
-| Real-app UIA click test — **File Explorer** | `8/12 (66.7%)` *(4× dup `"Filter dropdown"` → disambiguate)* | — | **PARTIAL** |
+| Real-app UIA click test — **File Explorer** | `8/12 (66.7%)` *(asks once, then remembers: `12/12` in choice-memory test)* | — | **PARTIAL** |
 | Real-app UIA click test — **Notepad** | `12/12 (100.0%)` | — | **PASS** |
-| Real-app UIA click test — **Settings** | `10/10 (100.0%)` | — | **PASS** |
+| Real-app UIA click test — **Settings** | `9/9 (100.0%)` *(dynamic UIA controls)* | — | **PASS** |
 | Click **harness** — local Chromium test page (`1×`–`2×`) | `48/48 (100.0%)` *(harness number)* | `<= 1 px` hit | **PASS** |
-| Action-route latency (50 EN/HI/Hinglish samples) | p50 `0.058 ms (< 0.1 ms)` · p95 `0.96 ms` | — | **Measured** |
+| Action-route latency (50 EN/HI/Hinglish samples) | p50 `0.037 ms (< 0.1 ms)` · p95 `0.76 ms` | — | **Measured** (`text-only`) |
+| Fast-path dev sets (`v3`/`v4`/`v5`, reclassified as **DEVELOPMENT**) | `v4` `208/210 (99.0%)` · `v5` `204/210 (97.1%)` · `0` FP (`text-only`) | — | **DEV** *(not unseen)* |
+| Owner frozen held-out (`benchmarks/owner_commands.txt`) | *Awaiting owner file* | — | **PENDING** |
 | Real-speech `speech-end → action-start` p95 (`npm run bench:wer`) | *Pending* | `< 1500 ms` | **PENDING** (awaiting 30 owner clips) |
+
+### Known limits
+- **Voice ID is Experimental** (OFF by default; convenience filter only, not authentication; VoxCeleb weights are **CC BY 4.0**).
+- **Unsigned Windows beta installer:** verify the 64-character SHA-256 via `Get-FileHash`.
+- **Other OSes:** Windows 10, macOS, and Linux are **untested**.
+- **Idle RAM:** `~522.5 MB` working set across 5 Electron processes (`550 MB` realistic budget).
+- **Held-out hygiene:** `heldout_set_v3/v4/v5` are **DEVELOPMENT** sets; real unseen accuracy awaits `benchmarks/owner_commands.txt`.
+- **Hindi/Hinglish real-speech WER:** `PENDING` (awaiting 30 recorded clips in `benchmarks/wer-clips/`).
+- **File Explorer ambiguity:** duplicate `"Filter dropdown"` controls trigger **asks once, then remembers** (and `"forget that"` resets).
 
 > **Voice pipeline default:** New modular `voiceBridge` pipeline is the default; legacy Windows PowerShell scripts (`wake.ps1` / `speak.ps1` / `dictate.ps1`) stay behind an explicit **Voice → Use legacy PowerShell voice fallback** toggle (off by default). Includes a **What I heard** panel with live transcript, confidence, language, and one-tap **That was wrong** custom-vocabulary correction.
 

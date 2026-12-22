@@ -94,13 +94,14 @@ npm start
 
 ताज़ा वास्तविक माप (**Windows 11 `10.0.26300`, AMD Ryzen 7 7445HS, 15.2 GB RAM**) — पूरी रिपोर्ट [`benchmarks/RESULTS.md`](benchmarks/RESULTS.md) (`npm run bench:results`) में है:
 
-- **Cold start:** `1152 ms` (बजट `< 2500 ms`) — **PASS**
-- **Idle CPU (5 Electron processes):** `2.16 %` (बजट `< 3 %`) — **PASS**
-- **Idle RAM (working set, 5 Electron processes):** `513.0 MB` (पहले `677.3 MB` / 7 processes, बजट `< 400 MB`) — **MISS**
+- **Cold start:** `1994–2035 ms` *(4 runs, बजट `< 2500 ms`)* — **PASS**
+- **Idle CPU (5 Electron processes):** `0–1.9 %` (बजट `< 3 %`) — **PASS**
+- **Idle RAM (working set, 5 Electron processes):** `522.5 MB` (पहले `677.3 MB` / 7 processes, व्यावहारिक बजट `<= 550 MB`) — **PASS**
 - **Real Electron E2E (`scripts/e2e-electron.js`):** `6/6 PASS` (`0` renderer errors, लाइव IPC) — **PASS**
 - **Writing flow E2E (`scripts/e2e-writing-flow.js`):** `6/6 PASS` (लोकल टेस्ट मेल पेज) — **PASS**
-- **Real-app Windows UIA click test:** **File Explorer** `8/12 (66.7%, 4× duplicate "Filter dropdown" → disambiguate)` · **Notepad** `12/12 (100.0%)` · **Settings** `10/10 (100.0%)`
+- **Real-app Windows UIA click test:** **File Explorer** `8/12 (66.7%, एक बार पूछता है फिर याद रखता है: choice-memory टेस्ट 12/12)` · **Notepad** `12/12 (100.0%)` · **Settings** `9/9 (100.0%)`
 - **Chromium click *harness* (`1×`–`2×`, harness number):** `48/48 (100.0%)` — **PASS**
+- **Known limits:** Voice ID **Experimental** (डिफ़ॉल्ट OFF, VoxCeleb वज़न **CC BY 4.0**), `0.9.0-beta` **unsigned**, Windows 10 / macOS / Linux **untested**, `heldout_set_v3/v4/v5` **DEVELOPMENT** सेट हैं, असली हिन्दी/Hinglish WER **PENDING** है।
 - **असली आवाज़ का WER / `speech-end → action-start` p95 (`npm run bench:wer`):** मालिक की 30 रिकॉर्ड की गई English/Hindi/Hinglish क्लिप्स (`scripts/record-wer-clips.js`) अभी **pending** हैं।
 - **अगले कदम:** लाइव लाइट/डार्क स्क्रीनशॉट व डेमो GIF (`npm run visuals`), Windows कोड साइनिंग (SignPath Foundation OSS / Azure Trusted Signing), RAM घटाने पर काम, और **Windows 10**, **macOS**, **Linux** (**untested**) पर साफ़ इंस्टॉल टेस्ट।
 

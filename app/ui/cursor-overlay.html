@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'"
+    />
+    <title>MJ Cursor Overlay</title>
+    <style>
+      html, body {
+        margin: 0;
+        padding: 0;
+        width: 100vw;
+        height: 100vh;
+        overflow: hidden;
+        background: transparent;
+        pointer-events: none;
+        user-select: none;
+      }
+      #mjTargetRing {
+        position: fixed;
+        display: none;
+        border: 2px solid #E8C15A;
+        border-radius: 10px;
+        box-shadow: 0 0 0 2px rgba(40, 26, 9, 0.55), 0 0 18px rgba(232, 193, 90, 0.45);
+        pointer-events: none;
+      }
+      #mjCursorTrail {
+        position: fixed;
+        inset: 0;
+        width: 100vw;
+        height: 100vh;
+        pointer-events: none;
+      }
+      #mjCursorRoot {
+        position: fixed;
+        top: 0;
+        left: 0;
+        transform: translate3d(-120px, -120px, 0);
+        opacity: 0;
+        transition: opacity 140ms ease;
+        will-change: transform, opacity;
+        pointer-events: none;
+      }
+      #mjCursorRoot.is-visible {
+        opacity: 1;
+      }
+      .mj-cursor-pointer {
+        display: block;
+        filter: drop-shadow(0 4px 10px rgba(20, 12, 4, 0.65));
+      }
+      #mjCursorRoot[data-size="sm"] .mj-cursor-pointer { width: 24px; height: 24px; }
+      #mjCursorRoot[data-size="md"] .mj-cursor-pointer { width: 32px; height: 32px; }
+      #mjCursorRoot[data-size="lg"] .mj-cursor-pointer { width: 42px; height: 42px; }
+      #mjCursorLabel {
+        display: inline-block;
+        margin: 2px 0 0 20px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: rgba(40, 26, 9, 0.92);
+        border: 1px solid rgba(232, 193, 90, 0.58);
+        color: #FDFBD4;
+        font-family: "Segoe UI", "Noto Sans Devanagari", "Nirmala UI", sans-serif;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      #mjCursorRoot[data-theme="light"] #mjCursorLabel {
+        background: rgba(253, 251, 212, 0.96);
+        border-color: rgba(192, 88, 0, 0.72);
+        color: #38240D;
+      }
+      #mjCursorRoot[data-hc="true"] #mjCursorLabel {
+        background: #140D05;
+        border: 2px solid #FDFBD4;
+        color: #FDFBD4;
+      }
+      #mjCursorRoot[data-state="error"] #mjCursorLabel { border-color: #CE7F60; }
+      #mjCursorRoot[data-state="success"] #mjCursorLabel { border-color: #5BD68E; }
+      #mjCursorRoot[data-state="confirming"] #mjCursorLabel { border-color: #E8C15A; }
+      @media (prefers-reduced-motion: reduce) {
+        #mjCursorRoot {
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="mjCursorTrail" aria-hidden="true"></canvas>
+    <div id="mjTargetRing" aria-hidden="true"></div>
+    <div id="mjCursorRoot" data-state="idle" data-size="md" data-theme="dark" data-hc="false">
+      <svg class="mj-cursor-pointer" viewBox="0 0 36 36" width="32" height="32" aria-hidden="true">
+        <path
+          d="M6 4 L29 17 L18 20 L14 31 Z"
+          fill="#C05800"
+          stroke="#FDFBD4"
+          stroke-width="2"
+          stroke-linejoin="round"
+        />
+        <path
+          d="M11 11 L15 21 M11 11 L18 15 L22 12"
+          fill="none"
+          stroke="#E8C15A"
+          stroke-width="1.6"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+      <span id="mjCursorLabel" hidden></span>
+    </div>
+    <script src="cursor-overlay.js"></script>
+  </body>
+</html>

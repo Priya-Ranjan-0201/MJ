@@ -58,6 +58,11 @@ async function capturePagePng(win, outPath, settleMs = 600) {
     "Promise.race([new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))), new Promise((r) => setTimeout(r, 250))])",
     true,
   ).catch(() => {});
+  // Flush Electron/Windows compositor backbuffer (capturePage can return the previous frame otherwise).
+  if (typeof win.webContents.invalidate === "function") win.webContents.invalidate();
+  await win.webContents.capturePage().catch(() => {});
+  await wait(120);
+  if (typeof win.webContents.invalidate === "function") win.webContents.invalidate();
   let img;
   try {
     img = await win.webContents.capturePage();
@@ -200,21 +205,108 @@ async function runInsideElectron(opts) {
         true,
       );
       if (opts.phase === "after" || opts.phase === "installed") {
+        // Capture-only helper: disable fade transitions on mainWin so views are never caught mid-fade.
         await mainWin.webContents.executeJavaScript(
-          `window.__mjUI.setTheme && window.__mjUI.setTheme("light"); window.__mjUI.setTab("home"); 0`,
+          `(() => {
+            if (!document.getElementById("mjCaptureNoFade")) {
+              const st = document.createElement("style");
+              st.id = "mjCaptureNoFade";
+              st.textContent = "*, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }";
+              document.head.appendChild(st);
+            }
+            window.__mjUI.closePalette && window.__mjUI.closePalette();
+            document.getElementById("onboardingWizard")?.remove();
+            document.querySelectorAll(".mj-sheet-backdrop, .mj-dialog-backdrop, .mj-palette-backdrop").forEach((n) => n.remove());
+            window.__mjUI.setTheme && window.__mjUI.setTheme("light");
+            window.__mjUI.setTab && window.__mjUI.setTab("home");
+            return 0;
+          })()`,
           true,
         );
-        saved.push(await capturePagePng(mainWin, path.join(opts.outDir, "home-light.png"), 450));
+        saved.push(await capturePagePng(mainWin, path.join(opts.outDir, "home-light.png"), 900));
+
         await mainWin.webContents.executeJavaScript(
-          `window.__mjUI.setTheme && window.__mjUI.setTheme("dark"); window.__mjUI.setLanguage && window.__mjUI.setLanguage("hi"); window.__mjUI.setTab("home"); 0`,
+          `(() => {
+            document.getElementById("onboardingWizard")?.remove();
+            document.querySelectorAll(".mj-sheet-backdrop, .mj-dialog-backdrop").forEach((n) => n.remove());
+            window.__mjUI.setTheme && window.__mjUI.setTheme("dark");
+            window.__mjUI.setLanguage && window.__mjUI.setLanguage("hi");
+            window.__mjUI.setTab && window.__mjUI.setTab("home");
+            return 0;
+          })()`,
           true,
         );
-        saved.push(await capturePagePng(mainWin, path.join(opts.outDir, "home-hi.png"), 450));
+        saved.push(await capturePagePng(mainWin, path.join(opts.outDir, "home-hi.png"), 650));
+
         await mainWin.webContents.executeJavaScript(
           `window.__mjUI.setLanguage && window.__mjUI.setLanguage("hinglish"); window.__mjUI.showOnboarding && window.__mjUI.showOnboarding(); 0`,
           true,
         );
-        saved.push(await capturePagePng(mainWin, path.join(opts.outDir, "onboarding.png"), 450));
+        saved.push(await capturePagePng(mainWin, path.join(opts.outDir, "onboarding.png"), 650));
+
+        // Dismiss onboarding completely before capturing Settings (Voice ID) and Voice Debug (fast path).
+        await mainWin.webContents.executeJavaScript(
+          `(() => {
+            window.__mjUI.closeOnboarding && window.__mjUI.closeOnboarding();
+            document.getElementById("onboardingWizard")?.remove();
+            document.querySelectorAll(".mj-sheet-backdrop, .mj-dialog-backdrop, .mj-palette-backdrop").forEach((n) => n.remove());
+            window.__mjUI.setLanguage && window.__mjUI.setLanguage("en");
+            window.__mjUI.setTheme && window.__mjUI.setTheme("dark");
+            window.__mjUI.setTab && window.__mjUI.setTab("settings");
+            return 0;
+          })()`,
+          true,
+        );
+        await wait(700);
+        await mainWin.webContents.executeJavaScript(
+          `(() => {
+            document.getElementById("onboardingWizard")?.remove();
+            document.querySelectorAll(".mj-sheet-backdrop, .mj-dialog-backdrop").forEach((n) => n.remove());
+            if (window.__mjUI && typeof window.__mjUI.showVoiceId === "function") {
+              window.__mjUI.showVoiceId();
+              return true;
+            }
+            const card = document.getElementById("voiceIdCard") || Array.from(document.querySelectorAll("h2, h3, h4, .mj-card")).find((el) => /Voice ID/i.test(el.textContent || ""));
+            if (card) {
+              const target = card.closest(".mj-card") || card;
+              target.scrollIntoView({ behavior: "instant", block: "center" });
+              return true;
+            }
+            return false;
+          })()`,
+          true,
+        );
+        saved.push(await capturePagePng(mainWin, path.join(opts.outDir, "settings-voice-id.png"), 700));
+        await mainWin.webContents.executeJavaScript(
+          `window.__mjUI.showCursor ? window.__mjUI.showCursor() : document.getElementById("cursorCard")?.scrollIntoView({ behavior: "instant", block: "center" }); 0`,
+          true,
+        );
+        saved.push(await capturePagePng(mainWin, path.join(opts.outDir, "settings-cursor.png"), 650));
+        await mainWin.webContents.executeJavaScript(
+          `window.__mjUI.showCloud ? window.__mjUI.showCloud() : document.getElementById("cloudCard")?.scrollIntoView({ behavior: "instant", block: "center" }); 0`,
+          true,
+        );
+        saved.push(await capturePagePng(mainWin, path.join(opts.outDir, "settings-cloud.png"), 650));
+        await mainWin.webContents.executeJavaScript(
+          `window.__mjUI.showConnectors ? window.__mjUI.showConnectors() : document.getElementById("connectorsCard")?.scrollIntoView({ behavior: "instant", block: "center" }); 0`,
+          true,
+        );
+        saved.push(await capturePagePng(mainWin, path.join(opts.outDir, "settings-connectors.png"), 650));
+
+        // Voice Debug showing a real fast-path hit triggered via existing send IPC
+        await mainWin.webContents.executeJavaScript(
+          `(() => {
+            document.getElementById("onboardingWizard")?.remove();
+            document.querySelectorAll(".mj-sheet-backdrop, .mj-dialog-backdrop").forEach((n) => n.remove());
+            window.__mjUI.setTab && window.__mjUI.setTab("debug");
+            try {
+              window.pilot?.send?.("send", "what time is it");
+            } catch {}
+            return 0;
+          })()`,
+          true,
+        );
+        saved.push(await capturePagePng(mainWin, path.join(opts.outDir, "debug-fast-path.png"), 900));
       }
     }
 
@@ -265,21 +357,23 @@ async function runInsideElectron(opts) {
       await orbWin.loadFile(orbHtml);
       orbWin.focus();
       await wait(700);
-      await orbWin.webContents.executeJavaScript(
-        `window.__mjOrb && (window.__mjOrb.setExpanded(true), window.__mjOrb.setState("idle")); 0`,
-        true,
-      );
-      saved.push(await capturePagePng(orbWin, path.join(opts.outDir, "orb.png"), 350));
-      await orbWin.webContents.executeJavaScript(
-        `window.__mjOrb && window.__mjOrb.setState("listening"); 0`,
-        true,
-      );
-      saved.push(await capturePagePng(orbWin, path.join(opts.outDir, "orb-listening.png"), 350));
-      await orbWin.webContents.executeJavaScript(
-        `window.__mjOrb && window.__mjOrb.setState("confirming"); 0`,
-        true,
-      );
-      saved.push(await capturePagePng(orbWin, path.join(opts.outDir, "orb-confirming.png"), 350));
+      const orbCaptures = [
+        { file: "orb.png", state: "idle", expanded: true, level: 0 },
+        { file: "orb-listening.png", state: "listening", expanded: true, level: 0.78 },
+        { file: "orb-thinking.png", state: "thinking", expanded: true, level: 0.65 },
+        { file: "orb-tool.png", state: "tool", expanded: true, level: 0 },
+        { file: "orb-speaking.png", state: "speaking", expanded: true, level: 0.72 },
+        { file: "orb-confirming.png", state: "confirming", expanded: true, level: 0 },
+        { file: "orb-done.png", state: "done", expanded: true, level: 0 },
+        { file: "orb-error.png", state: "error", expanded: true, level: 0 },
+      ];
+      for (const cap of orbCaptures) {
+        await orbWin.webContents.executeJavaScript(
+          `window.__mjOrb && (window.__mjOrb.setExpanded(${cap.expanded}), window.__mjOrb.setState(${JSON.stringify(cap.state)}), window.__mjOrb.setLevel && window.__mjOrb.setLevel(${cap.level}), window.__mjOrb.setTtsLevel && window.__mjOrb.setTtsLevel(${cap.level}), window.__mjOrb.setComplexity && window.__mjOrb.setComplexity(${cap.level})); 0`,
+          true,
+        );
+        saved.push(await capturePagePng(orbWin, path.join(opts.outDir, cap.file), 350));
+      }
     }
 
     if (opts.exe) {

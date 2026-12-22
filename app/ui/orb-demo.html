@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'"
+    />
+    <title>MJ Orb HUD Demo</title>
+    <link rel="stylesheet" href="tokens.css" />
+    <style>
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        background: radial-gradient(circle at 50% 25%, #43280A 0%, #281A09 70%);
+        color: #FDFBD4;
+        font-family: var(--font-sans);
+      }
+      .demo-card {
+        width: min(640px, calc(100vw - 32px));
+        padding: 28px;
+        border-radius: 22px;
+        background: rgba(56, 36, 13, 0.86);
+        border: 1px solid rgba(232, 193, 90, 0.28);
+        box-shadow: 0 24px 60px rgba(10, 6, 2, 0.65);
+        display: grid;
+        gap: 20px;
+      }
+      .demo-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .demo-head h1 {
+        margin: 0;
+        font-size: 20px;
+        color: #FDFBD4;
+        font-weight: 650;
+      }
+      .demo-head small {
+        color: #E8C15A;
+        font-size: 12.5px;
+      }
+      .demo-stage {
+        display: grid;
+        place-items: center;
+        padding: 18px 0;
+        border-radius: 16px;
+        background: rgba(40, 26, 9, 0.72);
+        border: 1px solid rgba(212, 160, 62, 0.16);
+      }
+      .demo-caption {
+        margin: 10px 0 0;
+        text-align: center;
+      }
+      .demo-caption strong {
+        display: block;
+        color: #E8C15A;
+        font-size: 15px;
+      }
+      .demo-caption span {
+        display: block;
+        color: #CCC5A2;
+        font-size: 13px;
+        margin-top: 2px;
+      }
+      .demo-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        justify-content: center;
+      }
+      .demo-pill {
+        appearance: none;
+        border: 1px solid rgba(232, 193, 90, 0.26);
+        background: rgba(40, 26, 9, 0.65);
+        color: #FDFBD4;
+        padding: 7px 14px;
+        border-radius: 999px;
+        font-size: 13px;
+        cursor: pointer;
+        transition: background 140ms ease, border-color 140ms ease;
+      }
+      .demo-pill:hover {
+        border-color: rgba(232, 193, 90, 0.6);
+      }
+      .demo-pill.is-active {
+        background: #C05800;
+        border-color: #E8C15A;
+        color: #FDFBD4;
+        font-weight: 600;
+      }
+      .demo-controls {
+        display: grid;
+        gap: 12px;
+      }
+      .demo-slider-row {
+        display: grid;
+        grid-template-columns: 120px 1fr 48px;
+        align-items: center;
+        gap: 12px;
+        font-size: 13px;
+        color: #CCC5A2;
+      }
+      .demo-slider-row input[type="range"] {
+        accent-color: #D4A03E;
+      }
+      .demo-actions {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+      }
+      .demo-btn {
+        appearance: none;
+        border: 1px solid rgba(232, 193, 90, 0.42);
+        background: #713600;
+        color: #FDFBD4;
+        padding: 8px 18px;
+        border-radius: 10px;
+        font-size: 13px;
+        cursor: pointer;
+      }
+      .demo-btn:hover {
+        background: #C05800;
+      }
+    </style>
+  </head>
+  <body data-orb-demo="true">
+    <main class="demo-card">
+      <div class="demo-head">
+        <h1>MJ Particle Orb HUD</h1>
+        <small>Offline Canvas 2D Demo · 9 States</small>
+      </div>
+      <div class="demo-stage">
+        <canvas id="orbDemoCanvas" width="280" height="280" aria-label="MJ Particle Orb"></canvas>
+        <div class="demo-caption">
+          <strong id="orbDemoStateName">Idle</strong>
+          <span id="orbDemoStateHint">Calm warm aura waiting for your voice.</span>
+        </div>
+      </div>
+      <div id="orbDemoStates" class="demo-pills" role="group" aria-label="Orb states"></div>
+      <div class="demo-controls">
+        <label class="demo-slider-row">
+          <span>Mic Level</span>
+          <input id="orbLevelSlider" type="range" min="0" max="100" value="45" />
+          <span id="orbLevelVal">45%</span>
+        </label>
+        <label class="demo-slider-row">
+          <span>TTS Level</span>
+          <input id="orbTtsSlider" type="range" min="0" max="100" value="55" />
+          <span id="orbTtsVal">55%</span>
+        </label>
+        <label class="demo-slider-row">
+          <span>Complexity</span>
+          <input id="orbComplexitySlider" type="range" min="0" max="100" value="35" />
+          <span id="orbComplexityVal">35%</span>
+        </label>
+      </div>
+      <div class="demo-actions">
+        <button id="orbCycleBtn" type="button" class="demo-btn">Auto Cycle</button>
+        <button id="orbPauseBtn" type="button" class="demo-btn">Pause</button>
+      </div>
+    </main>
+    <script src="orb-hud.js"></script>
+  </body>
+</html>

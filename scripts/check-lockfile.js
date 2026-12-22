@@ -39,9 +39,14 @@ function checkLockfile(manifest, lock) {
         "Check the registry tarball and SHA-512 integrity for " + path,
       );
 
-    // Koffi declares a native build fallback. CI uses its prebuilt optional
-    // packages and skips all install scripts, including this one.
-    if (pkg.hasInstallScript && path !== "node_modules/koffi")
+    // Koffi declares a native build fallback. onnxruntime-node@1.31.1 (MIT)
+    // is reviewed for optional local speaker-embedding inference; CI and local
+    // runs skip install scripts and its prebuilt binaries load cleanly.
+    const REVIEWED_INSTALL_SCRIPT_PATHS = new Set([
+      "node_modules/koffi",
+      "node_modules/onnxruntime-node",
+    ]);
+    if (pkg.hasInstallScript && !REVIEWED_INSTALL_SCRIPT_PATHS.has(path))
       throw Error("Review the new dependency install hook: " + path);
   }
 }

@@ -9,6 +9,9 @@
     send: async () => ({}),
     voice: async () => ({ ok: false }),
     agent: async () => ({ ok: false }),
+    cursor: async () => ({ ok: false }),
+    cloud: async () => ({ ok: false }),
+    connectors: async () => ({ ok: false }),
     watch: () => {},
     transcript: () => {},
     winMinimize: () => {},
@@ -58,6 +61,49 @@
     paletteIdx: 0,
     onboardingOpen: false,
     onboardingStep: 0,
+    voiceId: {
+      enabled: false,
+      experimental: true,
+      enrolled: false,
+      guestMode: false,
+      threshold: 0.78,
+      needsReenroll: false,
+      backend: "acoustic-proxy-fallback",
+      modelPresent: false,
+      modelStatus: "fallback_no_model",
+      modelLicense: "MIT (pure-JS acoustic-proxy-fallback — no ONNX model downloaded)",
+      modelDownloading: false,
+      modelProgress: "",
+      prompts: null,
+    },
+    voiceIdPromptsOpen: false,
+    cursor: {
+      enabled: true,
+      speed: "normal",
+      size: "md",
+      theme: "dark",
+      trail: true,
+      label: true,
+      highContrast: false,
+      demoMode: false,
+      captureMode: "content_protection",
+      paused: false,
+    },
+    cloud: {
+      selectedProvider: "openrouter",
+      configured: {},
+      sentLogCount: 0,
+      requestsToday: 0,
+      dailyRequestCap: 100,
+      costTodayUsd: 0,
+      dailyCostCapUsd: 1.0,
+      lastSentText: "",
+    },
+    connectors: {
+      telegram: { enabled: false, paired: false, hasCredential: false, ignoredCount: 0 },
+      gmail: { enabled: false, readOnlyDraft: true, hasCredential: false },
+      calendar: { enabled: false, readOnly: true, hasCredential: false },
+    },
     backend: {},
   };
 
@@ -136,6 +182,32 @@
     if (d.kind === "voiceEvent" && d.voiceEvent === "voice:debug" && d.payload) {
       pushDebug(d.payload.stage, d.payload.msg, Object.entries(d.payload.meta || {}).map(([k, v]) => `${k}:${v}`).join(" "));
     }
+    if (d.kind === "voiceEvent" && d.voiceEvent === "voice:ignored") {
+      pushDebug(
+        "voice_id",
+        "ignored: not owner",
+        d.payload?.score != null ? `score:${Number(d.payload.score).toFixed(2)}` : "",
+      );
+    }
+    if (d.kind === "cloudSent" && d.payload) {
+      state.cloud.sentLogCount += 1;
+      state.cloud.lastSentText = `${d.payload.provider} (${d.payload.redactionCount || 0} redacted)`;
+      pushDebug("cloud", `sent to ${d.payload.provider}/${d.payload.model}`, `redacted:${d.payload.redactionCount || 0}`);
+    }
+    if (d.kind === "voiceEvent" && d.voiceEvent === "voice:model-progress" && d.payload) {
+      const p = d.payload;
+      state.voiceId.modelDownloading = !p.done && !p.cancelled && !p.error;
+      state.voiceId.modelProgress = p.error
+        ? `Error: ${p.error}`
+        : p.cancelled
+          ? "Download cancelled."
+          : p.done
+            ? `Model saved (${Math.round((p.bytes || 0) / 1024)} KB).`
+            : p.total
+              ? `Downloading… ${Math.round(((p.bytes || 0) / p.total) * 100)}%`
+              : `Downloading… ${Math.round((p.bytes || 0) / 1024)} KB`;
+      if (p.done) refreshVoiceId();
+    }
     if (d.kind === "voiceEvent" && d.voiceEvent === "voice:outcome" && d.payload?.spokenReply) {
       Toast(d.payload.spokenReply, "warn");
     }
@@ -171,6 +243,28 @@
     state.health = out;
     render();
     return out;
+  }
+
+  async function refreshVoiceId() {
+    try {
+      const st = await pilot.voice("voiceIdStatus");
+      if (st && typeof st === "object") {
+        state.voiceId = {
+          ...state.voiceId,
+          enabled: Boolean(st.enabled),
+          experimental: st.experimental !== false,
+          enrolled: Boolean(st.enrolled),
+          guestMode: Boolean(st.guestMode),
+          threshold: typeof st.threshold === "number" ? st.threshold : state.voiceId.threshold,
+          needsReenroll: Boolean(st.needsReenroll),
+          backend: typeof st.backend === "string" ? st.backend : state.voiceId.backend,
+          modelPresent: Boolean(st.modelPresent),
+          modelStatus: typeof st.modelStatus === "string" ? st.modelStatus : state.voiceId.modelStatus,
+          modelLicense: typeof st.modelLicense === "string" ? st.modelLicense : state.voiceId.modelLicense,
+        };
+        render();
+      }
+    } catch {}
   }
 
   /* ── Screens ───────────────────────────────────────────────────────────── */
@@ -670,6 +764,382 @@
           ]),
         ]),
       }),
+      el("div", { id: "voiceIdCard" }, [
+        Card({
+          title: "Voice ID (Owner filter)",
+          subtitle: `Filters out other voices locally. activeBackend: ${state.voiceId.backend} · status: ${state.voiceId.modelStatus}.`,
+          iconName: "mic",
+        badge: el("div", { class: "mj-row" }, [
+          state.voiceId.experimental ? Badge({ text: "Experimental", tone: "warn" }) : null,
+          Badge({
+            text: !state.voiceId.enabled
+              ? "Off"
+              : state.voiceId.guestMode
+                ? "Guest mode"
+                : state.voiceId.needsReenroll
+                  ? "Re-enroll needed"
+                  : state.voiceId.enrolled
+                    ? "Enrolled"
+                    : "Not enrolled",
+            tone: !state.voiceId.enabled
+              ? "neutral"
+              : state.voiceId.guestMode || state.voiceId.needsReenroll
+                ? "warn"
+                : state.voiceId.enrolled
+                  ? "ok"
+                  : "neutral",
+            dot: true,
+          }),
+        ]),
+        body: el("div", { class: "mj-stack" }, [
+          el("div", { class: "mj-set-row" }, [
+            el("div", { class: "mj-set-copy" }, [
+              el("b", { text: "Enable Voice ID" }),
+              el("small", { text: "Off by default until benchmarked on real owner recordings." }),
+            ]),
+            Toggle({
+              checked: state.voiceId.enabled,
+              label: "Enable Voice ID",
+              onChange: async (on) => {
+                state.voiceId.enabled = on;
+                await pilot.voice("voiceIdSetEnabled", { enabled: on }).catch(() => {});
+                Toast(on ? "Voice ID enabled (Experimental)." : "Voice ID turned off.");
+                render();
+              },
+            }),
+          ]),
+          el("hr", { class: "mj-sep" }),
+          el("div", { class: "mj-set-row" }, [
+            el("div", { class: "mj-set-copy" }, [
+              el("b", { text: "Match threshold" }),
+              el("small", { text: "Higher is stricter; 0.78 is balanced." }),
+            ]),
+            Segmented({
+              ariaLabel: "Voice ID threshold",
+              value: String(
+                [0.7, 0.78, 0.85].reduce((best, n) =>
+                  Math.abs(n - state.voiceId.threshold) < Math.abs(best - state.voiceId.threshold) ? n : best,
+                0.78).toFixed(2),
+              ),
+              options: [
+                { label: "0.70", value: "0.70" },
+                { label: "0.78", value: "0.78" },
+                { label: "0.85", value: "0.85" },
+              ],
+              onChange: async (v) => {
+                const threshold = Number(v);
+                state.voiceId.threshold = threshold;
+                await pilot.voice("voiceIdSetThreshold", { threshold }).catch(() => {});
+                Toast(`Voice ID threshold set to ${v}`);
+                render();
+              },
+            }),
+          ]),
+          el("hr", { class: "mj-sep" }),
+          el("div", { class: "mj-set-row" }, [
+            el("div", { class: "mj-set-copy" }, [
+              el("b", { text: "Guest mode (this session)" }),
+              el("small", { text: "Allows any voice until MJ closes. Never saved." }),
+            ]),
+            Toggle({
+              checked: state.voiceId.guestMode,
+              label: "Guest mode",
+              onChange: async (on) => {
+                state.voiceId.guestMode = on;
+                await pilot.voice("voiceIdSetGuestMode", { enabled: on }).catch(() => {});
+                Toast(on ? "Guest mode on for this session." : "Owner filter active.");
+                render();
+              },
+            }),
+          ]),
+          el("div", { class: "mj-row" }, [
+            Button({
+              label: "Learn my voice",
+              variant: "primary",
+              iconName: "mic",
+              onClick: async () => {
+                state.voiceIdPromptsOpen = !state.voiceIdPromptsOpen;
+                if (state.voiceIdPromptsOpen && !state.voiceId.prompts) {
+                  try {
+                    const res = await pilot.voice("voiceIdPrompts");
+                    if (res?.prompts) state.voiceId.prompts = res.prompts;
+                  } catch {}
+                }
+                render();
+              },
+            }),
+            Button({
+              label: "Forget my voice",
+              variant: "danger",
+              iconName: "trash",
+              onClick: async () => {
+                await pilot.voice("voiceIdForget").catch(() => {});
+                state.voiceId.enrolled = false;
+                state.voiceId.needsReenroll = false;
+                Toast("Voiceprint deleted.", "ok");
+                render();
+              },
+            }),
+          ]),
+          state.voiceIdPromptsOpen
+            ? (() => {
+              const prompts = state.voiceId.prompts || window.MJ_VOICE_ID_PROMPTS || { en: [], hi: [] };
+              return el("div", { class: "mj-card", style: "padding:10px 12px;background:var(--bg-well)" }, [
+                el("small", {
+                  class: "mj-muted",
+                  text: "Read 3 short sentences locally (EN or HI) to enroll your voice:",
+                }),
+                el("small", {
+                  style: "display:block;margin-top:4px",
+                  text: `EN: ${(prompts.en || []).join(" / ")}`,
+                }),
+                el("small", {
+                  style: "display:block;margin-top:4px",
+                  dir: "auto",
+                  text: `HI: ${(prompts.hi || []).join(" / ")}`,
+                }),
+              ]);
+            })()
+            : null,
+          el("p", {
+            class: "mj-muted",
+            style: "font-size:var(--fs-xs);margin-top:2px",
+            text: `Model license: ${state.voiceId.modelLicense}`,
+          }),
+          el("div", { class: "mj-row", style: "margin-top:4px;flex-wrap:wrap" }, [
+            Button({
+              label: state.voiceId.modelDownloading
+                ? "Downloading…"
+                : state.voiceId.modelPresent
+                  ? "Re-verify ONNX model"
+                  : "Download ONNX model",
+              variant: "secondary",
+              iconName: "download",
+              onClick: async () => {
+                if (state.voiceId.modelDownloading) return;
+                state.voiceId.modelDownloading = true;
+                state.voiceId.modelProgress = "Starting user-initiated ONNX download…";
+                render();
+                try {
+                  const res = await pilot.voice("voiceIdDownloadModel", {});
+                  if (res?.ok) {
+                    state.voiceId.modelDownloading = false;
+                    state.voiceId.modelProgress = `Saved (${Math.round((res.bytes || 0) / 1024)} KB). Voice ID stays OFF until enabled.`;
+                    await refreshVoiceId();
+                    Toast("ONNX model ready (Voice ID remains Experimental/Off).", "ok");
+                  } else {
+                    state.voiceId.modelDownloading = false;
+                    state.voiceId.modelProgress = res?.message || res?.error || "No verified model URL configured yet.";
+                    Toast(state.voiceId.modelProgress, "warn");
+                  }
+                } catch {
+                  state.voiceId.modelDownloading = false;
+                  state.voiceId.modelProgress = "Download unavailable.";
+                }
+                render();
+              },
+            }),
+            state.voiceId.modelDownloading
+              ? Button({
+                label: "Cancel",
+                variant: "danger",
+                onClick: async () => {
+                  await pilot.voice("voiceIdCancelDownload").catch(() => {});
+                  state.voiceId.modelDownloading = false;
+                  state.voiceId.modelProgress = "Download cancelled.";
+                  render();
+                },
+              })
+              : null,
+            state.voiceId.modelProgress
+              ? el("small", { class: "mj-muted", text: state.voiceId.modelProgress })
+              : null,
+          ]),
+          el("p", {
+            class: "mj-muted",
+            style: "font-size:var(--fs-xs);margin-top:2px",
+            text: "Optional model: WeSpeaker ResNet34-LM ONNX (code: Apache-2.0; VoxCeleb pretrained weights: CC BY 4.0 — attribution required; downloaded only on click — never automatic; SHA-256 checked when provided).",
+          }),
+          el("p", {
+            class: "mj-muted",
+            style: "font-size:var(--fs-xs);margin-top:4px",
+            text: "Convenience filter, not authentication. Irreversible actions still require spoken 'yes, confirm', and 'stop'/'ruko' always works from any voice.",
+          }),
+        ]),
+      }),
+      ]),
+      el("div", { id: "cursorCard" }, [Card({
+        title: "MJ Cursor",
+        subtitle: `Ghost pointer overlay · Capture exclusion: ${state.cursor.captureMode}`,
+        iconName: "sparkle",
+        badge: Badge({ text: state.cursor.enabled ? "On" : "Off", tone: state.cursor.enabled ? "ok" : "neutral", dot: true }),
+        actions: Button({
+          label: "Test cursor",
+          variant: "secondary",
+          onClick: async () => {
+            const res = await pilot.cursor("test");
+            Toast(res?.ok ? "MJ Cursor test move sent." : "Enable cursor first.", res?.ok ? "ok" : "warn");
+          },
+        }),
+        body: el("div", { class: "mj-stack" }, [
+          el("div", { class: "mj-set-row" }, [
+            el("div", { class: "mj-set-copy" }, [el("b", { text: "Enable MJ Cursor" }), el("small", { text: "Shows exact screen coordinates before clicking; click-through & excluded from capture." })]),
+            Toggle({
+              checked: state.cursor.enabled,
+              label: "Enable MJ Cursor",
+              onChange: async (on) => {
+                state.cursor.enabled = on;
+                await pilot.cursor("setEnabled", { enabled: on });
+                render();
+              },
+            }),
+          ]),
+          el("div", { class: "mj-set-row" }, [
+            el("div", { class: "mj-set-copy" }, [el("b", { text: "Cursor size" }), el("small", { text: "S / M / L pointer scale." })]),
+            Segmented({
+              ariaLabel: "Cursor size",
+              value: state.cursor.size,
+              options: [{ label: "S", value: "sm" }, { label: "M", value: "md" }, { label: "L", value: "lg" }],
+              onChange: async (v) => { state.cursor.size = v; await pilot.cursor("configure", { size: v }); render(); },
+            }),
+          ]),
+          el("div", { class: "mj-set-row" }, [
+            el("div", { class: "mj-set-copy" }, [el("b", { text: "Cursor speed" }), el("small", { text: "Glide duration for Bezier moves." })]),
+            Segmented({
+              ariaLabel: "Cursor speed",
+              value: state.cursor.speed,
+              options: [{ label: "Slow", value: "slow" }, { label: "Normal", value: "normal" }, { label: "Fast", value: "fast" }, { label: "Instant", value: "instant" }],
+              onChange: async (v) => { state.cursor.speed = v; await pilot.cursor("configure", { speed: v }); render(); },
+            }),
+          ]),
+          el("div", { class: "mj-set-row" }, [
+            el("div", { class: "mj-set-copy" }, [el("b", { text: "Trail, label & high contrast" }), el("small", { text: "Fade comet trail and EN/HI action chip." })]),
+            el("div", { class: "mj-row" }, [
+              Toggle({ checked: state.cursor.trail, label: "Trail", onChange: async (on) => { state.cursor.trail = on; await pilot.cursor("configure", { trail: on }); render(); } }),
+              Toggle({ checked: state.cursor.label, label: "Label", onChange: async (on) => { state.cursor.label = on; await pilot.cursor("configure", { label: on }); render(); } }),
+              Toggle({ checked: state.cursor.highContrast, label: "High contrast", onChange: async (on) => { state.cursor.highContrast = on; await pilot.cursor("configure", { highContrast: on }); render(); } }),
+            ]),
+          ]),
+          el("div", { class: "mj-set-row" }, [
+            el("div", { class: "mj-set-copy" }, [
+              el("b", { text: "Demo / recording mode" }),
+              el("small", {
+                text: state.cursor.demoMode
+                  ? "Warning: Capture exclusion is OFF so screen recorders can see the cursor. MJ hides it briefly (hide_fallback) during its own screenshots."
+                  : "Default OFF (capture exclusion ON). Enable only when recording a demo.",
+              }),
+            ]),
+            Toggle({
+              checked: Boolean(state.cursor.demoMode),
+              label: "Demo / recording mode",
+              onChange: async (on) => {
+                state.cursor.demoMode = on;
+                const res = await pilot.cursor("configure", { demoMode: on });
+                if (res?.captureMode) state.cursor.captureMode = res.captureMode;
+                Toast(
+                  on
+                    ? "Demo mode ON: cursor visible to recorders (uses hide_fallback for MJ screenshots)."
+                    : "Demo mode OFF: capture exclusion restored.",
+                  on ? "warn" : "ok",
+                );
+                render();
+              },
+            }),
+          ]),
+        ]),
+      })]),
+      (() => {
+        const keyInput = el("input", { class: "mj-input", type: "password", placeholder: "Paste API key (stored encrypted in safeStorage)…", "aria-label": "Cloud API key", style: "flex:1;min-width:0" });
+        const prov = state.cloud.selectedProvider;
+        const isSet = Boolean(state.cloud.configured[prov]);
+        return el("div", { id: "cloudCard" }, [Card({
+          title: "Cloud Brain (Optional)",
+          subtitle: `Secrets redacted before send · Today: ${state.cloud.requestsToday}/${state.cloud.dailyRequestCap} req · $${Number(state.cloud.costTodayUsd).toFixed(4)}/$${Number(state.cloud.dailyCostCapUsd).toFixed(2)}`,
+          iconName: "globe",
+          badge: Badge({ text: state.cloud.sentLogCount ? `Sent: ${state.cloud.sentLogCount}` : "No cloud calls", tone: state.cloud.sentLogCount ? "warn" : "ok", dot: true }),
+          body: el("div", { class: "mj-stack" }, [
+            el("div", { class: "mj-set-row" }, [
+              el("div", { class: "mj-set-copy" }, [el("b", { text: "Provider" }), el("small", { text: isSet ? "Key saved in OS safeStorage." : "No key saved — falls back to Ollama / rules." })]),
+              Segmented({
+                ariaLabel: "Cloud provider",
+                value: prov,
+                options: [
+                  { label: "NVIDIA", value: "nvidia" },
+                  { label: "OpenRouter", value: "openrouter" },
+                  { label: "Gemini", value: "gemini" },
+                  { label: "OpenAI", value: "openai" },
+                ],
+                onChange: (v) => { state.cloud.selectedProvider = v; render(); },
+              }),
+            ]),
+            el("div", { style: "display:flex;gap:8px;align-items:center" }, [
+              keyInput,
+              Button({
+                label: "Save key",
+                variant: "primary",
+                onClick: async () => {
+                  const k = keyInput.value.trim();
+                  if (!k) return Toast("Enter an API key first.", "warn");
+                  const res = await pilot.cloud("setKey", { provider: prov, key: k });
+                  if (res?.ok) { state.cloud.configured[prov] = true; keyInput.value = ""; Toast(`Saved ${prov} key securely.`, "ok"); render(); }
+                  else Toast(res?.error || "Could not save key.", "err");
+                },
+              }),
+              isSet ? Button({
+                label: "Delete",
+                variant: "danger",
+                onClick: async () => {
+                  await pilot.cloud("deleteKey", { provider: prov });
+                  state.cloud.configured[prov] = false;
+                  Toast(`Deleted ${prov} key.`, "ok");
+                  render();
+                },
+              }) : null,
+            ]),
+            el("div", { class: "mj-set-row" }, [
+              el("div", { class: "mj-set-copy" }, [el("b", { text: "Privacy mode" }), el("small", { text: "Local-only blocks all outbound HTTP calls." })]),
+              Segmented({
+                ariaLabel: "Cloud privacy mode",
+                value: state.privacyMode,
+                options: [
+                  { label: "Local-only", value: "local-only" },
+                  { label: "Ask first", value: "ask-before-cloud" },
+                  { label: "Cloud OK", value: "cloud-allowed" },
+                ],
+                onChange: async (v) => { state.privacyMode = v; await pilot.cloud("setPrivacyMode", { mode: v }); runAction("privacyMode", v); render(); },
+              }),
+            ]),
+          ]),
+        })]);
+      })(),
+      el("div", { id: "connectorsCard" }, [Card({
+        title: "Optional Connectors",
+        subtitle: "ALL OFF by default. Third-party text is always treated as untrusted DATA.",
+        iconName: "plug",
+        body: el("div", { class: "mj-stack" }, [
+          el("div", { class: "mj-between" }, [
+            el("div", { class: "mj-set-copy" }, [el("b", { text: "Telegram" }), el("small", { text: "Paired to one chat ID via one-time code; wrong chats ignored & logged." })]),
+            el("div", { class: "mj-row" }, [
+              Badge({ text: state.connectors.telegram.enabled ? "On" : "Off", tone: state.connectors.telegram.enabled ? "ok" : "neutral", dot: true }),
+              state.connectors.telegram.enabled ? Button({ label: "Disconnect", variant: "danger", onClick: async () => { await pilot.connectors("disconnect", { name: "telegram" }); state.connectors.telegram.enabled = false; render(); } }) : null,
+            ]),
+          ]),
+          el("div", { class: "mj-between" }, [
+            el("div", { class: "mj-set-copy" }, [el("b", { text: "Gmail (read & draft only)" }), el("small", { text: "Sending always shows the draft and requires spoken confirmation." })]),
+            el("div", { class: "mj-row" }, [
+              Badge({ text: state.connectors.gmail.enabled ? "On" : "Off", tone: state.connectors.gmail.enabled ? "ok" : "neutral", dot: true }),
+              state.connectors.gmail.enabled ? Button({ label: "Disconnect", variant: "danger", onClick: async () => { await pilot.connectors("disconnect", { name: "gmail" }); state.connectors.gmail.enabled = false; render(); } }) : null,
+            ]),
+          ]),
+          el("div", { class: "mj-between" }, [
+            el("div", { class: "mj-set-copy" }, [el("b", { text: "Calendar (read-only HTTPS iCal)" }), el("small", { text: "Morning brief & reminders; event text never triggers tools." })]),
+            el("div", { class: "mj-row" }, [
+              Badge({ text: state.connectors.calendar.enabled ? "On" : "Off", tone: state.connectors.calendar.enabled ? "ok" : "neutral", dot: true }),
+              state.connectors.calendar.enabled ? Button({ label: "Disconnect", variant: "danger", onClick: async () => { await pilot.connectors("disconnect", { name: "calendar" }); state.connectors.calendar.enabled = false; render(); } }) : null,
+            ]),
+          ]),
+        ]),
+      })]),
       Card({
         title: "Health check",
         subtitle: "Voice path, Local STT, and Safety monitor diagnostics.",
@@ -741,6 +1211,11 @@
         title: "About MJ",
         subtitle: "MJ v0.9.0-beta · The free, private voice agent for Windows. Works offline. Speaks English, Hindi and Hinglish.",
         iconName: "sparkle",
+        body: el("p", {
+          class: "mj-muted",
+          style: "font-size:var(--fs-xs)",
+          text: "Credits: Optional speaker-embedding runtime via onnxruntime-node (MIT) and WeSpeaker ResNet34-LM ONNX (wenet-e2e/wespeaker — code: Apache-2.0; VoxCeleb pretrained weights: CC BY 4.0, attribution required; downloaded only on explicit first use). See THIRD_PARTY_NOTICES.md for full license notices.",
+        }),
       }),
     ]);
   }
@@ -809,6 +1284,22 @@
       },
     ];
 
+    const lastOf = (stages) => state.voiceDebug.find((e) => stages.includes(e.stage));
+    const liveSummary = [
+      `VAD:${lastOf(["vad_start", "vad_end"])?.stage === "vad_start" ? "active" : "idle"}`,
+      `STT:${lastOf(["stt", "STT"])?.msg?.slice(0, 18) || "—"}`,
+      `lang:${state.language}`,
+      `conf:${Math.round((state.lastConfidence || 0) * 100)}%`,
+      `VoiceID:${!state.voiceId.enabled ? "off" : state.voiceId.guestMode ? "guest" : state.voiceId.enrolled ? "on" : "unset"}`,
+      `route:${lastOf(["fast_path", "safety_gate", "planner"])?.stage || "—"}`,
+      `ms:${(() => {
+        const m = String(lastOf(["fast_path", "safety_gate", "planner"])?.meta || "").match(/ms:([0-9.]+)/);
+        return m ? m[1] : "—";
+      })()}`,
+      `tool:${lastOf(["tool"])?.msg?.slice(0, 16) || "—"}`,
+      `res:${lastOf(["result", "outcome", "error"])?.stage || "—"}`,
+    ].join(" · ");
+
     return el("div", { class: "mj-page" }, [
       el("div", { class: "mj-page-head" }, [
         el("div", {}, [
@@ -820,6 +1311,24 @@
           Button({ label: "Re-check", variant: "primary", iconName: "refresh", onClick: refreshHealth }),
         ]),
       ]),
+      el("div", { class: "mj-card", style: "padding:10px 14px;margin-bottom:12px;font-family:var(--font-mono,monospace);font-size:var(--fs-xs);white-space:nowrap;overflow:hidden;text-overflow:ellipsis" }, [
+        el("span", { text: liveSummary }),
+      ]),
+      Card({
+        title: "Voice pipeline timeline",
+        subtitle: "Timestamped events across mic → VAD → STT → router → tool → result.",
+        iconName: "history",
+        body: state.voiceDebug.length
+          ? el("div", { class: "mj-dbg-list" }, state.voiceDebug.map((e) =>
+            el("div", { class: "mj-dbg-row" }, [
+              el("span", { class: "mj-dbg-time", text: e.time }),
+              el("span", { class: "mj-dbg-stage", text: e.stage }),
+              el("span", { class: "mj-dbg-msg", text: e.msg }),
+              el("span", { class: "mj-dbg-meta", text: e.meta }),
+            ]),
+          ))
+          : el("p", { class: "mj-muted", text: "No voice events recorded yet. Say \"Hey MJ\" or send a command." }),
+      }),
       Card({
         title: "System diagnostics",
         subtitle: "Plain-language health checks across audio, safety, models, and local storage.",
@@ -836,21 +1345,6 @@
             ]),
           ]),
         )),
-      }),
-      Card({
-        title: "Voice pipeline timeline",
-        subtitle: "Timestamped events across mic → VAD → STT → router → tool → result.",
-        iconName: "history",
-        body: state.voiceDebug.length
-          ? el("div", { class: "mj-dbg-list" }, state.voiceDebug.map((e) =>
-            el("div", { class: "mj-dbg-row" }, [
-              el("span", { class: "mj-dbg-time", text: e.time }),
-              el("span", { class: "mj-dbg-stage", text: e.stage }),
-              el("span", { class: "mj-dbg-msg", text: e.msg }),
-              el("span", { class: "mj-dbg-meta", text: e.meta }),
-            ]),
-          ))
-          : el("p", { class: "mj-muted", text: "No voice events recorded yet. Say \"Hey MJ\" or send a command." }),
       }),
     ]);
   }
@@ -915,7 +1409,7 @@
   /* ── 5-Step Onboarding Wizard ───────────────────────────────────────────── */
   const onboardingSteps = [
     { title: "Welcome to MJ", text: "Your private, offline-first voice agent for Windows. Speaks English, Hindi, and Hinglish.", icon: "sparkle" },
-    { title: "Check your microphone", text: "Pick your preferred mic and verify audio levels locally — no audio is uploaded.", icon: "mic" },
+    { title: "Check your microphone", text: "Pick your preferred mic and verify audio levels locally — no audio is uploaded. Optionally enable Voice ID (Owner filter) in Settings to ignore other voices.", icon: "mic" },
     { title: "Safety & permissions", text: "Smooth mode asks \"yes, confirm\" before paying, deleting, sending, or shutting down.", icon: "shield" },
     { title: "Choose your AI model", text: "Run completely offline with Ollama, or connect Gemini / OpenAI / OpenRouter later.", icon: "cpu" },
     { title: "Try your first command", text: "Say \"Hey MJ, Notepad kholo\" or press Ctrl+K anytime to jump anywhere.", icon: "play" },
@@ -963,6 +1457,7 @@
     state.tab = id;
     render();
     if ((id === "settings" || id === "debug") && !state.health) refreshHealth();
+    if (id === "settings") refreshVoiceId();
     if (id === "tasks") refreshUsage();
   }
 
@@ -1025,6 +1520,7 @@
         el("span", { class: "mj-stat-item" }, [el("i", { class: `mj-stat-dot${state.orbState === "listening" ? " is-ok" : ""}` }), el("span", { text: state.micStatus })]),
         el("span", { class: "mj-stat-item", text: state.modelName }),
         el("span", { class: "mj-stat-push" }),
+        el("span", { class: "mj-stat-item", text: state.cloud.sentLogCount ? `Cloud sent: ${state.cloud.sentLogCount}` : "Cloud: 0 sent" }),
         el("span", { class: "mj-stat-item", text: `Privacy: ${state.privacyMode}` }),
         el("span", { class: "mj-stat-item", text: `Mode: ${state.actMode.toUpperCase()}` }),
       ]),
@@ -1055,6 +1551,30 @@
     showOnboarding: (step = 0) => showOnboarding(step),
     setOnboardingStep: (step) => showOnboarding(step),
     setOrbState: (s) => { state.orbState = s; render(); },
+    showVoiceId: () => {
+      setTab("settings");
+      setTimeout(() => {
+        document.getElementById("voiceIdCard")?.scrollIntoView({ behavior: "instant", block: "center" });
+      }, 30);
+    },
+    showCursor: () => {
+      setTab("settings");
+      setTimeout(() => {
+        document.getElementById("cursorCard")?.scrollIntoView({ behavior: "instant", block: "center" });
+      }, 30);
+    },
+    showCloud: () => {
+      setTab("settings");
+      setTimeout(() => {
+        document.getElementById("cloudCard")?.scrollIntoView({ behavior: "instant", block: "center" });
+      }, 30);
+    },
+    showConnectors: () => {
+      setTab("settings");
+      setTimeout(() => {
+        document.getElementById("connectorsCard")?.scrollIntoView({ behavior: "instant", block: "center" });
+      }, 30);
+    },
   };
 
   render();

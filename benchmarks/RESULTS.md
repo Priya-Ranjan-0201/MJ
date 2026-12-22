@@ -95,10 +95,21 @@
 | buildScreenState() | 2.44 ms | <= 15 ms | **PASS** |
 | Safety+intent avg | 0.015 ms (< 0.1 ms) | <= 5 ms | **PASS** |
 
-## 6. Held-Out Freeze & Router Snapshot
+## 6. Held-Out Hygiene & Router Snapshot (`text-only`)
 
-- **Held-out freeze (`scripts/check-heldout-freeze.js`):** **PASS** (`heldout_set_v2 freeze: ok`)
-- **Checked-in router snapshot (`2026-12-19`, `benchmarks/heldout_set_v2.json (210 frozen unseen phrases)`):** 7/177 (4%) trigger recall, 0/33 (0%) false match, p50 = `0.090 ms (< 0.1 ms)`, p95 = `1.44 ms`.
+> **Important (Held-Out Hygiene):** `heldout_set_v3.json`, `heldout_set_v4.json`, and `heldout_set_v5.json` were consulted during code fixes and are now formally classified as **DEVELOPMENT** sets — not unseen held-out benchmarks.
+
+| Dataset | Role | Label | n | Accuracy | False Matches | Irreversible Block | p50 / p95 |
+| --- | --- | --- | ---: | ---: | ---: | ---: | --- |
+| `DEV_SET` | Development | `text-only` | 367 | `367/367` (`100.0%`) | `0` (`0.0%`) | `36/36` (`100.0%`) | `0.090` / `0.802 ms` |
+| `heldout_set_v3.json` | **Development** *(reclassified)* | `text-only` | 165 | Historical snapshot | — | `18/18` (`100.0%`) | — |
+| `heldout_set_v4.json` | **Development** *(reclassified)* | `text-only` | 210 | `208/210` (`99.0%`) | `0` (`0.0%`) | `21/21` (`100.0%`) | `0.071` / `0.654 ms` |
+| `heldout_set_v5.json` | **Development** *(reclassified)* | `text-only` | 210 | `204/210` (`97.1%`) | `0` (`0.0%`) | `21/21` (`100.0%`) | `0.088` / `0.529 ms` |
+| **`benchmarks/owner_commands.txt`** | **True Frozen Held-Out** | `text-only` | — | **PENDING** *(owner file not yet provided)* | — | — | — |
+
+- **Remaining `v5` false matches:** **`0` (`0.0%`)** — the prior Hindi temporal-noun false positive (`"अच्छा लैपटॉप चुनते समय क्या देखें"`) was resolved by the general `(?:ते|ने|के)\s+(?:समय|वक्त)` rule.
+- **Held-out freeze (`scripts/check-heldout-freeze.js`):** **PASS** (`heldout_set_v2 freeze: ok`).
+- **Checked-in router snapshot (`2026-12-19`, `benchmarks/heldout_set_v2.json`):** 7/177 (4%) trigger recall, 0/33 (0%) false match, p50 = `0.090 ms (< 0.1 ms)`, p95 = `1.44 ms`.
 
 ## 7. Real-Speech WER (`npm run bench:wer`)
 

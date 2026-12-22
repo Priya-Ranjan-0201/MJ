@@ -528,6 +528,92 @@ async function executeWithVerification(options = {}) {
   };
 }
 
+const FORGET_CHOICE_RE =
+  /\b(?:forget\s+(?:that|it|my\s+choice|choice)|clear\s+choice|reset\s+choice|bhool\s+jao|bhul\s+jao|yaad\s+mat\s+rakho|choice\s+hatao)\b|(?:भूल\s*जाओ|याद\s*मत\s*रखो|पसंद\s*हटाओ)/iu;
+
+function isForgetChoiceCommand(text) {
+  return FORGET_CHOICE_RE.test(String(text ?? ""));
+}
+
+/**
+ * Per-app, per-element disambiguation choice memory.
+ * Keys are normalized `${app}::${elementName}` so choices never leak across apps.
+ */
+function createChoiceMemory() {
+  const map = new Map();
+  let lastKey = null;
+  const makeKey = (appName, elementName) =>
+    `${cleanQuery(appName || "default")}::${cleanQuery(elementName || "")}`;
+
+  return {
+    get(appName, elementName) {
+      const k = makeKey(appName, elementName);
+      return map.has(k) ? map.get(k) : null;
+    },
+    remember(appName, elementName, choiceIndexOrId) {
+      const k = makeKey(appName, elementName);
+      map.set(k, choiceIndexOrId);
+      lastKey = k;
+      return k;
+    },
+    forget(appName, elementName) {
+      const k = makeKey(appName, elementName);
+      const existed = map.delete(k);
+      if (lastKey === k) lastKey = null;
+      return existed;
+    },
+    forgetLast() {
+      if (!lastKey) return false;
+      const existed = map.delete(lastKey);
+      lastKey = null;
+      return existed;
+    },
+    clear() {
+      map.clear();
+      lastKey = null;
+    },
+    size() {
+      return map.size;
+    },
+  };
+}
+
+/**
+ * Resolve ambiguous duplicate UI controls using remembered user choice when present;
+ * otherwise emit ONE short "Which one?" prompt plus highlightRects for the cursor overlay.
+ */
+function resolveAmbiguityWithMemory({ appName, query, candidates = [], memory = null }) {
+  const list = Array.isArray(candidates) ? candidates : [];
+  if (list.length === 0) return { status: "not_found", selected: null, highlightRects: [] };
+  if (list.length === 1) return { status: "matched", selected: list[0], source: "unique", highlightRects: [list[0].rect].filter(Boolean) };
+
+  if (memory) {
+    const remembered = memory.get(appName, query);
+    if (remembered !== null && remembered !== undefined) {
+      const hit =
+        typeof remembered === "number"
+          ? list[remembered]
+          : list.find((c) => c.id === remembered || c.automationId === remembered);
+      if (hit) {
+        return {
+          status: "matched",
+          selected: hit,
+          source: "choice_memory",
+          highlightRects: [hit.rect].filter(Boolean),
+        };
+      }
+    }
+  }
+
+  return {
+    status: "disambiguate",
+    selected: null,
+    prompt: `Which one? I found ${list.length} matches for "${query}".`,
+    candidates: list.map((c, idx) => ({ index: idx, label: c.name || c.label || query, rect: c.rect || null })),
+    highlightRects: list.map((c) => c.rect).filter(Boolean),
+  };
+}
+
 module.exports = {
   DEFAULT_MAX_RETRIES,
   DEFAULT_DISAMBIGUATE_MARGIN,
@@ -547,4 +633,7 @@ module.exports = {
   typeTextOrPaste,
   executePointerAction,
   executeWithVerification,
+  isForgetChoiceCommand,
+  createChoiceMemory,
+  resolveAmbiguityWithMemory,
 };
