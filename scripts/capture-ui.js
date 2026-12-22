@@ -277,6 +277,21 @@ async function runInsideElectron(opts) {
           true,
         );
         saved.push(await capturePagePng(mainWin, path.join(opts.outDir, "settings-voice-id.png"), 700));
+        await mainWin.webContents.executeJavaScript(
+          `window.__mjUI.showCursor ? window.__mjUI.showCursor() : document.getElementById("cursorCard")?.scrollIntoView({ behavior: "instant", block: "center" }); 0`,
+          true,
+        );
+        saved.push(await capturePagePng(mainWin, path.join(opts.outDir, "settings-cursor.png"), 650));
+        await mainWin.webContents.executeJavaScript(
+          `window.__mjUI.showCloud ? window.__mjUI.showCloud() : document.getElementById("cloudCard")?.scrollIntoView({ behavior: "instant", block: "center" }); 0`,
+          true,
+        );
+        saved.push(await capturePagePng(mainWin, path.join(opts.outDir, "settings-cloud.png"), 650));
+        await mainWin.webContents.executeJavaScript(
+          `window.__mjUI.showConnectors ? window.__mjUI.showConnectors() : document.getElementById("connectorsCard")?.scrollIntoView({ behavior: "instant", block: "center" }); 0`,
+          true,
+        );
+        saved.push(await capturePagePng(mainWin, path.join(opts.outDir, "settings-connectors.png"), 650));
 
         // Voice Debug showing a real fast-path hit triggered via existing send IPC
         await mainWin.webContents.executeJavaScript(

@@ -314,7 +314,173 @@ function start(adapter) {
   let voiceBridge = null;
   let agentBridge = null;
   let agentValidChannels = null;
+  let cursorCtrl = null;
+  let cursorWin = null;
+  let cursorEnabled = true;
+  let cursorContentProtectionOk = true;
+  let cloudBrain = null;
+  const cloudSentLog = [];
+  let connectorsHost = null;
   let stoppingFromHalt = false;
+
+  const VALID_CLOUD_PROVIDERS = new Set(["nvidia", "openrouter", "gemini", "openai"]);
+  const VALID_PRIVACY_MODES = new Set(["local-only", "ask-before-cloud", "cloud-allowed"]);
+  const VALID_CURSOR_SPEEDS = new Set(["slow", "normal", "fast", "instant"]);
+  const VALID_CURSOR_SIZES = new Set(["sm", "md", "lg"]);
+  const VALID_CONNECTOR_NAMES = new Set(["telegram", "gmail", "calendar"]);
+
+  function ensureCursorWin() {
+    if (cursorWin && !cursorWin.isDestroyed()) return cursorWin;
+    const { screen } = require("electron");
+    const primary = screen.getPrimaryDisplay();
+    const b = primary.bounds || { x: 0, y: 0, width: 1280, height: 720 };
+    cursorWin = new BrowserWindow({
+      x: b.x,
+      y: b.y,
+      width: b.width,
+      height: b.height,
+      frame: false,
+      transparent: true,
+      alwaysOnTop: true,
+      skipTaskbar: true,
+      focusable: false,
+      resizable: false,
+      movable: false,
+      hasShadow: false,
+      show: false,
+      webPreferences: {
+        sandbox: true,
+        contextIsolation: true,
+        nodeIntegration: false,
+      },
+    });
+    cursorWin.removeMenu();
+    cursorWin.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
+    cursorWin.webContents.on("will-navigate", (ev) => ev.preventDefault());
+    cursorWin.setIgnoreMouseEvents(true, { forward: true });
+    cursorWin.setAlwaysOnTop(true, "screen-saver");
+    try {
+      if (typeof cursorWin.setContentProtection === "function") {
+        cursorWin.setContentProtection(true);
+        cursorContentProtectionOk = true;
+      } else {
+        cursorContentProtectionOk = false;
+      }
+    } catch {
+      cursorContentProtectionOk = false;
+    }
+    cursorWin.loadFile(path.join(__dirname, "ui", "cursor-overlay.html"));
+    cursorWin.on("closed", () => { cursorWin = null; });
+    return cursorWin;
+  }
+
+  function pushCursorPayload(payload) {
+    if (!cursorWin || cursorWin.isDestroyed()) return;
+    if (payload.visible && !cursorWin.isVisible()) cursorWin.showInactive();
+    if (!payload.visible && cursorWin.isVisible() && payload.type === "destroy") cursorWin.hide();
+    cursorWin.webContents.executeJavaScript(
+      `window.__mjCursorOverlay && window.__mjCursorOverlay.applyPayload(${JSON.stringify(payload)}); 0`,
+      true,
+    ).catch(() => {});
+  }
+
+  function getCursorCtrl() {
+    if (!cursorCtrl) {
+      const { createCursorController } = require("./controls/mj-cursor");
+      cursorCtrl = createCursorController({
+        send: pushCursorPayload,
+        speed: "normal",
+        size: "md",
+        theme: "dark",
+        trail: true,
+        label: true,
+        highContrast: false,
+        followRealPointer: false,
+        contentProtectionSupported: cursorContentProtectionOk,
+      });
+    }
+    return cursorCtrl;
+  }
+
+  function cloudKeysPath() {
+    return path.join(app.getPath("userData"), "cloud-keys.enc");
+  }
+  function loadCloudKeysMap() {
+    try {
+      const p = cloudKeysPath();
+      if (!fs.existsSync(p)) return {};
+      if (!safeStorage?.isEncryptionAvailable?.()) return {};
+      const raw = safeStorage.decryptString(fs.readFileSync(p));
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === "object" ? parsed : {};
+    } catch {
+      return {};
+    }
+  }
+  function saveCloudKeysMap(map) {
+    if (!safeStorage?.isEncryptionAvailable?.()) {
+      throw new Error("OS safeStorage encryption is unavailable; refusing to store API key in plain text.");
+    }
+    const enc = safeStorage.encryptString(JSON.stringify(map));
+    const p = cloudKeysPath();
+    fs.mkdirSync(path.dirname(p), { recursive: true });
+    fs.writeFileSync(p, enc, { mode: 0o600 });
+  }
+
+  function getCloudBrain() {
+    if (!cloudBrain) {
+      const { createCloudBrain } = require("./router/cloud-brain");
+      const { redact } = require("./agent/redaction");
+      cloudBrain = createCloudBrain({
+        getApiKey: async (providerId) => loadCloudKeysMap()[providerId] || null,
+        redactFn: (txt) => redact(txt, { redactEmail: false, redactPhone: false }),
+        privacyMode: "ask-before-cloud",
+      });
+    }
+    return cloudBrain;
+  }
+
+  function connectorsStorePath() {
+    return path.join(app.getPath("userData"), "connectors-creds.json");
+  }
+  function createPersistentCredStore() {
+    const file = connectorsStorePath();
+    const readAll = () => {
+      try {
+        if (!fs.existsSync(file)) return {};
+        const parsed = JSON.parse(fs.readFileSync(file, "utf8"));
+        return parsed && typeof parsed === "object" ? parsed : {};
+      } catch {
+        return {};
+      }
+    };
+    const writeAll = (obj) => {
+      fs.mkdirSync(path.dirname(file), { recursive: true });
+      fs.writeFileSync(file, JSON.stringify(obj, null, 2), { mode: 0o600 });
+    };
+    return {
+      get: (k) => { const d = readAll(); return Object.prototype.hasOwnProperty.call(d, k) ? d[k] : null; },
+      set: (k, v) => { const d = readAll(); d[k] = String(v); writeAll(d); },
+      delete: (k) => { const d = readAll(); delete d[k]; writeAll(d); },
+      has: (k) => Object.prototype.hasOwnProperty.call(readAll(), k),
+    };
+  }
+
+  function getConnectors() {
+    if (!connectorsHost) {
+      const { createConnectors } = require("./agent/connectors");
+      connectorsHost = createConnectors({
+        safeStorage: safeStorage?.isEncryptionAvailable?.() ? safeStorage : null,
+        store: createPersistentCredStore(),
+        onLog: (entry) => {
+          if (!w.isDestroyed()) {
+            w.webContents.send("MJ:event", { ...state(), kind: "connectorEvent", payload: entry });
+          }
+        },
+      });
+    }
+    return connectorsHost;
+  }
   let voiceIdDownloadAbort = null;
   let orbWin = null;
   const ORB_VALID_STATES = new Set([
@@ -698,6 +864,224 @@ function start(adapter) {
     if (op === "getHealth") return ab.getHealth();
     if (op === "listTools") return ab.listTools();
     return { ok: false, error: "unsupported_channel" };
+  });
+  ipcMain.handle("MJ:cursor", async (e, op, data) => {
+    if (!isTrustedSender(e) || typeof op !== "string") return { ok: false, error: "forbidden" };
+    const ctrl = getCursorCtrl();
+    if (op === "getStatus") {
+      return { ok: true, enabled: cursorEnabled, ...ctrl.getSnapshot(), capturePolicy: ctrl.getCapturePolicy() };
+    }
+    if (op === "setEnabled") {
+      if (typeof data?.enabled !== "boolean") return { ok: false, error: "invalid_enabled" };
+      cursorEnabled = data.enabled;
+      if (!cursorEnabled) ctrl.setState("idle", { visible: false });
+      return { ok: true, enabled: cursorEnabled, ...ctrl.getSnapshot() };
+    }
+    if (op === "configure") {
+      const patch = {};
+      if (data?.speed !== undefined) {
+        if (!VALID_CURSOR_SPEEDS.has(data.speed)) return { ok: false, error: "invalid_speed" };
+        patch.speed = data.speed;
+      }
+      if (data?.size !== undefined) {
+        if (!VALID_CURSOR_SIZES.has(data.size)) return { ok: false, error: "invalid_size" };
+        patch.size = data.size;
+      }
+      if (data?.theme !== undefined) {
+        if (data.theme !== "dark" && data.theme !== "light") return { ok: false, error: "invalid_theme" };
+        patch.theme = data.theme;
+      }
+      if (data?.trail !== undefined) {
+        if (typeof data.trail !== "boolean") return { ok: false, error: "invalid_trail" };
+        patch.trail = data.trail;
+      }
+      if (data?.label !== undefined) {
+        if (typeof data.label !== "boolean") return { ok: false, error: "invalid_label" };
+        patch.label = data.label;
+      }
+      if (data?.highContrast !== undefined) {
+        if (typeof data.highContrast !== "boolean") return { ok: false, error: "invalid_high_contrast" };
+        patch.highContrast = data.highContrast;
+      }
+      return { ok: true, ...ctrl.configure(patch) };
+    }
+    if (op === "setState") {
+      const { CURSOR_STATES } = require("./controls/mj-cursor");
+      if (!CURSOR_STATES.includes(data?.state)) return { ok: false, error: "invalid_cursor_state" };
+      const text = typeof data?.text === "string" ? data.text.slice(0, 80) : undefined;
+      return { ok: true, ...ctrl.setState(data.state, { text, visible: data?.visible }) };
+    }
+    if (op === "moveTo") {
+      if (!Number.isFinite(Number(data?.x)) || !Number.isFinite(Number(data?.y))) {
+        return { ok: false, error: "invalid_coords" };
+      }
+      if (cursorEnabled) ensureCursorWin();
+      const { screen } = require("electron");
+      const display = screen.getPrimaryDisplay();
+      return {
+        ok: true,
+        ...ctrl.moveTo(
+          { x: Number(data.x), y: Number(data.y), space: data.space === "physical" ? "physical" : "dip" },
+          display,
+          { text: typeof data.text === "string" ? data.text.slice(0, 80) : undefined, state: data.state },
+        ),
+      };
+    }
+    if (op === "test") {
+      if (!cursorEnabled) return { ok: false, error: "cursor_disabled" };
+      ensureCursorWin();
+      const { screen } = require("electron");
+      const d = screen.getPrimaryDisplay();
+      const cx = d.bounds.x + Math.round(d.bounds.width * 0.5);
+      const cy = d.bounds.y + Math.round(d.bounds.height * 0.45);
+      const mv = ctrl.moveTo({ x: cx, y: cy }, d, { state: "clicking", text: "Test click" });
+      return { ok: true, ...mv };
+    }
+    if (op === "handleHumanInput") {
+      return { ok: true, ...ctrl.handleHumanInput(data || {}) };
+    }
+    if (op === "resume") return { ok: true, ...ctrl.resume() };
+    if (op === "prepareForCapture") return { ok: true, ...ctrl.prepareForCapture() };
+    if (op === "restoreAfterCapture") return { ok: true, ...ctrl.restoreAfterCapture() };
+    return { ok: false, error: "unknown_cursor_op" };
+  });
+  ipcMain.handle("MJ:cloud", async (e, op, data) => {
+    if (!isTrustedSender(e) || typeof op !== "string") return { ok: false, error: "forbidden" };
+    const cb = getCloudBrain();
+    if (op === "getStatus") {
+      const keys = loadCloudKeysMap();
+      const providers = cb.getProviders();
+      const configured = {};
+      for (const id of Object.keys(providers)) configured[id] = Boolean(keys[id]);
+      return {
+        ok: true,
+        usage: cb.getUsage(),
+        providers,
+        configured,
+        sentLogCount: cloudSentLog.length,
+        recentSent: cloudSentLog.slice(0, 10),
+      };
+    }
+    if (op === "setPrivacyMode") {
+      if (!VALID_PRIVACY_MODES.has(data?.mode)) return { ok: false, error: "invalid_privacy_mode" };
+      return { ok: true, privacyMode: cb.setPrivacyMode(data.mode) };
+    }
+    if (op === "setModels") {
+      if (!VALID_CLOUD_PROVIDERS.has(data?.provider) || !Array.isArray(data?.models)) {
+        return { ok: false, error: "invalid_models" };
+      }
+      const clean = data.models.filter((m) => typeof m === "string" && m.trim()).slice(0, 10);
+      return { ok: cb.setModels(data.provider, clean), models: clean };
+    }
+    if (op === "setKey") {
+      if (!VALID_CLOUD_PROVIDERS.has(data?.provider) || typeof data?.key !== "string" || !data.key.trim() || data.key.length > 500) {
+        return { ok: false, error: "invalid_key" };
+      }
+      try {
+        const map = loadCloudKeysMap();
+        map[data.provider] = data.key.trim();
+        saveCloudKeysMap(map);
+        return { ok: true, provider: data.provider, configured: true };
+      } catch (err) {
+        return { ok: false, error: err?.message || "safestorage_unavailable" };
+      }
+    }
+    if (op === "deleteKey") {
+      if (!VALID_CLOUD_PROVIDERS.has(data?.provider)) return { ok: false, error: "invalid_provider" };
+      try {
+        const map = loadCloudKeysMap();
+        delete map[data.provider];
+        saveCloudKeysMap(map);
+        return { ok: true, provider: data.provider, configured: false };
+      } catch (err) {
+        return { ok: false, error: err?.message || "delete_failed" };
+      }
+    }
+    if (op === "advise") {
+      const os = require("node:os");
+      return { ok: true, ...cb.adviseLocalVsCloud({ ramGb: Math.round(os.totalmem() / 1024 ** 3), vramGb: Number(data?.vramGb || 6), task: String(data?.task || "general").slice(0, 40) }) };
+    }
+    if (op === "resetUsage") {
+      cb.resetDailyUsage();
+      return { ok: true, usage: cb.getUsage() };
+    }
+    if (op === "getSentLog") {
+      return { ok: true, entries: cloudSentLog.slice(0, 50) };
+    }
+    if (op === "complete") {
+      if (typeof data?.prompt !== "string" || !data.prompt.trim() || data.prompt.length > 8000) {
+        return { ok: false, error: "invalid_prompt" };
+      }
+      const res = await cb.complete({
+        prompt: data.prompt,
+        system: typeof data.system === "string" ? data.system.slice(0, 2000) : "",
+        allowCloudVision: data.allowCloudVision === true,
+        hasScreenshot: data.hasScreenshot === true,
+        hasAudio: data.hasAudio === true,
+        approvedForCloud: data.approvedForCloud === true,
+      });
+      if (res && res.ok && res.provider !== "ollama" && res.provider !== "rules") {
+        cloudSentLog.unshift({
+          at: new Date().toISOString(),
+          provider: res.provider,
+          model: res.model,
+          redactionCount: res.redactionCount || 0,
+        });
+        if (cloudSentLog.length > 100) cloudSentLog.pop();
+        if (!w.isDestroyed()) {
+          w.webContents.send("MJ:event", {
+            ...state(),
+            kind: "cloudSent",
+            payload: { provider: res.provider, model: res.model, redactionCount: res.redactionCount || 0 },
+          });
+        }
+      }
+      return res;
+    }
+    return { ok: false, error: "unknown_cloud_op" };
+  });
+  ipcMain.handle("MJ:connectors", async (e, op, data) => {
+    if (!isTrustedSender(e) || typeof op !== "string") return { ok: false, error: "forbidden" };
+    const ch = getConnectors();
+    if (op === "getStatus") return { ok: true, ...ch.getStatus() };
+    if (op === "enableTelegram") {
+      if (typeof data?.token !== "string" || !data.token.trim() || typeof data?.pairingCode !== "string" || !data.pairingCode.trim()) {
+        return { ok: false, error: "invalid_telegram_config" };
+      }
+      return ch.enableTelegram({ token: data.token.trim(), pairingCode: data.pairingCode.trim() });
+    }
+    if (op === "enableGmail") {
+      if (typeof data?.credential !== "string" || !data.credential.trim()) {
+        return { ok: false, error: "invalid_gmail_config" };
+      }
+      return ch.enableGmail({ credential: data.credential.trim() });
+    }
+    if (op === "enableCalendar") {
+      if (typeof data?.icalUrl !== "string" || !data.icalUrl.trim()) {
+        return { ok: false, error: "invalid_calendar_url" };
+      }
+      try {
+        return ch.enableCalendar({ icalUrl: data.icalUrl.trim() });
+      } catch (err) {
+        return { ok: false, error: err?.message || "https_required" };
+      }
+    }
+    if (op === "disconnect") {
+      if (!VALID_CONNECTOR_NAMES.has(data?.name)) return { ok: false, error: "invalid_connector" };
+      return ch.disconnect(data.name);
+    }
+    if (op === "morningBrief") {
+      const events = Array.isArray(data?.events) ? data.events.slice(0, 50) : [];
+      return ch.morningBrief(events);
+    }
+    if (op === "draftOrSendGmail") {
+      return ch.draftOrSendGmail({
+        to: String(data?.to || "").slice(0, 200),
+        subject: String(data?.subject || "").slice(0, 200),
+        body: String(data?.body || "").slice(0, 5000),
+      });
+    }
+    return { ok: false, error: "unknown_connector_op" };
   });
   let generation = 0,
     lab,
@@ -1253,9 +1637,13 @@ function start(adapter) {
     clearTimeout(pulseIdleTimer);
     if (pulse && !pulse.isDestroyed()) pulse.destroy();
     if (orbWin && !orbWin.isDestroyed()) orbWin.destroy();
+    if (cursorWin && !cursorWin.isDestroyed()) cursorWin.destroy();
     if (voiceBridge) voiceBridge.stopLoop("window_closed");
     ipcMain.removeHandler("MJ:voice");
     ipcMain.removeHandler("MJ:agent");
+    ipcMain.removeHandler("MJ:cursor");
+    ipcMain.removeHandler("MJ:cloud");
+    ipcMain.removeHandler("MJ:connectors");
     ipcMain.removeHandler("MJ:winMinimize");
     ipcMain.removeHandler("MJ:winMaximize");
     ipcMain.removeHandler("MJ:winClose");

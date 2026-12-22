@@ -9,6 +9,9 @@
     send: async () => ({}),
     voice: async () => ({ ok: false }),
     agent: async () => ({ ok: false }),
+    cursor: async () => ({ ok: false }),
+    cloud: async () => ({ ok: false }),
+    connectors: async () => ({ ok: false }),
     watch: () => {},
     transcript: () => {},
     winMinimize: () => {},
@@ -74,6 +77,32 @@
       prompts: null,
     },
     voiceIdPromptsOpen: false,
+    cursor: {
+      enabled: true,
+      speed: "normal",
+      size: "md",
+      theme: "dark",
+      trail: true,
+      label: true,
+      highContrast: false,
+      captureMode: "content_protection",
+      paused: false,
+    },
+    cloud: {
+      selectedProvider: "openrouter",
+      configured: {},
+      sentLogCount: 0,
+      requestsToday: 0,
+      dailyRequestCap: 100,
+      costTodayUsd: 0,
+      dailyCostCapUsd: 1.0,
+      lastSentText: "",
+    },
+    connectors: {
+      telegram: { enabled: false, paired: false, hasCredential: false, ignoredCount: 0 },
+      gmail: { enabled: false, readOnlyDraft: true, hasCredential: false },
+      calendar: { enabled: false, readOnly: true, hasCredential: false },
+    },
     backend: {},
   };
 
@@ -158,6 +187,11 @@
         "ignored: not owner",
         d.payload?.score != null ? `score:${Number(d.payload.score).toFixed(2)}` : "",
       );
+    }
+    if (d.kind === "cloudSent" && d.payload) {
+      state.cloud.sentLogCount += 1;
+      state.cloud.lastSentText = `${d.payload.provider} (${d.payload.redactionCount || 0} redacted)`;
+      pushDebug("cloud", `sent to ${d.payload.provider}/${d.payload.model}`, `redacted:${d.payload.redactionCount || 0}`);
     }
     if (d.kind === "voiceEvent" && d.voiceEvent === "voice:model-progress" && d.payload) {
       const p = d.payload;
@@ -933,6 +967,152 @@
         ]),
       }),
       ]),
+      el("div", { id: "cursorCard" }, [Card({
+        title: "MJ Cursor",
+        subtitle: `Ghost pointer overlay · Capture exclusion: ${state.cursor.captureMode}`,
+        iconName: "sparkle",
+        badge: Badge({ text: state.cursor.enabled ? "On" : "Off", tone: state.cursor.enabled ? "ok" : "neutral", dot: true }),
+        actions: Button({
+          label: "Test cursor",
+          variant: "secondary",
+          onClick: async () => {
+            const res = await pilot.cursor("test");
+            Toast(res?.ok ? "MJ Cursor test move sent." : "Enable cursor first.", res?.ok ? "ok" : "warn");
+          },
+        }),
+        body: el("div", { class: "mj-stack" }, [
+          el("div", { class: "mj-set-row" }, [
+            el("div", { class: "mj-set-copy" }, [el("b", { text: "Enable MJ Cursor" }), el("small", { text: "Shows exact screen coordinates before clicking; click-through & excluded from capture." })]),
+            Toggle({
+              checked: state.cursor.enabled,
+              label: "Enable MJ Cursor",
+              onChange: async (on) => {
+                state.cursor.enabled = on;
+                await pilot.cursor("setEnabled", { enabled: on });
+                render();
+              },
+            }),
+          ]),
+          el("div", { class: "mj-set-row" }, [
+            el("div", { class: "mj-set-copy" }, [el("b", { text: "Cursor size" }), el("small", { text: "S / M / L pointer scale." })]),
+            Segmented({
+              ariaLabel: "Cursor size",
+              value: state.cursor.size,
+              options: [{ label: "S", value: "sm" }, { label: "M", value: "md" }, { label: "L", value: "lg" }],
+              onChange: async (v) => { state.cursor.size = v; await pilot.cursor("configure", { size: v }); render(); },
+            }),
+          ]),
+          el("div", { class: "mj-set-row" }, [
+            el("div", { class: "mj-set-copy" }, [el("b", { text: "Cursor speed" }), el("small", { text: "Glide duration for Bezier moves." })]),
+            Segmented({
+              ariaLabel: "Cursor speed",
+              value: state.cursor.speed,
+              options: [{ label: "Slow", value: "slow" }, { label: "Normal", value: "normal" }, { label: "Fast", value: "fast" }, { label: "Instant", value: "instant" }],
+              onChange: async (v) => { state.cursor.speed = v; await pilot.cursor("configure", { speed: v }); render(); },
+            }),
+          ]),
+          el("div", { class: "mj-set-row" }, [
+            el("div", { class: "mj-set-copy" }, [el("b", { text: "Trail, label & high contrast" }), el("small", { text: "Fade comet trail and EN/HI action chip." })]),
+            el("div", { class: "mj-row" }, [
+              Toggle({ checked: state.cursor.trail, label: "Trail", onChange: async (on) => { state.cursor.trail = on; await pilot.cursor("configure", { trail: on }); render(); } }),
+              Toggle({ checked: state.cursor.label, label: "Label", onChange: async (on) => { state.cursor.label = on; await pilot.cursor("configure", { label: on }); render(); } }),
+              Toggle({ checked: state.cursor.highContrast, label: "High contrast", onChange: async (on) => { state.cursor.highContrast = on; await pilot.cursor("configure", { highContrast: on }); render(); } }),
+            ]),
+          ]),
+        ]),
+      })]),
+      (() => {
+        const keyInput = el("input", { class: "mj-input", type: "password", placeholder: "Paste API key (stored encrypted in safeStorage)…", "aria-label": "Cloud API key", style: "flex:1;min-width:0" });
+        const prov = state.cloud.selectedProvider;
+        const isSet = Boolean(state.cloud.configured[prov]);
+        return el("div", { id: "cloudCard" }, [Card({
+          title: "Cloud Brain (Optional)",
+          subtitle: `Secrets redacted before send · Today: ${state.cloud.requestsToday}/${state.cloud.dailyRequestCap} req · $${Number(state.cloud.costTodayUsd).toFixed(4)}/$${Number(state.cloud.dailyCostCapUsd).toFixed(2)}`,
+          iconName: "globe",
+          badge: Badge({ text: state.cloud.sentLogCount ? `Sent: ${state.cloud.sentLogCount}` : "No cloud calls", tone: state.cloud.sentLogCount ? "warn" : "ok", dot: true }),
+          body: el("div", { class: "mj-stack" }, [
+            el("div", { class: "mj-set-row" }, [
+              el("div", { class: "mj-set-copy" }, [el("b", { text: "Provider" }), el("small", { text: isSet ? "Key saved in OS safeStorage." : "No key saved — falls back to Ollama / rules." })]),
+              Segmented({
+                ariaLabel: "Cloud provider",
+                value: prov,
+                options: [
+                  { label: "NVIDIA", value: "nvidia" },
+                  { label: "OpenRouter", value: "openrouter" },
+                  { label: "Gemini", value: "gemini" },
+                  { label: "OpenAI", value: "openai" },
+                ],
+                onChange: (v) => { state.cloud.selectedProvider = v; render(); },
+              }),
+            ]),
+            el("div", { style: "display:flex;gap:8px;align-items:center" }, [
+              keyInput,
+              Button({
+                label: "Save key",
+                variant: "primary",
+                onClick: async () => {
+                  const k = keyInput.value.trim();
+                  if (!k) return Toast("Enter an API key first.", "warn");
+                  const res = await pilot.cloud("setKey", { provider: prov, key: k });
+                  if (res?.ok) { state.cloud.configured[prov] = true; keyInput.value = ""; Toast(`Saved ${prov} key securely.`, "ok"); render(); }
+                  else Toast(res?.error || "Could not save key.", "err");
+                },
+              }),
+              isSet ? Button({
+                label: "Delete",
+                variant: "danger",
+                onClick: async () => {
+                  await pilot.cloud("deleteKey", { provider: prov });
+                  state.cloud.configured[prov] = false;
+                  Toast(`Deleted ${prov} key.`, "ok");
+                  render();
+                },
+              }) : null,
+            ]),
+            el("div", { class: "mj-set-row" }, [
+              el("div", { class: "mj-set-copy" }, [el("b", { text: "Privacy mode" }), el("small", { text: "Local-only blocks all outbound HTTP calls." })]),
+              Segmented({
+                ariaLabel: "Cloud privacy mode",
+                value: state.privacyMode,
+                options: [
+                  { label: "Local-only", value: "local-only" },
+                  { label: "Ask first", value: "ask-before-cloud" },
+                  { label: "Cloud OK", value: "cloud-allowed" },
+                ],
+                onChange: async (v) => { state.privacyMode = v; await pilot.cloud("setPrivacyMode", { mode: v }); runAction("privacyMode", v); render(); },
+              }),
+            ]),
+          ]),
+        })]);
+      })(),
+      el("div", { id: "connectorsCard" }, [Card({
+        title: "Optional Connectors",
+        subtitle: "ALL OFF by default. Third-party text is always treated as untrusted DATA.",
+        iconName: "plug",
+        body: el("div", { class: "mj-stack" }, [
+          el("div", { class: "mj-between" }, [
+            el("div", { class: "mj-set-copy" }, [el("b", { text: "Telegram" }), el("small", { text: "Paired to one chat ID via one-time code; wrong chats ignored & logged." })]),
+            el("div", { class: "mj-row" }, [
+              Badge({ text: state.connectors.telegram.enabled ? "On" : "Off", tone: state.connectors.telegram.enabled ? "ok" : "neutral", dot: true }),
+              state.connectors.telegram.enabled ? Button({ label: "Disconnect", variant: "danger", onClick: async () => { await pilot.connectors("disconnect", { name: "telegram" }); state.connectors.telegram.enabled = false; render(); } }) : null,
+            ]),
+          ]),
+          el("div", { class: "mj-between" }, [
+            el("div", { class: "mj-set-copy" }, [el("b", { text: "Gmail (read & draft only)" }), el("small", { text: "Sending always shows the draft and requires spoken confirmation." })]),
+            el("div", { class: "mj-row" }, [
+              Badge({ text: state.connectors.gmail.enabled ? "On" : "Off", tone: state.connectors.gmail.enabled ? "ok" : "neutral", dot: true }),
+              state.connectors.gmail.enabled ? Button({ label: "Disconnect", variant: "danger", onClick: async () => { await pilot.connectors("disconnect", { name: "gmail" }); state.connectors.gmail.enabled = false; render(); } }) : null,
+            ]),
+          ]),
+          el("div", { class: "mj-between" }, [
+            el("div", { class: "mj-set-copy" }, [el("b", { text: "Calendar (read-only HTTPS iCal)" }), el("small", { text: "Morning brief & reminders; event text never triggers tools." })]),
+            el("div", { class: "mj-row" }, [
+              Badge({ text: state.connectors.calendar.enabled ? "On" : "Off", tone: state.connectors.calendar.enabled ? "ok" : "neutral", dot: true }),
+              state.connectors.calendar.enabled ? Button({ label: "Disconnect", variant: "danger", onClick: async () => { await pilot.connectors("disconnect", { name: "calendar" }); state.connectors.calendar.enabled = false; render(); } }) : null,
+            ]),
+          ]),
+        ]),
+      })]),
       Card({
         title: "Health check",
         subtitle: "Voice path, Local STT, and Safety monitor diagnostics.",
@@ -1313,6 +1493,7 @@
         el("span", { class: "mj-stat-item" }, [el("i", { class: `mj-stat-dot${state.orbState === "listening" ? " is-ok" : ""}` }), el("span", { text: state.micStatus })]),
         el("span", { class: "mj-stat-item", text: state.modelName }),
         el("span", { class: "mj-stat-push" }),
+        el("span", { class: "mj-stat-item", text: state.cloud.sentLogCount ? `Cloud sent: ${state.cloud.sentLogCount}` : "Cloud: 0 sent" }),
         el("span", { class: "mj-stat-item", text: `Privacy: ${state.privacyMode}` }),
         el("span", { class: "mj-stat-item", text: `Mode: ${state.actMode.toUpperCase()}` }),
       ]),
@@ -1347,6 +1528,24 @@
       setTab("settings");
       setTimeout(() => {
         document.getElementById("voiceIdCard")?.scrollIntoView({ behavior: "instant", block: "center" });
+      }, 30);
+    },
+    showCursor: () => {
+      setTab("settings");
+      setTimeout(() => {
+        document.getElementById("cursorCard")?.scrollIntoView({ behavior: "instant", block: "center" });
+      }, 30);
+    },
+    showCloud: () => {
+      setTab("settings");
+      setTimeout(() => {
+        document.getElementById("cloudCard")?.scrollIntoView({ behavior: "instant", block: "center" });
+      }, 30);
+    },
+    showConnectors: () => {
+      setTab("settings");
+      setTimeout(() => {
+        document.getElementById("connectorsCard")?.scrollIntoView({ behavior: "instant", block: "center" });
       }, 30);
     },
   };
