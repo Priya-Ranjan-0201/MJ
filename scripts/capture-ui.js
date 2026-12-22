@@ -58,6 +58,11 @@ async function capturePagePng(win, outPath, settleMs = 600) {
     "Promise.race([new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))), new Promise((r) => setTimeout(r, 250))])",
     true,
   ).catch(() => {});
+  // Flush Electron/Windows compositor backbuffer (capturePage can return the previous frame otherwise).
+  if (typeof win.webContents.invalidate === "function") win.webContents.invalidate();
+  await win.webContents.capturePage().catch(() => {});
+  await wait(120);
+  if (typeof win.webContents.invalidate === "function") win.webContents.invalidate();
   let img;
   try {
     img = await win.webContents.capturePage();
@@ -200,26 +205,51 @@ async function runInsideElectron(opts) {
         true,
       );
       if (opts.phase === "after" || opts.phase === "installed") {
+        // Capture-only helper: disable fade transitions on mainWin so views are never caught mid-fade.
         await mainWin.webContents.executeJavaScript(
-          `window.__mjUI.setTheme && window.__mjUI.setTheme("light"); window.__mjUI.setTab("home"); 0`,
+          `(() => {
+            if (!document.getElementById("mjCaptureNoFade")) {
+              const st = document.createElement("style");
+              st.id = "mjCaptureNoFade";
+              st.textContent = "*, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }";
+              document.head.appendChild(st);
+            }
+            window.__mjUI.closePalette && window.__mjUI.closePalette();
+            document.getElementById("onboardingWizard")?.remove();
+            document.querySelectorAll(".mj-sheet-backdrop, .mj-dialog-backdrop, .mj-palette-backdrop").forEach((n) => n.remove());
+            window.__mjUI.setTheme && window.__mjUI.setTheme("light");
+            window.__mjUI.setTab && window.__mjUI.setTab("home");
+            return 0;
+          })()`,
           true,
         );
-        saved.push(await capturePagePng(mainWin, path.join(opts.outDir, "home-light.png"), 450));
+        saved.push(await capturePagePng(mainWin, path.join(opts.outDir, "home-light.png"), 900));
+
         await mainWin.webContents.executeJavaScript(
-          `window.__mjUI.setTheme && window.__mjUI.setTheme("dark"); window.__mjUI.setLanguage && window.__mjUI.setLanguage("hi"); window.__mjUI.setTab("home"); 0`,
+          `(() => {
+            document.getElementById("onboardingWizard")?.remove();
+            document.querySelectorAll(".mj-sheet-backdrop, .mj-dialog-backdrop").forEach((n) => n.remove());
+            window.__mjUI.setTheme && window.__mjUI.setTheme("dark");
+            window.__mjUI.setLanguage && window.__mjUI.setLanguage("hi");
+            window.__mjUI.setTab && window.__mjUI.setTab("home");
+            return 0;
+          })()`,
           true,
         );
-        saved.push(await capturePagePng(mainWin, path.join(opts.outDir, "home-hi.png"), 450));
+        saved.push(await capturePagePng(mainWin, path.join(opts.outDir, "home-hi.png"), 650));
+
         await mainWin.webContents.executeJavaScript(
           `window.__mjUI.setLanguage && window.__mjUI.setLanguage("hinglish"); window.__mjUI.showOnboarding && window.__mjUI.showOnboarding(); 0`,
           true,
         );
-        saved.push(await capturePagePng(mainWin, path.join(opts.outDir, "onboarding.png"), 450));
+        saved.push(await capturePagePng(mainWin, path.join(opts.outDir, "onboarding.png"), 650));
 
-        // Settings scrolled to Voice ID (Owner filter) card
+        // Dismiss onboarding completely before capturing Settings (Voice ID) and Voice Debug (fast path).
         await mainWin.webContents.executeJavaScript(
           `(() => {
             window.__mjUI.closeOnboarding && window.__mjUI.closeOnboarding();
+            document.getElementById("onboardingWizard")?.remove();
+            document.querySelectorAll(".mj-sheet-backdrop, .mj-dialog-backdrop, .mj-palette-backdrop").forEach((n) => n.remove());
             window.__mjUI.setLanguage && window.__mjUI.setLanguage("en");
             window.__mjUI.setTheme && window.__mjUI.setTheme("dark");
             window.__mjUI.setTab && window.__mjUI.setTab("settings");
@@ -227,15 +257,16 @@ async function runInsideElectron(opts) {
           })()`,
           true,
         );
-        await wait(350);
+        await wait(700);
         await mainWin.webContents.executeJavaScript(
           `(() => {
+            document.getElementById("onboardingWizard")?.remove();
+            document.querySelectorAll(".mj-sheet-backdrop, .mj-dialog-backdrop").forEach((n) => n.remove());
             if (window.__mjUI && typeof window.__mjUI.showVoiceId === "function") {
               window.__mjUI.showVoiceId();
               return true;
             }
-            const nodes = Array.from(document.querySelectorAll("h2, h3, h4, .mj-card"));
-            const card = nodes.find((el) => /Voice ID/i.test(el.textContent || ""));
+            const card = document.getElementById("voiceIdCard") || Array.from(document.querySelectorAll("h2, h3, h4, .mj-card")).find((el) => /Voice ID/i.test(el.textContent || ""));
             if (card) {
               const target = card.closest(".mj-card") || card;
               target.scrollIntoView({ behavior: "instant", block: "center" });
@@ -245,11 +276,13 @@ async function runInsideElectron(opts) {
           })()`,
           true,
         );
-        saved.push(await capturePagePng(mainWin, path.join(opts.outDir, "settings-voice-id.png"), 450));
+        saved.push(await capturePagePng(mainWin, path.join(opts.outDir, "settings-voice-id.png"), 700));
 
         // Voice Debug showing a real fast-path hit triggered via existing send IPC
         await mainWin.webContents.executeJavaScript(
           `(() => {
+            document.getElementById("onboardingWizard")?.remove();
+            document.querySelectorAll(".mj-sheet-backdrop, .mj-dialog-backdrop").forEach((n) => n.remove());
             window.__mjUI.setTab && window.__mjUI.setTab("debug");
             try {
               window.pilot?.send?.("send", "what time is it");
@@ -258,7 +291,7 @@ async function runInsideElectron(opts) {
           })()`,
           true,
         );
-        saved.push(await capturePagePng(mainWin, path.join(opts.outDir, "debug-fast-path.png"), 650));
+        saved.push(await capturePagePng(mainWin, path.join(opts.outDir, "debug-fast-path.png"), 900));
       }
     }
 
