@@ -1,5 +1,12 @@
 # Changelog — MJ
 
+## `0.9.1-beta` — 2026-12-23
+### Fixed & Clarified
+- **Clean release tagging:** The remote `v0.9.0-beta` tag pointed at an older commit (`1716474f`). `v0.9.1-beta` is tagged directly on the clean `main` merge commit containing all overhaul fixes, with installers built straight from that commit.
+- **Voice & STT:** PyAV-free `wave` + `numpy` PCM loader, ordered CUDA 12 discovery (`mj_bundled → cuda_path → system_path → ollama_convenience → cpu_fallback`), RTX 3050 `small / cuda / float16` default (`195.5 ms` avg infer, `4/4 = 100%` synthetic EN).
+- **Cursor & Safety:** Demo / recording mode toggle (`hide_fallback`), `WDA_EXCLUDEFROMCAPTURE` proof (`7541 → 0` px), File Explorer duplicate choice memory (*asks once, then remembers* + `"forget that"`), 3 redaction corpora (`100.00%` P/R, written by this project), `64/64` red-team isolation (`60/64` scanner), WeSpeaker `Apache-2.0` code / `CC BY 4.0` VoxCeleb weights notices.
+- **Docs & Hygiene:** Added `scripts/check-readme-sync.js`, honest **Known limits** in both READMEs, `docs/good-first-issues.md`, and `docs/launch/LAUNCH_DRAFTS.md`.
+
 ## `0.9.0-beta` — 2026-12-21
 ### Changed
 - **Honest beta positioning & versioning:** Re-versioned from `2.0.0` to `0.9.0-beta` to reflect real platform status (Windows 11 active target; Windows 10, macOS, and Linux marked **untested**). Installer artifacts use `MJ-${version}-...` (`MJ-0.9.0-beta-win-x64-Setup.exe`, `MJ-0.9.0-beta-win-x64.zip`).
