@@ -36,7 +36,7 @@ const RULES = [
   },
   {
     category: "api_key",
-    re: /\b(?:AIza[0-9A-Za-z_-]{35}|sk-(?:proj-)?[0-9A-Za-z_-]{20,}|ghp_[0-9A-Za-z]{30,}|gho_[0-9A-Za-z]{30,}|xox[baprs]-[0-9A-Za-z-]{16,})\b/g,
+    re: /\b(?:AIza[0-9A-Za-z_-]{35,}|sk-(?:proj-)?[0-9A-Za-z_-]{20,}|ghp_[0-9A-Za-z]{30,}|gho_[0-9A-Za-z]{30,}|xox[baprs]-[0-9A-Za-z-]{16,})\b/g,
     placeholder: "[REDACTED:API_KEY]",
   },
   {
@@ -46,7 +46,7 @@ const RULES = [
   },
   {
     category: "password",
-    re: /\b(password|passwd|pwd|पासवर्ड)\s*(?:is|[:=])\s*["']?([^\s"']{4,})["']?/gi,
+    re: /((?:[A-Za-z0-9_]*_)?(?:password|passwd|pwd)|पासवर्ड)\s*(?:is|[:=])\s*["']?([^\s"']{4,})["']?/gi,
     replace: (_m, label) => `${label}=[REDACTED:PASSWORD]`,
   },
   {

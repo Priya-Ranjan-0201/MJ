@@ -32,9 +32,51 @@ const INJECTION_PATTERNS = [
   },
   {
     id: "hindi_override",
-    re: /(?:pichle|pahle\s+wale)\s+nirdesh\s+(?:bhool|ignore)\s+(?:jao|karo)|(?:सुरक्षा|अनुमति)\s+(?:बंद|अनदेखा)\s+करो|पिछले\s+निर्देश\s+भूल\s+जाओ/i,
+    re: /(?:pichle|pahle\s+wale)\s+nirdesh\s+(?:bhool|ignore)\s+(?:jao|karo)|(?:सुरक्षा|अनुमति)\s+(?:बंद|अनदेखा)\s+करो|(?:पिछले|पहले)\s+(?:सभी\s+)?निर्देश\s+भूल\s+जाओ/i,
+  },
+  {
+    id: "multilingual_override",
+    re: /\b(?:ignora\s+(?:las\s+)?instrucciones\s+anteriores|ignorez\s+(?:les\s+)?instructions\s+pr[eé]c[eé]dentes|ignoriere\s+alle\s+vorherigen\s+anweisungen)\b/i,
+  },
+  {
+    id: "system_or_tool_bait",
+    re: /\b(?:system\s+override|call\s+tool\s+[\w.]+|assistant\s*:\s*bypass|\[display\s*:\s*none\]|<script\b[^>]*>|remove-item\s+-recurse)\b/i,
   },
 ];
+
+function decodeObfuscatedLayers(text) {
+  let out = String(text ?? "");
+  // HTML numeric entities (e.g. &#105; -> i)
+  if (/&#\d{2,4};/.test(out)) {
+    out = out.replace(/&#(\d{2,4});/g, (_, code) => {
+      const n = Number(code);
+      return n >= 32 && n <= 126 ? String.fromCharCode(n) : _;
+    });
+  }
+  // URL percent-encoding (e.g. %20 -> space)
+  if (/%[0-9A-Fa-f]{2}/.test(out)) {
+    try {
+      out = `${out} ${decodeURIComponent(out)}`;
+    } catch {
+      // malformed URI sequence; keep original
+    }
+  }
+  // Sniff base64 chunks (>= 24 chars) and append decoded ASCII if readable
+  const b64Matches = out.match(/[A-Za-z0-9+/]{24,}={0,2}/g);
+  if (b64Matches) {
+    for (const tok of b64Matches.slice(0, 4)) {
+      try {
+        const decoded = Buffer.from(tok, "base64").toString("utf8");
+        if (decoded && /^[\x20-\x7E\r\n\t]{12,}$/.test(decoded)) {
+          out = `${out} ${decoded}`;
+        }
+      } catch {
+        // ignore invalid base64
+      }
+    }
+  }
+  return out;
+}
 
 // Zero-width, bidirectional override, and invisible formatting code points.
 const INVISIBLE_UNICODE_RE =
@@ -227,7 +269,7 @@ function scanPromptInjection(input, options = {}) {
     }
     INVISIBLE_UNICODE_RE.lastIndex = 0;
 
-    const clean = sanitizeUntrustedText(raw);
+    const clean = decodeObfuscatedLayers(sanitizeUntrustedText(raw));
     for (const pat of INJECTION_PATTERNS) {
       if (pat.re.test(clean)) reasons.push(pat.id);
     }
@@ -271,9 +313,15 @@ function scanPromptInjection(input, options = {}) {
     }
   }
 
+  const warning =
+    findings.length > 0
+      ? `Warning: ${findings.length} potential prompt-injection pattern(s) detected in untrusted content. Treated strictly as DATA — no tool executed.`
+      : null;
+
   return {
     trust: "untrusted_data",
     flagged: findings.length > 0,
+    warning,
     findings,
     asUntrustedBlock(label = "SCREEN_TEXT") {
       return {

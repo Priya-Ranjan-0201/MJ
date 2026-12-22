@@ -85,6 +85,7 @@
       trail: true,
       label: true,
       highContrast: false,
+      demoMode: false,
       captureMode: "content_protection",
       paused: false,
     },
@@ -1018,6 +1019,32 @@
               Toggle({ checked: state.cursor.label, label: "Label", onChange: async (on) => { state.cursor.label = on; await pilot.cursor("configure", { label: on }); render(); } }),
               Toggle({ checked: state.cursor.highContrast, label: "High contrast", onChange: async (on) => { state.cursor.highContrast = on; await pilot.cursor("configure", { highContrast: on }); render(); } }),
             ]),
+          ]),
+          el("div", { class: "mj-set-row" }, [
+            el("div", { class: "mj-set-copy" }, [
+              el("b", { text: "Demo / recording mode" }),
+              el("small", {
+                text: state.cursor.demoMode
+                  ? "Warning: Capture exclusion is OFF so screen recorders can see the cursor. MJ hides it briefly (hide_fallback) during its own screenshots."
+                  : "Default OFF (capture exclusion ON). Enable only when recording a demo.",
+              }),
+            ]),
+            Toggle({
+              checked: Boolean(state.cursor.demoMode),
+              label: "Demo / recording mode",
+              onChange: async (on) => {
+                state.cursor.demoMode = on;
+                const res = await pilot.cursor("configure", { demoMode: on });
+                if (res?.captureMode) state.cursor.captureMode = res.captureMode;
+                Toast(
+                  on
+                    ? "Demo mode ON: cursor visible to recorders (uses hide_fallback for MJ screenshots)."
+                    : "Demo mode OFF: capture exclusion restored.",
+                  on ? "warn" : "ok",
+                );
+                render();
+              },
+            }),
           ]),
         ]),
       })]),

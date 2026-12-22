@@ -361,8 +361,9 @@ function start(adapter) {
     cursorWin.setAlwaysOnTop(true, "screen-saver");
     try {
       if (typeof cursorWin.setContentProtection === "function") {
-        cursorWin.setContentProtection(true);
-        cursorContentProtectionOk = true;
+        const protect = getCursorCtrl().getCapturePolicy().setContentProtection;
+        cursorWin.setContentProtection(protect);
+        cursorContentProtectionOk = protect;
       } else {
         cursorContentProtectionOk = false;
       }
@@ -376,8 +377,22 @@ function start(adapter) {
 
   function pushCursorPayload(payload) {
     if (!cursorWin || cursorWin.isDestroyed()) return;
-    if (payload.visible && !cursorWin.isVisible()) cursorWin.showInactive();
-    if (!payload.visible && cursorWin.isVisible() && payload.type === "destroy") cursorWin.hide();
+    if (payload.type === "config" && typeof cursorWin.setContentProtection === "function") {
+      try {
+        cursorWin.setContentProtection(payload.captureMode === "content_protection");
+      } catch {
+        cursorContentProtectionOk = false;
+      }
+    }
+    if (payload.type === "capture_hide" && cursorWin.isVisible()) {
+      cursorWin.hide();
+    } else if (payload.type === "capture_restore" && payload.visible && !cursorWin.isVisible()) {
+      cursorWin.showInactive();
+    } else if (payload.visible && !cursorWin.isVisible()) {
+      cursorWin.showInactive();
+    } else if (!payload.visible && cursorWin.isVisible() && payload.type === "destroy") {
+      cursorWin.hide();
+    }
     cursorWin.webContents.executeJavaScript(
       `window.__mjCursorOverlay && window.__mjCursorOverlay.applyPayload(${JSON.stringify(payload)}); 0`,
       true,
@@ -902,6 +917,10 @@ function start(adapter) {
       if (data?.highContrast !== undefined) {
         if (typeof data.highContrast !== "boolean") return { ok: false, error: "invalid_high_contrast" };
         patch.highContrast = data.highContrast;
+      }
+      if (data?.demoMode !== undefined) {
+        if (typeof data.demoMode !== "boolean") return { ok: false, error: "invalid_demo_mode" };
+        patch.demoMode = data.demoMode;
       }
       return { ok: true, ...ctrl.configure(patch) };
     }

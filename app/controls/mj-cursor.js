@@ -136,8 +136,9 @@ function createCursorController(options = {}) {
 
   const requestedExclusion = options.excludeCapture === "hide_fallback" ? "hide_fallback" : "content_protection";
   const contentProtectionSupported = options.contentProtectionSupported !== false;
-  const captureMode =
-    requestedExclusion === "content_protection" && contentProtectionSupported
+  let demoMode = Boolean(options.demoMode);
+  const getCaptureMode = () =>
+    !demoMode && requestedExclusion === "content_protection" && contentProtectionSupported
       ? "content_protection"
       : "hide_fallback";
 
@@ -167,7 +168,8 @@ function createCursorController(options = {}) {
       label,
       highContrast,
       followRealPointer,
-      captureMode,
+      demoMode,
+      captureMode: getCaptureMode(),
       text,
       targetRect,
       ...extra,
@@ -229,19 +231,22 @@ function createCursorController(options = {}) {
     if (typeof patch.trail === "boolean") trail = patch.trail;
     if (typeof patch.label === "boolean") label = patch.label;
     if (typeof patch.highContrast === "boolean") highContrast = patch.highContrast;
+    if (typeof patch.demoMode === "boolean") demoMode = patch.demoMode;
     return emit("config");
   }
 
   function getCapturePolicy() {
+    const mode = getCaptureMode();
     return {
-      mode: captureMode,
-      setContentProtection: captureMode === "content_protection",
-      mustHideBeforeCapture: captureMode === "hide_fallback",
+      mode,
+      demoMode,
+      setContentProtection: mode === "content_protection",
+      mustHideBeforeCapture: mode === "hide_fallback",
     };
   }
 
   function prepareForCapture() {
-    if (captureMode === "hide_fallback") {
+    if (getCaptureMode() === "hide_fallback") {
       hiddenForCapture = true;
       emit("capture_hide");
     }
@@ -271,7 +276,8 @@ function createCursorController(options = {}) {
       label,
       highContrast,
       followRealPointer,
-      captureMode,
+      demoMode,
+      captureMode: getCaptureMode(),
       humanOverrideCount,
       text,
       targetRect,

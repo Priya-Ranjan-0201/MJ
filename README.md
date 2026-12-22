@@ -194,6 +194,8 @@ All numbers below are freshly measured on **Windows 11 (`10.0.26300`, x64), AMD 
 | Real-app UIA click test — **Settings** | `10/10 (100.0%)` | — | **PASS** |
 | Click **harness** — local Chromium test page (`1×`–`2×`) | `48/48 (100.0%)` *(harness number)* | `<= 1 px` hit | **PASS** |
 | Action-route latency (50 EN/HI/Hinglish samples) | p50 `0.058 ms (< 0.1 ms)` · p95 `0.96 ms` | — | **Measured** |
+| Fast-path dev sets (`v3`/`v4`/`v5`, reclassified as **DEVELOPMENT**) | `v4` `207/210 (98.6%)` · `v5` `203/210 (96.7%)` · `1` FP (`text-only`) | — | **DEV** *(not unseen)* |
+| Owner frozen held-out (`benchmarks/owner_commands.txt`) | *Awaiting owner file* | — | **PENDING** |
 | Real-speech `speech-end → action-start` p95 (`npm run bench:wer`) | *Pending* | `< 1500 ms` | **PENDING** (awaiting 30 owner clips) |
 
 > **Voice pipeline default:** New modular `voiceBridge` pipeline is the default; legacy Windows PowerShell scripts (`wake.ps1` / `speak.ps1` / `dictate.ps1`) stay behind an explicit **Voice → Use legacy PowerShell voice fallback** toggle (off by default). Includes a **What I heard** panel with live transcript, confidence, language, and one-tap **That was wrong** custom-vocabulary correction.
