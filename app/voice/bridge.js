@@ -106,6 +106,7 @@ function createVoiceBridge({
   continuousWindowMs = 8000,
   autoSpeakOutcomes = false,
   maxDebugTrace = 120,
+  voiceId = null,
 } = {}) {
   const adapter = deviceAdapter || createDeviceAdapter();
   const meter = new LevelMeter();
@@ -443,7 +444,7 @@ function createVoiceBridge({
       durationMs: meta.durationMs ?? null,
     });
 
-    // Instant kill-phrase check before any command execution.
+    // Instant kill-phrase check before any command execution or Voice ID gate.
     const killCheck = loop.handleTranscript(transcript);
     if (killCheck.killed) {
       running = false;
@@ -456,6 +457,43 @@ function createVoiceBridge({
         transcript,
         stopReport: killCheck.stopReport,
       };
+    }
+
+    // Optional Voice ID owner filter (default OFF; never blocks kill phrases above).
+    if (voiceId && typeof voiceId.verify === "function") {
+      const vidStatus = typeof voiceId.getStatus === "function" ? voiceId.getStatus() : null;
+      const shouldVerify = vidStatus
+        ? Boolean(vidStatus.enabled !== false && vidStatus.enrolled && !vidStatus.guestMode)
+        : true;
+      if (shouldVerify) {
+        const vRes = await voiceId.verify(audio, {
+          micDeviceId: meta.micDeviceId ?? null,
+          transcript: transcript?.text ?? "",
+        });
+        if (vRes && vRes.allowed === false) {
+          const score = typeof vRes.score === "number" ? vRes.score : null;
+          recordTrace("voice_id", "ignored: not owner", {
+            reason: vRes.reason || "ignored: not owner",
+            score,
+          });
+          emit("voice:ignored", {
+            reason: vRes.reason || "ignored: not owner",
+            score,
+            at: Date.now(),
+          });
+          if (running && loop.getState() !== "listening") {
+            loop.bargeIn({ reason: "voice_id_ignored" });
+          } else if (!running && loop.getState() !== "idle") {
+            loop.finishTurn("voice_id_ignored");
+          }
+          return {
+            ok: false,
+            ignored: true,
+            reason: "ignored: not owner",
+            score,
+          };
+        }
+      }
     }
 
     const clarification =
@@ -652,6 +690,69 @@ function createVoiceBridge({
     return activeTts.stop(reason);
   }
 
+  function getVoiceIdStatus() {
+    if (!voiceId || typeof voiceId.getStatus !== "function") {
+      return {
+        available: false,
+        enabled: false,
+        experimental: true,
+        enrolled: false,
+        guestMode: false,
+        threshold: null,
+        needsReenroll: false,
+        backend: "acoustic-proxy-fallback",
+      };
+    }
+    return { available: true, ...voiceId.getStatus() };
+  }
+
+  function setVoiceIdEnabled(enabled) {
+    if (!voiceId || typeof voiceId.setEnabled !== "function") {
+      return { ok: false, error: "voice_id_unavailable" };
+    }
+    const res = voiceId.setEnabled(Boolean(enabled));
+    return typeof res === "object" && res !== null
+      ? { ok: true, ...res }
+      : { ok: true, enabled: Boolean(res) };
+  }
+
+  function setVoiceIdThreshold(value) {
+    if (!voiceId || typeof voiceId.setThreshold !== "function") {
+      return { ok: false, error: "voice_id_unavailable" };
+    }
+    const res = voiceId.setThreshold(value);
+    return typeof res === "object" && res !== null
+      ? { ok: true, ...res }
+      : { ok: true, threshold: res ?? value };
+  }
+
+  function setVoiceIdGuestMode(enabled) {
+    if (!voiceId || typeof voiceId.setGuestMode !== "function") {
+      return { ok: false, error: "voice_id_unavailable" };
+    }
+    const res = voiceId.setGuestMode(Boolean(enabled));
+    return typeof res === "object" && res !== null
+      ? { ok: true, ...res }
+      : { ok: true, guestMode: Boolean(enabled) };
+  }
+
+  function forgetVoiceId() {
+    if (!voiceId || typeof voiceId.forget !== "function") {
+      return { ok: false, error: "voice_id_unavailable" };
+    }
+    const res = voiceId.forget();
+    return typeof res === "object" && res !== null
+      ? { ok: true, ...res }
+      : { ok: true, enrolled: false };
+  }
+
+  async function enrollVoiceId(samples, opts = {}) {
+    if (!voiceId || typeof voiceId.enroll !== "function") {
+      return { ok: false, error: "voice_id_unavailable" };
+    }
+    return voiceId.enroll(samples, opts);
+  }
+
   return {
     listDevices,
     diagnose,
@@ -668,6 +769,12 @@ function createVoiceBridge({
     getMode,
     getDebugTrace,
     clearDebugTrace,
+    getVoiceIdStatus,
+    setVoiceIdEnabled,
+    setVoiceIdThreshold,
+    setVoiceIdGuestMode,
+    forgetVoiceId,
+    enrollVoiceId,
     // Internal handle exposed only for diagnostics/tests.
     _loop: loop,
     _vad: activeVad,

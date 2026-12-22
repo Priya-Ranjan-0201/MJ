@@ -400,3 +400,136 @@ test("Phase B1/B4/B6: debug trace, never-drop outcomes, and continuous 8 s mode"
   assert.equal(bridge.clearDebugTrace().cleared, true);
   assert.equal(bridge.getDebugTrace().length, 0);
 });
+
+test("G1: Voice ID is off by default, activates with setVoiceIdEnabled(true), bypasses stop/ruko, honors guest mode, and forgets", async () => {
+  const emitted = [];
+  const commands = [];
+  let nextTranscript = { text: "open notepad", confidence: 0.95 };
+  let isOwner = false;
+
+  const mockVoiceId = {
+    enabled: false,
+    experimental: true,
+    enrolled: true,
+    guestMode: false,
+    threshold: 0.78,
+    needsReenroll: false,
+    backend: "acoustic-proxy-fallback",
+    getStatus() {
+      return {
+        enabled: this.enabled,
+        experimental: this.experimental,
+        enrolled: this.enrolled,
+        guestMode: this.guestMode,
+        threshold: this.threshold,
+        needsReenroll: this.needsReenroll,
+        backend: this.backend,
+      };
+    },
+    setEnabled(on) {
+      this.enabled = Boolean(on);
+      return this.enabled;
+    },
+    setThreshold(v) {
+      this.threshold = Math.min(0.95, Math.max(0.5, v));
+      return { threshold: this.threshold };
+    },
+    setGuestMode(on) {
+      this.guestMode = Boolean(on);
+      return { guestMode: this.guestMode };
+    },
+    forget() {
+      this.enrolled = false;
+      this.needsReenroll = false;
+      return { enrolled: false };
+    },
+    async enroll(samples) {
+      this.enrolled = true;
+      return { ok: true, sampleCount: samples.length };
+    },
+    verify(_audio, { transcript } = {}) {
+      if (!this.enabled) {
+        return { allowed: true, reason: "disabled", score: null };
+      }
+      if (!this.enrolled || this.guestMode) {
+        return { allowed: true, reason: this.guestMode ? "guest_mode" : "not_enrolled", score: null };
+      }
+      if (/^(stop|ruko|रुको)$/i.test(String(transcript || "").trim())) {
+        return { allowed: true, reason: "kill_phrase_bypass", score: null };
+      }
+      return isOwner
+        ? { allowed: true, reason: "owner_match", score: 0.91 }
+        : { allowed: false, reason: "ignored: not owner", score: 0.42 };
+    },
+  };
+
+  const bridge = createVoiceBridge({
+    voiceId: mockVoiceId,
+    emit: (ch, payload) => emitted.push({ ch, payload }),
+    executeCommand: async (cmd) => {
+      commands.push(cmd);
+      return { ok: true };
+    },
+    sttEngine: new SttEngine({ transcribeFn: async () => nextTranscript }),
+  });
+
+  const say = async () => {
+    const noise = makeConstant(16000, 20, 0.002);
+    const speech = makeSine(16000, 20, 440, 0.25);
+    for (let i = 0; i < 6; i++) await bridge.processPcm(speech);
+    let last = null;
+    for (let i = 0; i < 35; i++) {
+      const r = await bridge.processPcm(noise);
+      if (r.utteranceResult) last = r.utteranceResult;
+    }
+    return last;
+  };
+
+  bridge.startLoop();
+
+  // 0. Disabled by default: non-owner utterance passes through.
+  assert.equal(bridge.getVoiceIdStatus().enabled, false);
+  assert.equal(bridge.getVoiceIdStatus().experimental, true);
+  isOwner = false;
+  const disabledRes = await say();
+  assert.equal(disabledRes.ok, true);
+  assert.equal(commands.length, 1);
+
+  // 1. Enable Voice ID -> non-owner utterance rejected with "ignored: not owner" and logged.
+  assert.equal(bridge.setVoiceIdEnabled(true).enabled, true);
+  const rejected = await say();
+  assert.equal(rejected.ok, false);
+  assert.equal(rejected.ignored, true);
+  assert.equal(rejected.reason, "ignored: not owner");
+  assert.equal(rejected.score, 0.42);
+  assert.equal(commands.length, 1);
+  assert.equal(emitted.some((e) => e.ch === "voice:ignored"), true);
+  assert.equal(
+    bridge.getDebugTrace().some((e) => e.msg === "ignored: not owner"),
+    true,
+  );
+
+  // 2. Guest mode allows non-owner utterance for this session.
+  bridge.setVoiceIdGuestMode(true);
+  assert.equal(bridge.getVoiceIdStatus().guestMode, true);
+  const guestRes = await say();
+  assert.equal(guestRes.ok, true);
+  assert.equal(commands.length, 2);
+  bridge.setVoiceIdGuestMode(false);
+
+  // 3. Kill phrases "stop" and "ruko" always bypass Voice ID from non-owner voice.
+  for (const phrase of ["stop", "ruko"]) {
+    nextTranscript = { text: phrase, confidence: 0.96 };
+    isOwner = false;
+    bridge.startLoop();
+    const killRes = await say();
+    assert.equal(killRes.killed, true, `kill phrase "${phrase}" must bypass Voice ID`);
+    assert.equal(bridge.getState().running, false);
+  }
+
+  // 4. forgetVoiceId resets enrolled status.
+  assert.equal(bridge.setVoiceIdThreshold(0.85).threshold, 0.85);
+  assert.equal(bridge.getVoiceIdStatus().enrolled, true);
+  bridge.forgetVoiceId();
+  assert.equal(bridge.getVoiceIdStatus().enrolled, false);
+});

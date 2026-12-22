@@ -58,6 +58,17 @@
     paletteIdx: 0,
     onboardingOpen: false,
     onboardingStep: 0,
+    voiceId: {
+      enabled: false,
+      experimental: true,
+      enrolled: false,
+      guestMode: false,
+      threshold: 0.78,
+      needsReenroll: false,
+      backend: "acoustic-proxy-fallback",
+      prompts: null,
+    },
+    voiceIdPromptsOpen: false,
     backend: {},
   };
 
@@ -136,6 +147,13 @@
     if (d.kind === "voiceEvent" && d.voiceEvent === "voice:debug" && d.payload) {
       pushDebug(d.payload.stage, d.payload.msg, Object.entries(d.payload.meta || {}).map(([k, v]) => `${k}:${v}`).join(" "));
     }
+    if (d.kind === "voiceEvent" && d.voiceEvent === "voice:ignored") {
+      pushDebug(
+        "voice_id",
+        "ignored: not owner",
+        d.payload?.score != null ? `score:${Number(d.payload.score).toFixed(2)}` : "",
+      );
+    }
     if (d.kind === "voiceEvent" && d.voiceEvent === "voice:outcome" && d.payload?.spokenReply) {
       Toast(d.payload.spokenReply, "warn");
     }
@@ -171,6 +189,25 @@
     state.health = out;
     render();
     return out;
+  }
+
+  async function refreshVoiceId() {
+    try {
+      const st = await pilot.voice("voiceIdStatus");
+      if (st && typeof st === "object") {
+        state.voiceId = {
+          ...state.voiceId,
+          enabled: Boolean(st.enabled),
+          experimental: st.experimental !== false,
+          enrolled: Boolean(st.enrolled),
+          guestMode: Boolean(st.guestMode),
+          threshold: typeof st.threshold === "number" ? st.threshold : state.voiceId.threshold,
+          needsReenroll: Boolean(st.needsReenroll),
+          backend: typeof st.backend === "string" ? st.backend : state.voiceId.backend,
+        };
+        render();
+      }
+    } catch {}
   }
 
   /* ── Screens ───────────────────────────────────────────────────────────── */
@@ -671,6 +708,149 @@
         ]),
       }),
       Card({
+        title: "Voice ID (Owner filter)",
+        subtitle: `Filters out other voices locally using an encrypted voiceprint. Backend: ${state.voiceId.backend}.`,
+        iconName: "mic",
+        badge: el("div", { class: "mj-row" }, [
+          state.voiceId.experimental ? Badge({ text: "Experimental", tone: "warn" }) : null,
+          Badge({
+            text: !state.voiceId.enabled
+              ? "Off"
+              : state.voiceId.guestMode
+                ? "Guest mode"
+                : state.voiceId.needsReenroll
+                  ? "Re-enroll needed"
+                  : state.voiceId.enrolled
+                    ? "Enrolled"
+                    : "Not enrolled",
+            tone: !state.voiceId.enabled
+              ? "neutral"
+              : state.voiceId.guestMode || state.voiceId.needsReenroll
+                ? "warn"
+                : state.voiceId.enrolled
+                  ? "ok"
+                  : "neutral",
+            dot: true,
+          }),
+        ]),
+        body: el("div", { class: "mj-stack" }, [
+          el("div", { class: "mj-set-row" }, [
+            el("div", { class: "mj-set-copy" }, [
+              el("b", { text: "Enable Voice ID" }),
+              el("small", { text: "Off by default until benchmarked on real owner recordings." }),
+            ]),
+            Toggle({
+              checked: state.voiceId.enabled,
+              label: "Enable Voice ID",
+              onChange: async (on) => {
+                state.voiceId.enabled = on;
+                await pilot.voice("voiceIdSetEnabled", { enabled: on }).catch(() => {});
+                Toast(on ? "Voice ID enabled (Experimental)." : "Voice ID turned off.");
+                render();
+              },
+            }),
+          ]),
+          el("hr", { class: "mj-sep" }),
+          el("div", { class: "mj-set-row" }, [
+            el("div", { class: "mj-set-copy" }, [
+              el("b", { text: "Match threshold" }),
+              el("small", { text: "Higher is stricter; 0.78 is balanced." }),
+            ]),
+            Segmented({
+              ariaLabel: "Voice ID threshold",
+              value: String(
+                [0.7, 0.78, 0.85].reduce((best, n) =>
+                  Math.abs(n - state.voiceId.threshold) < Math.abs(best - state.voiceId.threshold) ? n : best,
+                0.78).toFixed(2),
+              ),
+              options: [
+                { label: "0.70", value: "0.70" },
+                { label: "0.78", value: "0.78" },
+                { label: "0.85", value: "0.85" },
+              ],
+              onChange: async (v) => {
+                const threshold = Number(v);
+                state.voiceId.threshold = threshold;
+                await pilot.voice("voiceIdSetThreshold", { threshold }).catch(() => {});
+                Toast(`Voice ID threshold set to ${v}`);
+                render();
+              },
+            }),
+          ]),
+          el("hr", { class: "mj-sep" }),
+          el("div", { class: "mj-set-row" }, [
+            el("div", { class: "mj-set-copy" }, [
+              el("b", { text: "Guest mode (this session)" }),
+              el("small", { text: "Allows any voice until MJ closes. Never saved." }),
+            ]),
+            Toggle({
+              checked: state.voiceId.guestMode,
+              label: "Guest mode",
+              onChange: async (on) => {
+                state.voiceId.guestMode = on;
+                await pilot.voice("voiceIdSetGuestMode", { enabled: on }).catch(() => {});
+                Toast(on ? "Guest mode on for this session." : "Owner filter active.");
+                render();
+              },
+            }),
+          ]),
+          el("div", { class: "mj-row" }, [
+            Button({
+              label: "Learn my voice",
+              variant: "primary",
+              iconName: "mic",
+              onClick: async () => {
+                state.voiceIdPromptsOpen = !state.voiceIdPromptsOpen;
+                if (state.voiceIdPromptsOpen && !state.voiceId.prompts) {
+                  try {
+                    const res = await pilot.voice("voiceIdPrompts");
+                    if (res?.prompts) state.voiceId.prompts = res.prompts;
+                  } catch {}
+                }
+                render();
+              },
+            }),
+            Button({
+              label: "Forget my voice",
+              variant: "danger",
+              iconName: "trash",
+              onClick: async () => {
+                await pilot.voice("voiceIdForget").catch(() => {});
+                state.voiceId.enrolled = false;
+                state.voiceId.needsReenroll = false;
+                Toast("Voiceprint deleted.", "ok");
+                render();
+              },
+            }),
+          ]),
+          state.voiceIdPromptsOpen
+            ? (() => {
+              const prompts = state.voiceId.prompts || window.MJ_VOICE_ID_PROMPTS || { en: [], hi: [] };
+              return el("div", { class: "mj-card", style: "padding:10px 12px;background:var(--bg-well)" }, [
+                el("small", {
+                  class: "mj-muted",
+                  text: "Read 3 short sentences locally (EN or HI) to enroll your voice:",
+                }),
+                el("small", {
+                  style: "display:block;margin-top:4px",
+                  text: `EN: ${(prompts.en || []).join(" / ")}`,
+                }),
+                el("small", {
+                  style: "display:block;margin-top:4px",
+                  dir: "auto",
+                  text: `HI: ${(prompts.hi || []).join(" / ")}`,
+                }),
+              ]);
+            })()
+            : null,
+          el("p", {
+            class: "mj-muted",
+            style: "font-size:var(--fs-xs);margin-top:4px",
+            text: "Convenience filter, not authentication. Irreversible actions still require spoken 'yes, confirm', and 'stop'/'ruko' always works from any voice.",
+          }),
+        ]),
+      }),
+      Card({
         title: "Health check",
         subtitle: "Voice path, Local STT, and Safety monitor diagnostics.",
         iconName: "refresh",
@@ -741,6 +921,11 @@
         title: "About MJ",
         subtitle: "MJ v0.9.0-beta · The free, private voice agent for Windows. Works offline. Speaks English, Hindi and Hinglish.",
         iconName: "sparkle",
+        body: el("p", {
+          class: "mj-muted",
+          style: "font-size:var(--fs-xs)",
+          text: "Credits: Optional speaker-embedding runtime via onnxruntime-node (MIT) and Wespeaker/ECAPA-TDNN ONNX model attribution (Apache-2.0, downloaded only on explicit first use). See THIRD_PARTY_NOTICES.md for full license notices.",
+        }),
       }),
     ]);
   }
@@ -915,7 +1100,7 @@
   /* ── 5-Step Onboarding Wizard ───────────────────────────────────────────── */
   const onboardingSteps = [
     { title: "Welcome to MJ", text: "Your private, offline-first voice agent for Windows. Speaks English, Hindi, and Hinglish.", icon: "sparkle" },
-    { title: "Check your microphone", text: "Pick your preferred mic and verify audio levels locally — no audio is uploaded.", icon: "mic" },
+    { title: "Check your microphone", text: "Pick your preferred mic and verify audio levels locally — no audio is uploaded. Optionally enable Voice ID (Owner filter) in Settings to ignore other voices.", icon: "mic" },
     { title: "Safety & permissions", text: "Smooth mode asks \"yes, confirm\" before paying, deleting, sending, or shutting down.", icon: "shield" },
     { title: "Choose your AI model", text: "Run completely offline with Ollama, or connect Gemini / OpenAI / OpenRouter later.", icon: "cpu" },
     { title: "Try your first command", text: "Say \"Hey MJ, Notepad kholo\" or press Ctrl+K anytime to jump anywhere.", icon: "play" },
@@ -963,6 +1148,7 @@
     state.tab = id;
     render();
     if ((id === "settings" || id === "debug") && !state.health) refreshHealth();
+    if (id === "settings") refreshVoiceId();
     if (id === "tasks") refreshUsage();
   }
 

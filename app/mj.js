@@ -1,4 +1,4 @@
-const { BrowserWindow, ipcMain, app, shell } = require("electron");
+const { BrowserWindow, ipcMain, app, shell, safeStorage } = require("electron");
 const path = require("node:path"),
   fs = require("node:fs"),
   { promisify } = require("node:util"),
@@ -318,7 +318,21 @@ function start(adapter) {
   function getVoiceBridge() {
     if (!voiceBridge) {
       const { createVoiceBridge } = require("./voice/bridge");
+      const { createVoiceId, DEFAULT_VOICE_ID_THRESHOLD } = require("./voice/voice-id");
+      const { isKillPhrase } = require("./voice/hinglish-norm");
+      let voiceId = null;
+      try {
+        voiceId = createVoiceId({
+          safeStorage,
+          storagePath: path.join(app.getPath("userData"), "voiceprint.enc"),
+          threshold: DEFAULT_VOICE_ID_THRESHOLD,
+          isKillPhraseFn: isKillPhrase,
+        });
+      } catch {
+        voiceId = null;
+      }
       voiceBridge = createVoiceBridge({
+        voiceId,
         emit: (evt, payload) => {
           if (!w.isDestroyed()) {
             w.webContents.send("MJ:event", {
@@ -404,6 +418,63 @@ function start(adapter) {
       } catch {
         return { ok: true, entries: [] };
       }
+    }
+    if (op === "voiceIdStatus") {
+      const st = vb.getVoiceIdStatus();
+      const { embedding: _e, vector: _v, ...safe } = st && typeof st === "object" ? st : {};
+      return { ok: true, ...safe };
+    }
+    if (op === "voiceIdSetEnabled") {
+      if (typeof data?.enabled !== "boolean") {
+        return { ok: false, error: "invalid_enabled" };
+      }
+      return vb.setVoiceIdEnabled(data.enabled);
+    }
+    if (op === "voiceIdSetThreshold") {
+      const v = data?.threshold;
+      if (typeof v !== "number" || !Number.isFinite(v) || v < 0.5 || v > 0.95) {
+        return { ok: false, error: "invalid_threshold" };
+      }
+      return vb.setVoiceIdThreshold(v);
+    }
+    if (op === "voiceIdSetGuestMode") {
+      if (typeof data?.enabled !== "boolean") {
+        return { ok: false, error: "invalid_guest_mode" };
+      }
+      return vb.setVoiceIdGuestMode(data.enabled);
+    }
+    if (op === "voiceIdForget") {
+      return vb.forgetVoiceId();
+    }
+    if (op === "voiceIdPrompts") {
+      const { ENROLLMENT_PROMPTS } = require("./voice/voice-id");
+      return { ok: true, prompts: ENROLLMENT_PROMPTS };
+    }
+    if (op === "voiceIdEnroll") {
+      const samples = data?.samples;
+      if (!Array.isArray(samples) || samples.length < 3 || samples.length > 10) {
+        return { ok: false, error: "invalid_enrollment_samples" };
+      }
+      const MAX_SAMPLE_BYTES = 2 * 1024 * 1024;
+      const MAX_SAMPLE_LEN = 16000 * 15;
+      const normalizedSamples = [];
+      for (const s of samples) {
+        if (s instanceof Float32Array || s instanceof Int16Array || Buffer.isBuffer(s)) {
+          if (s.byteLength === 0 || s.byteLength > MAX_SAMPLE_BYTES) {
+            return { ok: false, error: "invalid_sample_size" };
+          }
+          normalizedSamples.push(s);
+        } else if (Array.isArray(s) && s.length > 0 && s.length <= MAX_SAMPLE_LEN) {
+          normalizedSamples.push(Float32Array.from(s));
+        } else {
+          return { ok: false, error: "invalid_sample_format" };
+        }
+      }
+      const language = typeof data?.language === "string" ? data.language.slice(0, 16) : "en";
+      const micDeviceId = typeof data?.micDeviceId === "string" ? data.micDeviceId.slice(0, 128) : null;
+      const res = await vb.enrollVoiceId(normalizedSamples, { language, micDeviceId });
+      const { embedding: _e, vector: _v, ...safe } = res && typeof res === "object" ? res : {};
+      return safe;
     }
     if (op === "getState") return { ...vb.getState(), voicePath: activeVoicePath(), legacyPsVoice };
     return { ok: false, error: "unknown_voice_op" };
