@@ -39,7 +39,7 @@ MJ (formerly DOOM DOOM 2.0) builds upon open-source software credited below. Cop
 | Model | License | Source URL | Redistribution | Commercial Use |
 | --- | --- | --- | :---: | :---: |
 | `whisper.cpp` `ggml-base-q5_1.bin` | MIT (OpenAI Whisper weights) | https://huggingface.co/ggerganov/whisper.cpp | Yes | Yes |
-| Wespeaker / ECAPA-TDNN speaker-embedding ONNX *(optional; downloaded on explicit first use, never bundled without weights)* | Apache-2.0 | https://github.com/wenet-e2e/wespeaker | Yes | Yes |
+| Wespeaker / ECAPA-TDNN speaker-embedding ONNX *(optional `WeSpeaker ResNet34-LM ONNX`; downloaded only on explicit user opt-in via HTTPS, never auto-downloaded or bundled without weights; fallback is MJ's MIT pure-JS `acoustic-proxy-fallback`)* | Apache-2.0 | https://github.com/wenet-e2e/wespeaker | Yes | Yes |
 
 ## Full Upstream MIT License Text (Desktop Base / Opensky)
 

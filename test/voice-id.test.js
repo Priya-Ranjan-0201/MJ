@@ -11,11 +11,15 @@ const { execFileSync } = require("node:child_process");
 const {
   DEFAULT_VOICE_ID_THRESHOLD,
   ACOUSTIC_PROXY_BACKEND,
+  ONNX_MODEL_LICENSE,
+  FALLBACK_MODEL_LICENSE,
   ENROLLMENT_PROMPTS,
   VOICE_ID_LIMIT_NOTE,
   createOnnxSpeakerEmbedder,
+  ensureVoiceIdModel,
   createVoiceId,
 } = require("../app/voice/voice-id");
+const { normalizeNumbers } = require("../app/voice/hinglish-norm");
 const sharedPrompts = require("../app/voice/voice-id-prompts");
 const { sweepThresholds } = require("../scripts/bench-voice-id");
 const { float32ToInt16Buffer } = require("../app/voice/mic-pipeline");
@@ -490,6 +494,103 @@ describe("voice-id core", () => {
         }),
       /ONNX model not found/i,
     );
+  });
+
+  it("reports honest modelPresent/modelLicense/modelStatus and ensureVoiceIdModel enforces HTTPS opt-in", async () => {
+    const tmp = makeTempStorage();
+    try {
+      const vid = createVoiceId({
+        safeStorage: makeMockSafeStorage(),
+        storagePath: tmp.storagePath,
+      });
+      const fallbackStatus = vid.getStatus();
+      assert.equal(fallbackStatus.backend, ACOUSTIC_PROXY_BACKEND);
+      assert.equal(fallbackStatus.modelPresent, false);
+      assert.equal(fallbackStatus.modelPath, null);
+      assert.equal(fallbackStatus.modelLicense, FALLBACK_MODEL_LICENSE);
+      assert.equal(fallbackStatus.modelStatus, "fallback_no_model");
+
+      const modelFile = path.join(tmp.dir, "speaker.onnx");
+      await assert.rejects(
+        () =>
+          ensureVoiceIdModel({
+            targetPath: modelFile,
+            url: "http://example.com/speaker.onnx",
+          }),
+        /non-HTTPS/i,
+      );
+      assert.equal(fs.existsSync(modelFile), false);
+
+      const dl = await ensureVoiceIdModel({
+        targetPath: modelFile,
+        url: "https://example.com/speaker.onnx",
+        fetchFn: async () => ({
+          ok: true,
+          arrayBuffer: async () => new Uint8Array([1, 2, 3, 4]).buffer,
+        }),
+      });
+      assert.equal(dl.ok, true);
+      assert.equal(dl.downloaded, true);
+      assert.equal(dl.bytes, 4);
+      assert.equal(fs.existsSync(modelFile), true);
+
+      // Existing file skips re-download
+      const cached = await ensureVoiceIdModel({
+        targetPath: modelFile,
+        url: "https://example.com/speaker.onnx",
+        fetchFn: async () => {
+          throw new Error("should not fetch");
+        },
+      });
+      assert.equal(cached.downloaded, false);
+
+      const onnxVid = createVoiceId({
+        safeStorage: makeMockSafeStorage(),
+        storagePath: tmp.storagePath,
+        onnxSession: { run: async () => [1, 0, 0, 0] },
+        modelPath: modelFile,
+      });
+      const onnxStatus = onnxVid.getStatus();
+      assert.equal(onnxStatus.backend, "onnxruntime-node");
+      assert.equal(onnxStatus.modelPresent, true);
+      assert.equal(onnxStatus.modelPath, modelFile);
+      assert.equal(onnxStatus.modelLicense, ONNX_MODEL_LICENSE);
+      assert.equal(onnxStatus.modelStatus, "ready");
+    } finally {
+      tmp.cleanup();
+    }
+  });
+
+  it("normalizes Hindi Devanagari and Romanized number words across 0..100", () => {
+    const cases = [
+      ["शून्य", "0"],
+      ["इक्कीस", "21"],
+      ["चालीस", "40"],
+      ["पैंतालीस", "45"],
+      ["पचास", "50"],
+      ["पचपन", "55"],
+      ["साठ", "60"],
+      ["पैंसठ", "65"],
+      ["सत्तर", "70"],
+      ["पचहत्तर", "75"],
+      ["अस्सी", "80"],
+      ["पचासी", "85"],
+      ["नब्बे", "90"],
+      ["पचानवे", "95"],
+      ["निन्यानवे", "99"],
+      ["सौ", "100"],
+      ["paintalis", "45"],
+      ["pachpan", "55"],
+      ["pachhattar", "75"],
+      ["chaurasi", "84"],
+    ];
+    for (const [word, expected] of cases) {
+      assert.equal(
+        normalizeNumbers(word),
+        expected,
+        `Expected "${word}" -> "${expected}"`,
+      );
+    }
   });
 
   it("sweepThresholds computes exact FAR/FRR/replay rates across 0.50..0.95 step 0.02", () => {

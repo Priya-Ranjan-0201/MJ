@@ -15,6 +15,9 @@ const MIN_RMS_ENERGY = 1e-4;
 const VOICEPRINT_FORMAT_VERSION = 1;
 const ACOUSTIC_PROXY_BACKEND = "acoustic-proxy-fallback";
 const ONNX_BACKEND = "onnxruntime-node";
+const ONNX_MODEL_LICENSE = "Apache-2.0 (WeSpeaker ResNet34-LM ONNX)";
+const FALLBACK_MODEL_LICENSE =
+  "MIT (pure-JS acoustic-proxy-fallback — no ONNX model downloaded)";
 
 const VOICE_ID_LIMIT_NOTE =
   "Voice ID is a convenience filter, not authentication. Irreversible actions still require spoken 'yes, confirm', and 'stop'/'ruko' always works from any voice.";
@@ -541,6 +544,68 @@ async function createOnnxSpeakerEmbedder({
 }
 
 /**
+ * Explicit opt-in downloader for a speaker-embedding ONNX model.
+ * Never auto-downloads on cold start. Refuses non-HTTPS URLs and writes
+ * atomically so partial downloads can never corrupt the model path.
+ */
+async function ensureVoiceIdModel({
+  targetPath,
+  url,
+  fetchFn = globalThis.fetch,
+} = {}) {
+  if (!targetPath || typeof targetPath !== "string") {
+    throw new Error("ensureVoiceIdModel requires a targetPath string.");
+  }
+  const resolved = path.resolve(targetPath);
+  if (fs.existsSync(resolved)) {
+    const stat = fs.statSync(resolved);
+    if (stat.size > 0) {
+      return {
+        ok: true,
+        modelPath: resolved,
+        bytes: stat.size,
+        downloaded: false,
+      };
+    }
+  }
+  if (!url || typeof url !== "string") {
+    throw new Error("ensureVoiceIdModel requires an explicit HTTPS model URL.");
+  }
+  let parsed;
+  try {
+    parsed = new URL(url);
+  } catch {
+    throw new Error(`Invalid Voice ID model URL: ${url}`);
+  }
+  if (parsed.protocol !== "https:") {
+    throw new Error(
+      `Refusing to download Voice ID model over non-HTTPS protocol (${parsed.protocol}).`,
+    );
+  }
+  if (typeof fetchFn !== "function") {
+    throw new Error("No fetch implementation available to download model.");
+  }
+  const res = await fetchFn(parsed.toString());
+  if (!res || !res.ok) {
+    throw new Error(
+      `Failed to download Voice ID model (status ${res ? res.status : "unknown"}).`,
+    );
+  }
+  const ab = await res.arrayBuffer();
+  const buf = Buffer.from(ab);
+  if (buf.length === 0) {
+    throw new Error("Downloaded Voice ID model is empty.");
+  }
+  writeBufferAtomic(resolved, buf);
+  return {
+    ok: true,
+    modelPath: resolved,
+    bytes: buf.length,
+    downloaded: true,
+  };
+}
+
+/**
  * Create a Voice ID convenience filter instance.
  *
  * Defaults to OFF (`enabled = false`, `experimental = true`) until the owner
@@ -553,6 +618,7 @@ function createVoiceId({
   storagePath = null,
   embedFn = null,
   onnxSession = null,
+  modelPath = null,
   enabled = false,
   threshold = DEFAULT_VOICE_ID_THRESHOLD,
   micDeviceId = null,
@@ -565,6 +631,8 @@ function createVoiceId({
   let guestMode = false; // strictly in-memory session flag — never persisted
   let stored = null; // { version, backend, language, micDeviceId, enrolledAt, sampleCount, embedding: Float32Array }
   let loadError = null;
+  const resolvedModelPath =
+    modelPath && typeof modelPath === "string" ? path.resolve(modelPath) : null;
 
   const backendName =
     typeof embedFn === "function"
@@ -818,11 +886,20 @@ function createVoiceId({
   }
 
   function getStatus(activeMicId = null) {
+    const modelPresent = Boolean(
+      onnxSession && (!resolvedModelPath || fs.existsSync(resolvedModelPath)),
+    );
+    const activeBackend = stored ? stored.backend : backendName;
+    const isOnnx = activeBackend === ONNX_BACKEND && modelPresent;
     return {
       enabled: isEnabled,
       experimental: true,
       enrolled: Boolean(stored),
-      backend: stored ? stored.backend : backendName,
+      backend: activeBackend,
+      modelPresent,
+      modelPath: resolvedModelPath,
+      modelLicense: isOnnx ? ONNX_MODEL_LICENSE : FALLBACK_MODEL_LICENSE,
+      modelStatus: isOnnx ? "ready" : "fallback_no_model",
       language: stored ? stored.language : null,
       micDeviceId: stored ? stored.micDeviceId : defaultMicDeviceId,
       enrolledAt: stored ? stored.enrolledAt : null,
@@ -854,6 +931,8 @@ module.exports = {
   MIN_ENROLL_SAMPLES,
   ACOUSTIC_PROXY_BACKEND,
   ONNX_BACKEND,
+  ONNX_MODEL_LICENSE,
+  FALLBACK_MODEL_LICENSE,
   VOICE_ID_LIMIT_NOTE,
   ENROLLMENT_PROMPTS,
   clampThreshold,
@@ -861,5 +940,6 @@ module.exports = {
   cosineSimilarity,
   extractAcousticEmbedding,
   createOnnxSpeakerEmbedder,
+  ensureVoiceIdModel,
   createVoiceId,
 };
