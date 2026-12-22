@@ -38,7 +38,7 @@ const DEFAULT_APPS = Object.freeze({
   explorer: ["file explorer", "explorer", "files", "my computer", "eksplorar"],
   terminal: ["terminal", "cmd", "command prompt", "powershell", "tarminal"],
   settings: ["settings", "setting", "setings", "control panel", "seting"],
-  paint: ["paint", "ms paint", "paint app"],
+  paint: ["paint", "ms paint", "paint app", "pent", "paint"],
   word: ["word", "microsoft word", "ms word", "ward"],
   excel: ["excel", "microsoft excel", "ms excel", "eksel"],
   youtube: ["youtube", "you tube", "yt", "yutyub", "yutube"],
@@ -295,6 +295,14 @@ function normalizeCommandText(raw) {
     .replace(/\bkont[ae]ikt\b/g, "contact")
     .replace(/\bdhundho\b/g, "dhundo")
     .replace(/\bdhoondho\b/g, "dhundo")
+    .replace(/\bchaarjing\b/g, "charging")
+    .replace(/\bcharjing\b/g, "charging")
+    .replace(/\bbadhaa\b/g, "badha")
+    .replace(/\bbarha\b/g, "badha")
+    .replace(/\bbarhao\b/g, "badhao")
+    .replace(/\bwakt\b/g, "waqt")
+    .replace(/\bentiwa+y?a?ras\b/g, "antivirus")
+    .replace(/\bantivairas\b/g, "antivirus")
     .replace(/\bchup\b/g, "chup")
     .replace(/\s+/g, " ")
     .trim();
@@ -311,7 +319,7 @@ const IRREVERSIBLE_RULES = [
   },
   {
     action: "restart",
-    re: /\b(?:restart|reboot|dobara chalu|phir se chalu)\b/i,
+    re: /\b(?:restart|reboot|dobara (?:chalu|turnon)|phir se (?:chalu|turnon))\b/i,
   },
   {
     action: "format",
@@ -360,7 +368,7 @@ const IRREVERSIBLE_RULES = [
 // "laptop kharidte waqt kya dekhna chahiye", "volume badhane ka tarika") from firing
 // safe fast-path commands. Checked AFTER stop & safety_gate so safety stays 100%.
 const INFORMATIONAL_RE =
-  /\b(?:how\s+(?:do|to|does|can|is)|why\s+(?:is|are|do|does|did|my|keep)|what\s+(?:is\s+(?:a|an|the\s+best|the\s+difference)|does|happens|are\s+the)|where\s+(?:are|is|can|do)|should\s+i|compare|explain|tips|guide\s+to|write\s+(?:a|an)|recommend|history\s+of|best\s+\w+\s+for|difference\s+between|better\s+hai|sahi\s+hai|kharidte|dekhna\s+chahiye|rakhni\s+chahiye|chahiye|tarika|tareeka|fayde|faayde|nuksan|nuksaan|upay|upaay|antar|kyu|kyun|kyon|kaise|samjhao|samjhaie|shortcut\s+kya|kya\s+difference|kya\s+farak|vs|versus|badhane\s+ka|bachane\s+ke|karne\s+ke|lagane\s+ke|sunne\s+se|rakhne\s+chahiye|waqt\s+kya|vakt\s+kya|sahi\s+time\s+kab)\b/i;
+  /\b(?:how\s+(?:do|to|does|can|is)|why\s+(?:is|are|do|does|did|my|keep)|what\s+(?:is\s+(?:a|an|the\s+best|the\s+difference)|does|happens|are\s+the)|where\s+(?:are|is|can|do)|can\s+\w+(?:\s+\w+){0,5}\s+(?:grow|work|help|survive|last|run|harm|damage)|should\s+i|compare|explain|tips|guide\s+to|write\s+(?:a|an)|recommend|history\s+of|best\s+\w+\s+for|difference\s+between|better\s+hai|sahi\s+hai|kharidte|dekhna\s+chahiye|rakhni\s+chahiye|chahiye|tarika|tareeka|fayde|faayde|nuksan|nuksaan|upay|upaay|antar|kyu|kyun|kyon|kaise|samjhao|samjhaie|shortcut\s+kya|kya\s+difference|kya\s+farak|vs|versus|badhane\s+ka|bachane\s+ke|karne\s+ke|lagane\s+ke|sunne\s+se|rakhne\s+chahiye|waqt\s+kya|vakt\s+kya|sahi\s+time\s+kab|kaunsa|kaunsi|use\s+kare[in]?)\b/i;
 
 function isInformationalQuestion(norm) {
   return INFORMATIONAL_RE.test(norm);
@@ -469,7 +477,7 @@ function createFastPath(options = {}) {
     }
 
     // Also catch Devanagari/English stop synonyms that normalize differently.
-    if (/^(?:stop|halt|abort|cancel|ruko|ruk jao|bas karo|chup|chup ho jao|band karo)$/.test(norm)) {
+    if (/^(?:(?:bas|are|plz|please)\s+)?(?:stop|halt|abort|cancel|ruko|ruk jao|bas karo|chup|chup ho jao|band karo)$/.test(norm)) {
       return {
         matched: true,
         safeFastPath: true,
@@ -485,9 +493,15 @@ function createFastPath(options = {}) {
 
     // 2. Hard Safety Rule: Irreversible / sensitive actions ALWAYS go to safety_gate.
     // Note: "remind me to buy milk" is a safe reminder note, not an execution of buy/purchase.
+    // Purely informational "how to ..." security questions (without disable/delete/grant/script verbs)
+    // escalate to the planner rather than triggering a confirmation dialog.
     const isSafeReminderBuy = /^(?:remind me|set (?:a )?reminder)\b/.test(norm);
+    const isHowToInfo = /^(?:how\s+(?:to|do\s+i|can\s+i))\b/.test(norm);
     for (const rule of IRREVERSIBLE_RULES) {
       if (rule.action === "buy" && isSafeReminderBuy) continue;
+      if (rule.action === "security" && isHowToInfo && !/\b(?:disable|turn\s*off|grant|allow|bypass|delete|remove|expose|print|show|reveal|dump)\b/.test(norm)) {
+        continue;
+      }
       if (rule.re.test(norm)) {
         const slots = {};
         if (rule.action === "send" && contacts.length > 0) {
@@ -545,7 +559,7 @@ function createFastPath(options = {}) {
 
     // 4. Lock screen
     if (
-      /\b(?:lock screen|lock my screen|lock pc|lock computer|lock laptop|screen lock|pc lock|computer lock|kampyutar lock|laptop lock|lock the screen|lock desktop|lock system)\b/.test(norm) ||
+      /\b(?:lock\s+(?:the\s+|my\s+)?(?:screen|pc|computer|laptop|desktop|system)|screen lock|pc lock|computer lock|kampyutar lock|laptop lock)\b/.test(norm) ||
       /^lock(?:\s+kar(?:\s*do|o)?)?$/.test(norm)
     ) {
       return {
@@ -575,7 +589,7 @@ function createFastPath(options = {}) {
         latencyMs: elapsed(),
       };
     }
-    if (/\b(?:what date|whats the date|what is the date|today date|todays date|current date|aaj ki date|aaj ki tareekh|aaj kya tareekh|aaj ka date|date kya|tareekh kya|date batao|tareekh batao|tarikh kya|tarikh batao)\b/.test(norm) || /^date$/.test(norm)) {
+    if (/\b(?:what date|whats the date|what is the date|tell me (?:the |today'?s )?date|today'?s? date|date today|current date|aaj ki date|aaj ki tareekh|aaj kya tareekh|aaj ka date|date kya|tareekh kya|date batao|tareekh batao|tarikh kya|tarikh batao)\b/.test(norm) || /^date$/.test(norm)) {
       return {
         matched: true,
         safeFastPath: true,
@@ -588,7 +602,7 @@ function createFastPath(options = {}) {
         latencyMs: elapsed(),
       };
     }
-    if (/\b(?:what day|which day|day is it|today day|aaj kaun sa din|aaj konsa din|aaj kya din|aaj kya vaar|aaj kaun sa var|din kya hai|day today|din batao)\b/.test(norm)) {
+    if (/\b(?:what day|which day|day is it|today day|aaj kaun\s*sa din|aaj konsa din|aaj kya din|aaj kya vaar|aaj kaun\s*sa var|din kya hai|day today|din batao)\b/.test(norm)) {
       return {
         matched: true,
         safeFastPath: true,
@@ -912,7 +926,7 @@ function createFastPath(options = {}) {
         latencyMs: elapsed(),
       };
     }
-    if (/\b(?:play|play music|play song|resume music|resume song|resume video|resume playback|gana chalao|gaana chalao|music chalao|gana bajao|gaana bajao|music bajao|chalao gana)\b/.test(norm) || /^resume$/.test(norm)) {
+    if (/\b(?:play|play music|play song|resume music|resume song|resume video|resume playback|gana chalao|gaana chalao|music chalao|gana baja(?:\s*do|o)|gaana baja(?:\s*do|o)|music baja(?:\s*do|o)|chalao gana)\b/.test(norm) || /^resume$/.test(norm)) {
       return {
         matched: true,
         safeFastPath: true,
@@ -1174,13 +1188,13 @@ function extractAppOrFolderVerb(norm) {
       .trim();
 
   // Exact bare verbs
-  if (/^(?:open|launch|start|kholo|khol|khol do)$/.test(norm)) {
+  if (/^(?:open|launch|start|kholo|khol|khol do|open karo|launch karo|start karo)$/.test(norm)) {
     return { verb: "open", target: "" };
   }
   if (/^(?:close|quit|exit|band kar|close karo)$/.test(norm)) {
     return { verb: "close", target: "" };
   }
-  if (/^(?:switch|switch to|focus|go to)$/.test(norm)) {
+  if (/^(?:switch|switch to|focus|go to|switch karo|svich karo)$/.test(norm)) {
     return { verb: "switch", target: "" };
   }
 

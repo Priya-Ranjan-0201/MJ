@@ -125,3 +125,17 @@ Current `v0.9.0-beta` Windows builds are **unsigned** and must be verified again
 | Speech synthesis (TTS) | Windows SAPI | AVSpeechSynthesizer / `say` | `espeak-ng` / `piper` |
 | Packaging & signing | NSIS `.exe` + portable `.zip` + `SHA256SUMS.txt` | `.dmg`/`.zip` + Developer ID + notarization | `AppImage` + `tar.gz` (x64) |
 | First verification milestone | Active QA (`npm run qa:checklist`) | Compile & smoke-test on Apple Silicon Mac | Verify Ubuntu LTS (X11 + Wayland) clean install |
+
+---
+
+## 9. Cloud Provider Free-Tier Terms & Limits (Reviewed 2026-12-22)
+
+> Cloud providers are **optional** and OFF in `local-only` mode. Limits change frequently; always verify your provider dashboard before heavy use. Model lists in **Settings → Cloud Brain** are user-editable and retired models are surfaced with an error badge.
+
+| Provider | Free Tier Availability | Typical Rate / Daily Limits (2026-12-22) | Data / Privacy Note |
+| --- | --- | --- | --- |
+| **Ollama (Local)** | Always free & offline | Hardware-limited only | Zero data leaves your PC |
+| **OpenRouter (`:free` models)** | Yes (API key required) | `20 RPM`; `50 RPD` (`< $10` lifetime credits) or `1,000 RPD` (`>= $10` lifetime credits); resets `00:00 UTC` | Subject to upstream free-model provider policy |
+| **Google Gemini API (Free Tier)** | Yes (per-project) | Flash/Flash-Lite ~`15–30 RPM`, `1M TPM`, `1,500 RPD`; Flash preview ~`10 RPM`/`500 RPD`; Pro/newer previews restricted or paid-only; resets midnight PT | Free-tier prompts may be used to improve Google products outside EEA/UK |
+| **NVIDIA NIM (`build.nvidia.com`)** | Free prototyping (no card) | Credit system phased out; dynamic per-model rate limits (~`40 RPM` typical, no free-tier increases) | Non-commercial prototyping only |
+| **OpenAI API** | No standing free tier | Pay-as-you-go billing required | API data not used for training by default |

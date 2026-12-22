@@ -33,6 +33,7 @@ MJ (formerly DOOM DOOM 2.0) builds upon open-source software credited below. Cop
 | `electron-builder` | `^26.18.0` | MIT | Desktop installer packaging (`npm run dist`) |
 | `js-yaml` | `4.3.3` | MIT | YAML parsing in scripts |
 | `marked` | `18.4.1` | MIT | Markdown rendering in scripts |
+| `truncate-utf8-bytes` *(transitive via `electron-builder → builder-util → sanitize-filename`)* | `1.0.2` | WTFPL | **Reviewed 2026-12-22 (dev/build-only):** permissive public-domain-equivalent helper used solely during installer packaging; not bundled into runtime `app.asar`. |
 
 ## Optional / Bundled Local Models
 

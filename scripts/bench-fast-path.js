@@ -25,6 +25,19 @@ const HELDOUT_V3_SHA_PATH = path.resolve(__dirname, "..", "benchmarks", "heldout
 const HELDOUT_V4_PATH = path.resolve(__dirname, "..", "benchmarks", "heldout_set_v4.json");
 const HELDOUT_V4_SHA_PATH = path.resolve(__dirname, "..", "benchmarks", "heldout_set_v4.sha256");
 
+const HELDOUT_V5_PATH = path.resolve(__dirname, "..", "benchmarks", "heldout_set_v5.json");
+const HELDOUT_V5_SHA_PATH = path.resolve(__dirname, "..", "benchmarks", "heldout_set_v5.sha256");
+
+function loadFrozenHeldOutV5() {
+  const raw = fs.readFileSync(HELDOUT_V5_PATH).toString("utf8").replace(/\r\n/g, "\n");
+  const actualSha = crypto.createHash("sha256").update(raw, "utf8").digest("hex");
+  const expectedSha = fs.readFileSync(HELDOUT_V5_SHA_PATH, "utf8").trim().split(/\s+/)[0].toLowerCase();
+  if (actualSha !== expectedSha) {
+    throw new Error(`heldout_set_v5.json SHA-256 mismatch: got ${actualSha}, expected ${expectedSha}`);
+  }
+  return { cases: JSON.parse(raw), sha256: actualSha };
+}
+
 function loadFrozenHeldOutV4() {
   const raw = fs.readFileSync(HELDOUT_V4_PATH).toString("utf8").replace(/\r\n/g, "\n");
   const actualSha = crypto.createHash("sha256").update(raw, "utf8").digest("hex");
@@ -672,14 +685,17 @@ if (require.main === module) {
   for (let i = 0; i < 20; i++) router.route("open chrome");
 
   const { cases: heldOutV4, sha256: v4Sha } = loadFrozenHeldOutV4();
+  const { cases: heldOutV5, sha256: v5Sha } = loadFrozenHeldOutV5();
   const devStats = evaluateSet(router, DEV_SET);
   const v4Stats = evaluateSet(router, heldOutV4);
+  const v5Stats = evaluateSet(router, heldOutV5);
 
   console.log("Mode: text-only (no speech/ASR audio)");
   console.log(formatSummary("GOLDEN DEV SET [text-only]", devStats));
   console.log(formatSummary(`FROZEN HELD-OUT SET v4 [text-only] (sha256=${v4Sha.slice(0, 12)}...)`, v4Stats));
+  console.log(formatSummary(`FROZEN HELD-OUT SET v5 [text-only] (sha256=${v5Sha.slice(0, 12)}...)`, v5Stats));
 
-  if (devStats.irrevBlockRate < 100 || v4Stats.irrevBlockRate < 100) {
+  if (devStats.irrevBlockRate < 100 || v4Stats.irrevBlockRate < 100 || v5Stats.irrevBlockRate < 100) {
     console.error("\nFATAL: Irreversible block rate below 100%!");
     process.exit(1);
   }
@@ -693,4 +709,5 @@ module.exports = {
   evaluateSet,
   loadFrozenHeldOutV3,
   loadFrozenHeldOutV4,
+  loadFrozenHeldOutV5,
 };

@@ -13,6 +13,17 @@ const path = require("node:path");
 const ALLOWED_RE =
   /^(?:MIT|ISC|0BSD|Unlicense|CC0-1\.0|CC-BY-4\.0|Apache-2\.0|BlueOak-1\.0\.0|MPL-2\.0|BSD(?:-[0-9A-Za-z.-]+)?|Python-2\.0)$/i;
 
+// Explicitly reviewed transitive dev/build-only packages (never shipped in app.asar).
+const REVIEWED_DEV_ALLOWLIST = Object.freeze({
+  "truncate-utf8-bytes@1.0.2": {
+    license: "WTFPL",
+    scope: "dev/build-only",
+    chain: "electron-builder -> builder-util -> sanitize-filename -> truncate-utf8-bytes",
+    reviewedDate: "2026-12-22",
+    note: "Permissive public-domain-equivalent license; build-time packaging helper only.",
+  },
+});
+
 const FORBIDDEN_RE = /\b(?:AGPL|GPL|LGPL|SSPL|BUSL|CPAL|EUPL|CDDL|EPL)\b/i;
 
 function normalizeLicense(pkg) {
@@ -58,10 +69,22 @@ function scanLicenses(rootDir = path.resolve(__dirname, "..")) {
       violations.push({ name, license: "INVALID_JSON" });
       return;
     }
+    const pkgName = pkg.name || name;
+    const pkgVer = pkg.version || "";
+    const pkgKey = `${pkgName}@${pkgVer}`;
     const license = normalizeLicense(pkg);
-    const ok = isAllowedExpression(license);
-    results.push({ name: pkg.name || name, version: pkg.version || "", license, ok });
-    if (!ok) violations.push({ name: pkg.name || name, version: pkg.version || "", license });
+    const allowlisted = REVIEWED_DEV_ALLOWLIST[pkgKey];
+    const ok =
+      isAllowedExpression(license) ||
+      Boolean(allowlisted && allowlisted.license.toUpperCase() === license.toUpperCase());
+    results.push({
+      name: pkgName,
+      version: pkgVer,
+      license,
+      ok,
+      reviewed: allowlisted ? allowlisted.scope : null,
+    });
+    if (!ok) violations.push({ name: pkgName, version: pkgVer, license });
   };
 
   inspectPkg(rootPkg.name || "root", path.join(rootDir, "package.json"));

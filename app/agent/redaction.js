@@ -62,7 +62,8 @@ const RULES = [
 ];
 
 const CARD_CANDIDATE_RE = /\b(?:\d[ -]*?){13,19}\b/g;
-const AADHAAR_RE = /\b([2-9]\d{3})[ -](\d{4})[ -](\d{4})\b|\b([2-9]\d{11})\b/g;
+const AADHAAR_RE =
+  /(?<![0-9A-Za-z-])([2-9]\d{3})[ -](\d{4})[ -](\d{4})(?![0-9A-Za-z-])|(?<![0-9A-Za-z-])([2-9]\d{11})(?![0-9A-Za-z-])/g;
 const EMAIL_RE = /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g;
 const PHONE_RE = /(?:\+91[\s-]?|0)?\b[6-9]\d{4}[\s-]?\d{5}\b|\+\d{1,3}[\s-]?\(?\d{3}\)?[\s-]?\d{3}[\s-]?\d{4}\b/g;
 
