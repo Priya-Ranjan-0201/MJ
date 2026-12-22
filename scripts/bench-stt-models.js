@@ -24,6 +24,8 @@ const CONFIGS = [
   { model: "tiny", device: "cuda", computeType: "float16" },
   { model: "base", device: "cpu", computeType: "int8" },
   { model: "base", device: "cuda", computeType: "float16" },
+  { model: "small", device: "cpu", computeType: "int8" },
+  { model: "small", device: "cuda", computeType: "float16" },
 ];
 
 function synth(text, outPath) {

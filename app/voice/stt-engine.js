@@ -849,7 +849,7 @@ function transcribeWavWithFasterWhisper(wavPath, opts = {}) {
   const cfg = {
     wavPath,
     cudaDir: useCuda ? cuda.dir : null,
-    model: opts.model || (useCuda ? "base" : "tiny"),
+    model: opts.model || (useCuda ? "small" : "tiny"),
     device,
     computeType: opts.computeType || (useCuda ? "float16" : "int8"),
     beamSize: opts.beamSize || 1,

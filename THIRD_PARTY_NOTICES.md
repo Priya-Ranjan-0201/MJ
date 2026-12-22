@@ -40,6 +40,7 @@ MJ (formerly DOOM DOOM 2.0) builds upon open-source software credited below. Cop
 | Model | License | Source URL | Redistribution | Commercial Use |
 | --- | --- | --- | :---: | :---: |
 | `whisper.cpp` `ggml-base-q5_1.bin` | MIT (OpenAI Whisper weights) | https://huggingface.co/ggerganov/whisper.cpp | Yes | Yes |
+| `Systran/faster-whisper-small` *(optional local cache; default when CUDA 12 detected)* | MIT (OpenAI Whisper weights, CTranslate2 conversion) | https://huggingface.co/Systran/faster-whisper-small | Yes | Yes |
 | Wespeaker / ECAPA-TDNN speaker-embedding ONNX *(optional `WeSpeaker ResNet34-LM ONNX`; downloaded only on explicit user opt-in via HTTPS, never auto-downloaded or bundled; fallback is MJ's MIT pure-JS `acoustic-proxy-fallback`)* | **Code:** Apache-2.0 · **VoxCeleb pretrained weights:** **CC BY 4.0** (attribution required — WeSpeaker follows dataset license) | https://github.com/wenet-e2e/wespeaker | Yes (retain Apache-2.0 & CC BY 4.0 attribution) | Yes (with attribution) |
 | NVIDIA CUDA 12 Runtime (`cublas64_12.dll`, `cudart64_12.dll`, `cudnn`) | NVIDIA CUDA Toolkit EULA (proprietary redistributable subset only — **NOT bundled by MJ**; discovered locally from user's system/PATH or Ollama convenience install, with automatic CPU `int8` fallback) | https://docs.nvidia.com/cuda/eula/index.html | Only under NVIDIA EULA Attachment A (MJ does **not** redistribute) | Not bundled |
 
