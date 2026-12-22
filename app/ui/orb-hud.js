@@ -153,6 +153,54 @@
     return out;
   }
 
+  const THEME_PALETTES = Object.freeze({
+    dark: Object.freeze({
+      bg: "#281A09",
+      haloFade: "rgba(40, 26, 9, 0)",
+      rim: "#FDFBD4",
+      rimAlpha: 0.28,
+      idleRing: "#D4A03E",
+      idleRingAlpha: 0.28,
+      coreA: "#E8C15A",
+      coreB: "#C05800",
+      coreC: "#713600",
+      glow: "#C05800",
+      thinkingRing: "#E8C15A",
+      speakStroke: "#FDFBD4",
+    }),
+    light: Object.freeze({
+      bg: "#FDFBD4",
+      haloFade: "rgba(253, 251, 212, 0)",
+      rim: "#713600",
+      rimAlpha: 0.34,
+      idleRing: "#C05800",
+      idleRingAlpha: 0.42,
+      coreA: "#E8C15A",
+      coreB: "#C05800",
+      coreC: "#713600",
+      glow: "#C05800",
+      thinkingRing: "#C05800",
+      speakStroke: "#713600",
+    }),
+  });
+
+  function normalizeTheme(next) {
+    return next === "light" ? "light" : "dark";
+  }
+
+  function readStoredTheme(win) {
+    try {
+      const storage = win && win.localStorage;
+      if (storage && typeof storage.getItem === "function") {
+        const raw = storage.getItem("mj.theme");
+        if (raw === "light" || raw === "dark") return raw;
+      }
+    } catch {
+      // Ignore storage access errors in sandboxed contexts.
+    }
+    return "dark";
+  }
+
   function createParticleOrb(canvas, options = {}) {
     if (!canvas || typeof canvas.getContext !== "function") {
       throw new TypeError("createParticleOrb requires a canvas element");
@@ -169,6 +217,7 @@
     const particles = createParticles(particleCount);
 
     let state = normalizeState(options.state || "idle");
+    let theme = normalizeTheme(options.theme || readStoredTheme(win));
     let level = clamp01(options.level || 0);
     let ttsLevel = clamp01(options.ttsLevel || 0);
     let complexity = clamp01(options.complexity || 0.35);
@@ -224,10 +273,11 @@
     }
 
     function drawCore(cx, cy, radius, meta, glowAlpha) {
+      const tp = THEME_PALETTES[theme] || THEME_PALETTES.dark;
       const halo = ctx.createRadialGradient(cx, cy, radius * 0.1, cx, cy, radius * 1.9);
-      halo.addColorStop(0, hexToRgba(meta.glow, glowAlpha));
-      halo.addColorStop(0.55, hexToRgba(meta.coreB, glowAlpha * 0.36));
-      halo.addColorStop(1, "rgba(40, 26, 9, 0)");
+      halo.addColorStop(0, hexToRgba(meta.glow, theme === "light" ? glowAlpha * 0.85 : glowAlpha));
+      halo.addColorStop(0.55, hexToRgba(meta.coreB, glowAlpha * (theme === "light" ? 0.3 : 0.36)));
+      halo.addColorStop(1, tp.haloFade);
       ctx.fillStyle = halo;
       ctx.beginPath();
       ctx.arc(cx, cy, radius * 1.9, 0, Math.PI * 2);
@@ -249,7 +299,7 @@
       ctx.arc(cx, cy, radius, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.strokeStyle = hexToRgba(PALETTE.cream, 0.28);
+      ctx.strokeStyle = hexToRgba(tp.rim, tp.rimAlpha);
       ctx.lineWidth = Math.max(1, radius * 0.04);
       ctx.beginPath();
       ctx.arc(cx, cy, radius * 0.96, 0, Math.PI * 2);
@@ -397,9 +447,10 @@
       drawCore(cx, cy, unit * coreScale, meta, glowAlpha);
 
       // State-specific rings / geometry
+      const tp = THEME_PALETTES[theme] || THEME_PALETTES.dark;
       ctx.save();
       if (state === "idle") {
-        ctx.strokeStyle = hexToRgba(PALETTE.gold, 0.28);
+        ctx.strokeStyle = hexToRgba(tp.idleRing, tp.idleRingAlpha);
         ctx.lineWidth = Math.max(1, unit * 0.022);
         ctx.beginPath();
         ctx.arc(cx, cy, unit * (0.68 + Math.sin(t * 1.4) * 0.03), 0, Math.PI * 2);
@@ -436,7 +487,7 @@
         // Orbit tightens cleanly as complexity rises from 0 to 1.
         const tightR = unit * (0.82 - complexity * 0.24);
         const speed = 1.6 + complexity * 3.8;
-        ctx.strokeStyle = hexToRgba(PALETTE.goldBright, 0.78);
+        ctx.strokeStyle = hexToRgba(tp.thinkingRing, 0.82);
         ctx.lineWidth = Math.max(1.5, unit * 0.038);
         ctx.beginPath();
         ctx.arc(cx, cy, tightR, t * speed, t * speed + Math.PI * 1.15);
@@ -469,7 +520,7 @@
         // Radial voice pulse bars + expanding ripple rings driven by ttsLevel.
         const pulse = 0.5 + 0.5 * Math.sin(t * 10);
         const rippleR = unit * (0.58 + ttsLevel * 0.26 + pulse * 0.08);
-        ctx.strokeStyle = hexToRgba(PALETTE.cream, 0.48 + ttsLevel * 0.42);
+        ctx.strokeStyle = hexToRgba(tp.speakStroke, 0.48 + ttsLevel * 0.42);
         ctx.lineWidth = Math.max(1.5, unit * 0.03);
         ctx.beginPath();
         ctx.arc(cx, cy, rippleR, 0, Math.PI * 2);
@@ -674,6 +725,14 @@
       getState() {
         return state;
       },
+      setTheme(next) {
+        theme = normalizeTheme(next);
+        renderFrame();
+        return theme;
+      },
+      getTheme() {
+        return theme;
+      },
       setLevel(next) {
         level = clamp01(next);
         if (reducedMotion || paused || !raf) renderFrame();
@@ -842,6 +901,7 @@
     ORB_STATES,
     STATE_META,
     PALETTE,
+    THEME_PALETTES,
   };
 
   if (root) {

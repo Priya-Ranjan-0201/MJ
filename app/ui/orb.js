@@ -10,6 +10,18 @@
 
   let orbState = "idle";
   let expanded = false;
+  let orbTheme = (() => {
+    try {
+      const saved = window.localStorage?.getItem("mj.theme");
+      return saved === "light" ? "light" : "dark";
+    } catch {
+      return "dark";
+    }
+  })();
+
+  if (document.documentElement) {
+    document.documentElement.dataset.theme = orbTheme;
+  }
 
   const canvas = el("canvas", {
     id: "floatingOrbCanvas",
@@ -38,6 +50,7 @@
   const hud = createParticleOrb(canvas, {
     size: 52,
     state: orbState,
+    theme: orbTheme,
     particleCount: 28,
   });
 
@@ -74,6 +87,19 @@
 
   function getState() {
     return orbState;
+  }
+
+  function setTheme(next) {
+    orbTheme = next === "light" ? "light" : "dark";
+    if (document.documentElement) {
+      document.documentElement.dataset.theme = orbTheme;
+    }
+    hud.setTheme?.(orbTheme);
+    return orbTheme;
+  }
+
+  function getTheme() {
+    return orbTheme;
   }
 
   function setLevel(level) {
@@ -134,6 +160,8 @@
   host.append(shell);
   window.__mjOrb = {
     setState,
+    setTheme,
+    getTheme,
     setExpanded: (on) => {
       expanded = Boolean(on);
       render();

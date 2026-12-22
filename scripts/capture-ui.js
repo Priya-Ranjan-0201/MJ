@@ -215,6 +215,50 @@ async function runInsideElectron(opts) {
           true,
         );
         saved.push(await capturePagePng(mainWin, path.join(opts.outDir, "onboarding.png"), 450));
+
+        // Settings scrolled to Voice ID (Owner filter) card
+        await mainWin.webContents.executeJavaScript(
+          `(() => {
+            window.__mjUI.closeOnboarding && window.__mjUI.closeOnboarding();
+            window.__mjUI.setLanguage && window.__mjUI.setLanguage("en");
+            window.__mjUI.setTheme && window.__mjUI.setTheme("dark");
+            window.__mjUI.setTab && window.__mjUI.setTab("settings");
+            return 0;
+          })()`,
+          true,
+        );
+        await wait(350);
+        await mainWin.webContents.executeJavaScript(
+          `(() => {
+            if (window.__mjUI && typeof window.__mjUI.showVoiceId === "function") {
+              window.__mjUI.showVoiceId();
+              return true;
+            }
+            const nodes = Array.from(document.querySelectorAll("h2, h3, h4, .mj-card"));
+            const card = nodes.find((el) => /Voice ID/i.test(el.textContent || ""));
+            if (card) {
+              const target = card.closest(".mj-card") || card;
+              target.scrollIntoView({ behavior: "instant", block: "center" });
+              return true;
+            }
+            return false;
+          })()`,
+          true,
+        );
+        saved.push(await capturePagePng(mainWin, path.join(opts.outDir, "settings-voice-id.png"), 450));
+
+        // Voice Debug showing a real fast-path hit triggered via existing send IPC
+        await mainWin.webContents.executeJavaScript(
+          `(() => {
+            window.__mjUI.setTab && window.__mjUI.setTab("debug");
+            try {
+              window.pilot?.send?.("send", "what time is it");
+            } catch {}
+            return 0;
+          })()`,
+          true,
+        );
+        saved.push(await capturePagePng(mainWin, path.join(opts.outDir, "debug-fast-path.png"), 650));
       }
     }
 
@@ -265,21 +309,23 @@ async function runInsideElectron(opts) {
       await orbWin.loadFile(orbHtml);
       orbWin.focus();
       await wait(700);
-      await orbWin.webContents.executeJavaScript(
-        `window.__mjOrb && (window.__mjOrb.setExpanded(true), window.__mjOrb.setState("idle")); 0`,
-        true,
-      );
-      saved.push(await capturePagePng(orbWin, path.join(opts.outDir, "orb.png"), 350));
-      await orbWin.webContents.executeJavaScript(
-        `window.__mjOrb && window.__mjOrb.setState("listening"); 0`,
-        true,
-      );
-      saved.push(await capturePagePng(orbWin, path.join(opts.outDir, "orb-listening.png"), 350));
-      await orbWin.webContents.executeJavaScript(
-        `window.__mjOrb && window.__mjOrb.setState("confirming"); 0`,
-        true,
-      );
-      saved.push(await capturePagePng(orbWin, path.join(opts.outDir, "orb-confirming.png"), 350));
+      const orbCaptures = [
+        { file: "orb.png", state: "idle", expanded: true, level: 0 },
+        { file: "orb-listening.png", state: "listening", expanded: true, level: 0.78 },
+        { file: "orb-thinking.png", state: "thinking", expanded: true, level: 0.65 },
+        { file: "orb-tool.png", state: "tool", expanded: true, level: 0 },
+        { file: "orb-speaking.png", state: "speaking", expanded: true, level: 0.72 },
+        { file: "orb-confirming.png", state: "confirming", expanded: true, level: 0 },
+        { file: "orb-done.png", state: "done", expanded: true, level: 0 },
+        { file: "orb-error.png", state: "error", expanded: true, level: 0 },
+      ];
+      for (const cap of orbCaptures) {
+        await orbWin.webContents.executeJavaScript(
+          `window.__mjOrb && (window.__mjOrb.setExpanded(${cap.expanded}), window.__mjOrb.setState(${JSON.stringify(cap.state)}), window.__mjOrb.setLevel && window.__mjOrb.setLevel(${cap.level}), window.__mjOrb.setTtsLevel && window.__mjOrb.setTtsLevel(${cap.level}), window.__mjOrb.setComplexity && window.__mjOrb.setComplexity(${cap.level})); 0`,
+          true,
+        );
+        saved.push(await capturePagePng(orbWin, path.join(opts.outDir, cap.file), 350));
+      }
     }
 
     if (opts.exe) {
