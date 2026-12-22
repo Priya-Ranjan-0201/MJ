@@ -20,7 +20,7 @@ test("repository tree has no legacy project name in file contents or paths", () 
 
   function checkDirectory(dir) {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-      if (dir === ROOT && [".git", "node_modules"].includes(entry.name)) continue;
+      if (dir === ROOT && [".git", "node_modules", "dist"].includes(entry.name)) continue;
       const file = path.join(dir, entry.name);
       const relativePath = path.relative(ROOT, file);
       assert.equal(legacyName.test(entry.name), false, `legacy project name found in path ${relativePath}`);

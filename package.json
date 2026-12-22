@@ -155,6 +155,7 @@
     "@tesseract.js-data/eng": "1.0.0",
     "electron-updater": "6.8.11",
     "koffi": "^3.5.0",
+    "onnxruntime-node": "1.31.1",
     "tesseract-wasm": "0.11.0",
     "ws": "^8.23.2"
   },

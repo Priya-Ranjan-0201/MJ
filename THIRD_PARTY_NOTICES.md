@@ -17,6 +17,7 @@ MJ (formerly DOOM DOOM 2.0) builds upon open-source software credited below. Cop
 | `@tesseract.js-data/eng` | `1.0.0` | Apache-2.0 | https://www.npmjs.com/package/@tesseract.js-data/eng | Yes | Yes |
 | `electron-updater` | `6.8.11` | MIT | https://www.npmjs.com/package/electron-updater | Yes | Yes |
 | `koffi` | `^3.5.0` | MIT | https://www.npmjs.com/package/koffi | Yes | Yes |
+| `onnxruntime-node` | `1.31.1` | MIT | https://www.npmjs.com/package/onnxruntime-node | Yes | Yes |
 | `tesseract-wasm` | `0.11.0` | MIT | https://www.npmjs.com/package/tesseract-wasm | Yes | Yes |
 | `ws` | `^8.23.2` | MIT | https://www.npmjs.com/package/ws | Yes | Yes |
 | `electron` *(runtime shell, devDep)* | `^45.7.0` | MIT | https://www.npmjs.com/package/electron | Yes | Yes |
@@ -38,6 +39,7 @@ MJ (formerly DOOM DOOM 2.0) builds upon open-source software credited below. Cop
 | Model | License | Source URL | Redistribution | Commercial Use |
 | --- | --- | --- | :---: | :---: |
 | `whisper.cpp` `ggml-base-q5_1.bin` | MIT (OpenAI Whisper weights) | https://huggingface.co/ggerganov/whisper.cpp | Yes | Yes |
+| Wespeaker / ECAPA-TDNN speaker-embedding ONNX *(optional; downloaded on explicit first use, never bundled without weights)* | Apache-2.0 | https://github.com/wenet-e2e/wespeaker | Yes | Yes |
 
 ## Full Upstream MIT License Text (Desktop Base / Opensky)
 
