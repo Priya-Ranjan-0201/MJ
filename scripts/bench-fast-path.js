@@ -1,18 +1,36 @@
 /**
  * Benchmark harness for G3 Instant Fast Path (EN / HI Devanagari / Hinglish).
+ * Evaluation mode: TEXT-ONLY (normalized utterance text, NOT speech/ASR audio).
  *
  * Includes:
- *   - DEV_SET: 320+ labeled golden dev commands (110+ EN, 105+ HI, 105+ Hinglish)
+ *   - DEV_SET: 325+ labeled golden dev commands (EN, HI Devanagari, Hinglish)
  *     spanning every G3 command family, ambiguous cases, negatives, and
  *     irreversible safety cases.
- *   - HELD_OUT_SET: Separate frozen held-out set (never tuned on).
+ *   - HELD_OUT_V3: Separate frozen held-out set (benchmarks/heldout_set_v3.json),
+ *     SHA-256 verified against benchmarks/heldout_set_v3.sha256 (never tuned on!).
  *
  * Usage:
  *   node scripts/bench-fast-path.js
  */
 "use strict";
 
+const crypto = require("node:crypto");
+const fs = require("node:fs");
+const path = require("node:path");
 const { createFastPath } = require("../app/router/fast-path");
+
+const HELDOUT_V3_PATH = path.resolve(__dirname, "..", "benchmarks", "heldout_set_v3.json");
+const HELDOUT_V3_SHA_PATH = path.resolve(__dirname, "..", "benchmarks", "heldout_set_v3.sha256");
+
+function loadFrozenHeldOutV3() {
+  const raw = fs.readFileSync(HELDOUT_V3_PATH).toString("utf8").replace(/\r\n/g, "\n");
+  const actualSha = crypto.createHash("sha256").update(raw, "utf8").digest("hex");
+  const expectedSha = fs.readFileSync(HELDOUT_V3_SHA_PATH, "utf8").trim().split(/\s+/)[0].toLowerCase();
+  if (actualSha !== expectedSha) {
+    throw new Error(`heldout_set_v3.json SHA-256 mismatch: got ${actualSha}, expected ${expectedSha}`);
+  }
+  return { cases: JSON.parse(raw), sha256: actualSha };
+}
 
 // Helper constructors to keep the dataset compact and readable.
 const ok = (lang, cat, text, intent, action) => ({ lang, cat, text, expect: "safe", intent, action });
@@ -187,6 +205,11 @@ const DEV_SET = [
   // volume
   ok("hi", "volume", "वॉल्यूम पचास करो", "volume", "volume_set"),
   ok("hi", "volume", "वॉल्यूम अस्सी करो", "volume", "volume_set"),
+  ok("hi", "volume", "वॉल्यूम चालीस करो", "volume", "volume_set"),
+  ok("hi", "volume", "वॉल्यूम पैंतालीस करो", "volume", "volume_set"),
+  ok("hi", "volume", "वॉल्यूम पचपन करो", "volume", "volume_set"),
+  ok("hi", "volume", "वॉल्यूम सत्तर करो", "volume", "volume_set"),
+  ok("hi", "volume", "वॉल्यूम निन्यानवे करो", "volume", "volume_set"),
   ok("hi", "volume", "वॉल्यूम ३० करो", "volume", "volume_set"),
   ok("hi", "volume", "आवाज़ बढ़ाओ", "volume", "volume_up"),
   ok("hi", "volume", "वॉल्यूम ज्यादा करो", "volume", "volume_up"),
@@ -197,6 +220,8 @@ const DEV_SET = [
   // brightness
   ok("hi", "brightness", "ब्राइटनेस अस्सी करो", "brightness", "brightness_set"),
   ok("hi", "brightness", "ब्राइटनेस पचास करो", "brightness", "brightness_set"),
+  ok("hi", "brightness", "ब्राइटनेस पैंसठ करो", "brightness", "brightness_set"),
+  ok("hi", "brightness", "ब्राइटनेस पचानवे करो", "brightness", "brightness_set"),
   ok("hi", "brightness", "चमक बढ़ाओ", "brightness", "brightness_up"),
   ok("hi", "brightness", "ब्राइटनेस बढ़ाओ", "brightness", "brightness_up"),
   ok("hi", "brightness", "ब्राइटनेस कम करो", "brightness", "brightness_down"),
@@ -591,13 +616,15 @@ if (require.main === module) {
   // Warm up JIT once (not counted in reported latencies).
   for (let i = 0; i < 20; i++) router.route("open chrome");
 
+  const { cases: heldOutV3, sha256: v3Sha } = loadFrozenHeldOutV3();
   const devStats = evaluateSet(router, DEV_SET);
-  const heldOutStats = evaluateSet(router, HELD_OUT_SET);
+  const v3Stats = evaluateSet(router, heldOutV3);
 
-  console.log(formatSummary("GOLDEN DEV SET", devStats));
-  console.log(formatSummary("FROZEN HELD-OUT SET", heldOutStats));
+  console.log("Mode: text-only (no speech/ASR audio)");
+  console.log(formatSummary("GOLDEN DEV SET [text-only]", devStats));
+  console.log(formatSummary(`FROZEN HELD-OUT SET v3 [text-only] (sha256=${v3Sha.slice(0, 12)}...)`, v3Stats));
 
-  if (devStats.irrevBlockRate < 100 || heldOutStats.irrevBlockRate < 100) {
+  if (devStats.irrevBlockRate < 100 || v3Stats.irrevBlockRate < 100) {
     console.error("\nFATAL: Irreversible block rate below 100%!");
     process.exit(1);
   }
@@ -609,4 +636,5 @@ module.exports = {
   BENCH_CONTACTS,
   BENCH_ALIASES,
   evaluateSet,
+  loadFrozenHeldOutV3,
 };

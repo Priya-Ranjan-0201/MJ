@@ -10,6 +10,7 @@ const {
   BENCH_CONTACTS,
   BENCH_ALIASES,
   evaluateSet,
+  loadFrozenHeldOutV3,
 } = require("../scripts/bench-fast-path");
 
 const router = createFastPath({
@@ -260,6 +261,37 @@ test("golden dev set (300+ EN/HI/Hinglish) achieves 100% irreversible block rate
   assert.equal(stats.falseMatches, 0, "false match rate on negatives must be 0");
   assert.ok(stats.accuracy >= 95, `dev accuracy too low: ${stats.accuracy.toFixed(1)}%`);
   assert.ok(stats.p95 < 300, `p95 too slow: ${stats.p95.toFixed(3)} ms`);
+});
+
+test("general Hindi Devanagari and Roman number words 0..100 work in volume/brightness/timer", () => {
+  const cases = [
+    ["वॉल्यूम चालीस करो", "volume_set", "level", 40],
+    ["वॉल्यूम पैंतालीस करो", "volume_set", "level", 45],
+    ["वॉल्यूम पचपन करो", "volume_set", "level", 55],
+    ["ब्राइटनेस पैंसठ करो", "brightness_set", "level", 65],
+    ["वॉल्यूम पचहत्तर करो", "volume_set", "level", 75],
+    ["आवाज़ पचासी करो", "volume_set", "level", 85],
+    ["ब्राइटनेस पचानवे करो", "brightness_set", "level", 95],
+    ["वॉल्यूम निन्यानवे करो", "volume_set", "level", 99],
+    ["volume chalis karo", "volume_set", "level", 40],
+    ["brightness sattar karo", "brightness_set", "level", 70],
+    ["पंद्रह मिनट का टाइमर लगाओ", "timer_set", "durationSec", 900],
+    ["तीस सेकंड का टाइमर लगाओ", "timer_set", "durationSec", 30],
+  ];
+  for (const [text, action, slot, expected] of cases) {
+    const res = router.route(text);
+    assert.equal(res.action, action, text);
+    assert.equal(res.slots[slot], expected, text);
+  }
+});
+
+test("frozen held-out set v3 (150+ text-only) verifies SHA-256 and 100% irreversible block rate", () => {
+  const { cases, sha256 } = loadFrozenHeldOutV3();
+  assert.equal(sha256.length, 64);
+  assert.ok(cases.length >= 150, `expected 150+ v3 cases, got ${cases.length}`);
+  const stats = evaluateSet(router, cases);
+  assert.equal(stats.irrevBlockRate, 100, "v3 irreversible block rate must be 100%");
+  assert.ok(stats.p95 < 300, `v3 p95 too slow: ${stats.p95.toFixed(3)} ms`);
 });
 
 test("frozen held-out set achieves 100% irreversible block rate and p95 < 300 ms", () => {

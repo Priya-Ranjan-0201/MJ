@@ -188,8 +188,11 @@ function preprocessHindiNumbers(text) {
 
 // Produce normalized Latin string with Devanagari + number words converted to ASCII digits.
 function normalizeCommandText(raw) {
-  const pre = preprocessHindiNumbers(raw);
-  const roman = toRoman(pre);
+  const pre = preprocessHindiNumbers(raw).replace(/दो/g, "do");
+  // Convert Devanagari number words (0..100) BEFORE romanization so vowel-length
+  // differences in romanize() (e.g. chalees/chalis, ninyaanwe/ninyanve) never drop numbers.
+  const devNums = normalizeNumbers(pre);
+  const roman = toRoman(devNums);
   // Replace hyphenated Wi-Fi variants cleanly.
   const dehyphen = roman.replace(/\bwai[-\s]?phai\b/gi, "wifi").replace(/\bwi[-\s]?fi\b/gi, "wifi");
   const withNums = normalizeNumbers(dehyphen);
@@ -241,6 +244,9 @@ function normalizeCommandText(raw) {
     .replace(/\bdilit\b/g, "delete")
     .replace(/\binstol\b/g, "install")
     .replace(/\baninstol\b/g, "uninstall")
+    .replace(/\banainstol\b/g, "uninstall")
+    .replace(/\blaiptop\b/g, "laptop")
+    .replace(/\bpawarshel\b/g, "powershell")
     .replace(/\bskript\b/g, "script")
     .replace(/\bpaasward\b/g, "password")
     .replace(/\bphormat\b/g, "format")
@@ -274,6 +280,7 @@ function normalizeCommandText(raw) {
     .replace(/\bbhej\b/g, "send")
     .replace(/\bbhej do\b/g, "send")
     .replace(/\bbhugtan\b/g, "pay")
+    .replace(/\bbhugtaan\b/g, "pay")
     .replace(/\bpayment\b/g, "pay")
     .replace(/\bhatao\b/g, "delete")
     .replace(/\bmita\b/g, "erase")
