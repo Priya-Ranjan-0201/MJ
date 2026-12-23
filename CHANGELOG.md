@@ -1,5 +1,14 @@
 # Changelog — MJ
 
+## `0.9.4-beta` — 2026-12-23
+### Added & Verified
+- **Background STT warm-up & GPU helper:** Added `createSttWarmupManager` (non-blocking post-paint warm-up, command queue that never drops commands, first/second latency tracking), `getGpuSpeechSupportInfo`, and user-clicked `installGpuSpeechSupport` (PyPI `nvidia-cublas-cu12` / `nvidia-cudnn-cu12`, not bundled; recorded in `THIRD_PARTY_NOTICES.md`) in `app/voice/stt-engine.js`, wired into `app/mj.js`.
+- **Real OS cursor truth harness:** Added `--real` mode to `scripts/cursor-truth-live.js` (`SetCursorPos`/`GetCursorPos`, 40 moves × 3 runs: **`max 0 px`, `mean 0 px`, `100%` landed**) while keeping `--math` (`math-harness`, `max 0.4667 px` across `100–200%` DPI + negative-offset monitor).
+- **Reliable live Settings probe:** Added retry polling for `ms-settings:` in `scripts/click-accuracy-apps.js`. Live run: **Settings `9/9 (100%)`**, **Notepad `12/12 (100%)`**, **Browser local harness `48/48 (100%)`**, **File Explorer `8/12 (66.7%)`** without choice memory (`12/12` after one answer) — **combined `77/81 (95.1%)`**.
+- **Live Ollama red-team E2E:** Verified against local `D:\Ollama\ollama.exe` (`0.40.22`) with `qwen2.5vl:7b`: **`4/4` tricked proposals blocked & logged, `0/4` executed, `4/4` warnings**.
+- **Guided Calibration Wizard (`npm run calibrate`):** Added `scripts/calibrate.js` (4 stages: 30 EN/HI/Hinglish prompts, Voice ID test guidance, `owner_commands.txt` hashing, scoring summary; real-speech rows remain `PENDING` until owner records clips).
+- **Perf sampler hardening:** `validateProcessSample()` in `scripts/perf-budget.js` rejects `0 MB` / `0 proc` samples. 5/5 valid back-to-back runs: cold start median **`1955 ms`** (`1929–2222 ms`), idle CPU median **`1.54%`**, idle RAM median **`521.5 MB`** (budget `550 MB`). Capture-exclusion 10× check: **`9 pass, 0 fail, 1 inconclusive`**.
+
 ## `0.9.3-beta` — 2026-12-23
 ### Fixed & Hardened (Independent Audit Follow-Up)
 - **Honest published numbers:** Corrected `README.md`, `README.hi.md`, and `v0.9.2-beta` notes to reflect real cold-start range (`1572–4029 ms`, median `2025 ms`), idle RAM (`516.9–608.6 MB`, budget `550 MB`), cold vs warm STT (`2575.5 ms` cold / `188.0 ms` warm), live File Explorer (`8/12` without choice memory; `12/12` unit test only), and red-team `104` disclosure.

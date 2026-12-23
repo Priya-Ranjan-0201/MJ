@@ -67,9 +67,9 @@ Light, Dark, Auto, and High-Contrast themes with adjustable text sizes, <code>Ho
 
 | Platform | Package | Status | Notes |
 | --- | --- | --- | --- |
-| **Windows 11 (x64)** | [Installer (`.exe`)](https://github.com/Priya-Ranjan-0201/MJ/releases/download/v0.9.3-beta/MJ-0.9.3-beta-win-x64-Setup.exe) | **Active Beta** | One-click installer with Desktop &amp; Start Menu shortcuts |
-| **Windows 11 (x64)** | [Portable (`.zip`)](https://github.com/Priya-Ranjan-0201/MJ/releases/download/v0.9.3-beta/MJ-0.9.3-beta-win-x64.zip) | **Active Beta** | Unzip anywhere and run `MJ.exe` |
-| **Checksums** | [`SHA256SUMS.txt`](https://github.com/Priya-Ranjan-0201/MJ/releases/download/v0.9.3-beta/SHA256SUMS.txt) | **On release** | Verify before running unsigned beta builds |
+| **Windows 11 (x64)** | [Installer (`.exe`)](https://github.com/Priya-Ranjan-0201/MJ/releases/download/v0.9.4-beta/MJ-0.9.4-beta-win-x64-Setup.exe) | **Active Beta** | One-click installer with Desktop &amp; Start Menu shortcuts |
+| **Windows 11 (x64)** | [Portable (`.zip`)](https://github.com/Priya-Ranjan-0201/MJ/releases/download/v0.9.4-beta/MJ-0.9.4-beta-win-x64.zip) | **Active Beta** | Unzip anywhere and run `MJ.exe` |
+| **Checksums** | [`SHA256SUMS.txt`](https://github.com/Priya-Ranjan-0201/MJ/releases/download/v0.9.4-beta/SHA256SUMS.txt) | **On release** | Verify before running unsigned beta builds |
 | **Windows 10 (x64)** | [Build from source](#build-from-source) | **Untested** | Not yet tested on Windows 10 hardware |
 | **macOS** (Apple Silicon / Intel) | [Build from source](#build-from-source) | **Untested** | Experimental — see [port roadmap](docs/USAGE.md#8-macos--linux-port-roadmap-phase-30) |
 | **Linux (x64)** | [Build from source](#build-from-source) | **Untested** | Experimental — see [port roadmap](docs/USAGE.md#8-macos--linux-port-roadmap-phase-30) |
@@ -77,11 +77,11 @@ Light, Dark, Auto, and High-Contrast themes with adjustable text sizes, <code>Ho
 <details>
 <summary><strong>Verify SHA-256 hash (unsigned Windows beta)</strong></summary>
 
-Because `v0.9.3-beta` is not yet code-signed, Windows SmartScreen may show *"Windows protected your PC"*. Compare the hash with `SHA256SUMS.txt` on the release page:
+Because `v0.9.4-beta` is not yet code-signed, Windows SmartScreen may show *"Windows protected your PC"*. Compare the hash with `SHA256SUMS.txt` on the release page:
 
 ```powershell
-Get-FileHash .\MJ-0.9.3-beta-win-x64-Setup.exe -Algorithm SHA256
-Get-FileHash .\MJ-0.9.3-beta-win-x64.zip -Algorithm SHA256
+Get-FileHash .\MJ-0.9.4-beta-win-x64-Setup.exe -Algorithm SHA256
+Get-FileHash .\MJ-0.9.4-beta-win-x64.zip -Algorithm SHA256
 ```
 
 Code signing setup (SignPath Foundation OSS &amp; Azure Trusted Signing) is documented in [docs/USAGE.md](docs/USAGE.md#7-code-signing-setup-phase-14).
