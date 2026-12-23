@@ -293,7 +293,17 @@ function recordWavWithFfmpeg(outPath, { durationSec = 4, device = null } = {}) {
   fs.mkdirSync(path.dirname(outPath), { recursive: true });
   let inputArgs;
   if (process.platform === "win32") {
-    inputArgs = ["-f", "dshow", "-i", `audio=${device || "default"}`];
+    let audioDevice = device;
+    if (!audioDevice) {
+      const probe = spawnSync("ffmpeg", ["-list_devices", "true", "-f", "dshow", "-i", "dummy"], {
+        encoding: "utf8",
+        stdio: ["ignore", "pipe", "pipe"],
+      });
+      const listing = `${probe.stdout || ""}\n${probe.stderr || ""}`;
+      const match = listing.match(/"([^"]+)"\s+\(audio\)/);
+      audioDevice = match ? match[1] : "default";
+    }
+    inputArgs = ["-f", "dshow", "-i", `audio=${audioDevice}`];
   } else if (process.platform === "darwin") {
     inputArgs = ["-f", "avfoundation", "-i", device || ":0"];
   } else {
