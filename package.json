@@ -1,7 +1,7 @@
 {
   "name": "mj-voice-agent",
   "productName": "MJ",
-  "version": "0.9.4-beta",
+  "version": "0.9.5-beta",
   "private": true,
   "description": "The free, private voice agent for Windows. Works offline. Speaks English, Hindi and Hinglish.",
   "author": "Priya Ranjan",
