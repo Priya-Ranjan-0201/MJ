@@ -56,7 +56,7 @@ const RULES = [
   },
   {
     category: "bank_account",
-    re: /\b((?:account|acct|a\/c|iban)\s*(?:(?:no\.?|number|#)\s*)?(?:[:=]\s*)?)([A-Z]{2}\d{2}[A-Z0-9]{10,24}|\d{9,18})\b/gi,
+    re: /\b((?:account|acct|a\/c|iban)[\s_-]*(?:(?:no\.?|number|#)\s*)?(?:[:=]\s*)?)([A-Z]{2}\d{2}[A-Z0-9]{10,24}|\d{9,18})\b/gi,
     replace: (_m, prefix) => `${prefix}[REDACTED:BANK_ACCOUNT]`,
   },
 ];
@@ -98,7 +98,7 @@ function redactSecrets(input, { includeContactPII = false } = {}) {
   // Aadhaar-style 12-digit numbers (starts with 2-9).
   // Context check: ignore unlabelled tracking/order/invoice/shipment/serial references.
   const NON_ID_CONTEXT_RE =
-    /\b(?:tracking|shipment|parcel|order|invoice|receipt|serial|ticket|ref(?:erence)?)\s*(?:no\.?|number|id|ref|#)?\s*[:=-]?\s*$/i;
+    /\b(?:tracking|shipment|parcel|order|invoice|receipt|serial|ticket|ref(?:erence)?)[\s_-]*(?:no\.?|number|id|ref|#)?\s*[:=-]?\s*$/i;
   AADHAAR_RE.lastIndex = 0;
   text = text.replace(AADHAAR_RE, (match, _g1, _g2, _g3, _g4, offset, whole) => {
     if (match.includes("[REDACTED:")) return match;

@@ -687,17 +687,33 @@
         body: el("div", { class: "mj-stack" }, [
           el("div", { class: "mj-set-row" }, [
             el("div", { class: "mj-set-copy" }, [el("b", { text: "Theme" }), el("small", { text: "Light, Dark, Auto, or High-Contrast." })]),
-            Segmented({
-              ariaLabel: "Theme",
-              value: state.theme,
-              options: [
-                { label: "Light", value: "light" },
-                { label: "Dark", value: "dark" },
-                { label: "Auto", value: "system" },
-                { label: "Contrast", value: "high-contrast" },
-              ],
-              onChange: (v) => { applyTheme(v); if (v !== "high-contrast") runAction("theme", v); render(); },
-            }),
+            el("div", { class: "mj-stack", style: "gap:8px;align-items:flex-end" }, [
+              Segmented({
+                ariaLabel: "Theme",
+                value: state.theme,
+                options: [
+                  { label: "Light", value: "light" },
+                  { label: "Dark", value: "dark" },
+                  { label: "Auto", value: "system" },
+                  { label: "Contrast", value: "high-contrast" },
+                ],
+                onChange: (v) => { applyTheme(v); if (v !== "high-contrast") runAction("theme", v); render(); },
+              }),
+              el("div", { class: "mj-row", style: "gap:6px", role: "group", "aria-label": "Theme preview swatches" }, [
+                { id: "light", label: "Light", bg: "#FDF8F0", fg: "#2E1C10", ac: "#C05800" },
+                { id: "dark", label: "Dark", bg: "#1B120C", fg: "#F5ECE0", ac: "#D4AF37" },
+                { id: "high-contrast", label: "High Contrast", bg: "#000000", fg: "#FFFFFF", ac: "#FFD60A" },
+              ].map((sw) => el("button", {
+                type: "button",
+                title: `Preview ${sw.label} theme`,
+                "aria-label": `Switch to ${sw.label} theme`,
+                style: `display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:999px;border:1px solid ${state.theme === sw.id ? sw.ac : "var(--border)"};background:${sw.bg};color:${sw.fg};font-size:11px;cursor:pointer`,
+                onClick: () => { applyTheme(sw.id); if (sw.id !== "high-contrast") runAction("theme", sw.id); render(); },
+              }, [
+                el("span", { style: `width:8px;height:8px;border-radius:50%;background:${sw.ac};display:inline-block` }),
+                document.createTextNode(sw.label),
+              ]))),
+            ]),
           ]),
           el("hr", { class: "mj-sep" }),
           el("div", { class: "mj-set-row" }, [
@@ -1527,13 +1543,51 @@
     );
   }
 
+  let shortcutsEl = null;
+  const VERIFIED_SHORTCUTS = [
+    { keys: "Ctrl + Space", desc: "Toggle floating MJ orb / bar" },
+    { keys: "Ctrl + K", desc: "Open / close command palette" },
+    { keys: "?", desc: "Open this keyboard shortcut cheat-sheet" },
+    { keys: "Esc (×2)", desc: "Emergency stop active session" },
+    { keys: "Esc", desc: "Close open dialog or palette" },
+    { keys: "↑ / ↓ / Enter", desc: "Navigate and run palette item" },
+  ];
+
+  function openShortcuts() {
+    closeShortcuts();
+    const rows = VERIFIED_SHORTCUTS.map((s) =>
+      el("div", { class: "mj-between", style: "padding:6px 0;border-bottom:1px solid var(--border)" }, [
+        el("span", { text: s.desc }),
+        el("kbd", { style: "padding:2px 8px;border-radius:6px;border:1px solid var(--border);font-family:var(--font-mono);font-size:12px", text: s.keys }),
+      ]),
+    );
+    shortcutsEl = Sheet({
+      id: "shortcutsModal",
+      title: "Keyboard shortcuts",
+      subtitle: "Press Esc to close",
+      body: el("div", { role: "dialog", "aria-modal": "true", "aria-label": "Keyboard shortcuts", class: "mj-stack" }, rows),
+      onClose: closeShortcuts,
+    });
+    shortcutsEl.classList.add("is-top");
+    document.body.append(shortcutsEl);
+  }
+  function closeShortcuts() {
+    if (shortcutsEl) { shortcutsEl.remove(); shortcutsEl = null; }
+  }
+
   /* ── Events & Deterministic Test/Capture Hook ───────────────────────────── */
   document.addEventListener("keydown", (e) => {
+    const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+    const typing = tag === "input" || tag === "textarea" || tag === "select" || Boolean(e.target && e.target.isContentEditable);
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
       e.preventDefault();
       if (state.paletteOpen) closePalette(); else openPalette();
+    } else if (e.key === "?" && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      e.preventDefault();
+      if (shortcutsEl) closeShortcuts(); else openShortcuts();
     } else if (e.key === "Escape") {
-      if (state.paletteOpen) closePalette();
+      if (shortcutsEl) closeShortcuts();
+      else if (state.paletteOpen) closePalette();
       else if (state.onboardingOpen) closeOnboarding();
       else { state.pausedAfterStop = true; runAction("stop"); render(); }
     }

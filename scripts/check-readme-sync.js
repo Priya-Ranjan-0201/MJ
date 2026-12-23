@@ -16,6 +16,9 @@ const CHECKS = [
   { label: "File Explorer click accuracy", pattern: /8\/12\s*(?:\(|[|])\s*66\.7%/ },
   { label: "Click harness 48/48", pattern: /48\/48\s*(?:\(|[|])\s*100\.0%/ },
   { label: "Writing flow E2E", pattern: /6\/6 PASS/ },
+  { label: "Cold start row present", pattern: /Cold start/i },
+  { label: "Idle CPU row present", pattern: /Idle CPU/i },
+  { label: "Idle RAM row present", pattern: /Idle RAM/i },
 ];
 
 let failed = 0;

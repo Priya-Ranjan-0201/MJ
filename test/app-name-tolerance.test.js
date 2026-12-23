@@ -13,6 +13,17 @@ test("Gate 3.6: phonetic and fuzzy app-name tolerance handles STT mishears", () 
     ["open notepaid", "notepad"],
     ["open krome", "chrome"],
     ["open calc", "calculator"],
+    ["open blender", "blender"],
+    ["ब्लेंडर खोलो", "blender"],
+    ["obs studio open karo", "obs"],
+    ["figma kholo", "figma"],
+    ["नोशन खोलो", "notion"],
+    ["open postman", "postman"],
+    ["स्टीम खोलो", "steam"],
+    ["photoshop kholo", "photoshop"],
+    ["audacity open karo", "audacity"],
+    ["gimp kholo", "gimp"],
+    ["winrar open karo", "winrar"],
   ];
   for (const [utterance, expectApp] of cases) {
     const res = fp.route(utterance);

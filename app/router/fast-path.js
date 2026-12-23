@@ -51,6 +51,16 @@ const DEFAULT_APPS = Object.freeze({
   telegram: ["telegram", "teligraam", "teligram"],
   vlc: ["vlc", "vlc player", "media player", "viels"],
   discord: ["discord", "diskord"],
+  blender: ["blender", "blendar", "3d app", "ब्लेंडर"],
+  obs: ["obs", "obs studio", "screen recorder", "ओबीएस"],
+  figma: ["figma", "phigma", "figama", "फ़िग्मा"],
+  notion: ["notion", "noshan", "noshun", "नोशन"],
+  postman: ["postman", "post man", "api client", "पोस्टमैन"],
+  steam: ["steam", "steem", "stim", "स्टीम"],
+  photoshop: ["photoshop", "photo shop", "fotoshop", "फ़ोटोशॉप"],
+  audacity: ["audacity", "odasiti", "audio editor", "ऑडासिटी"],
+  gimp: ["gimp", "image editor", "गिम्प"],
+  winrar: ["winrar", "win rar", "archive tool", "विनरार"],
 });
 
 // Default known folders with English, Hinglish, and Devanagari-romanized aliases.

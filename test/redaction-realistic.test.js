@@ -80,3 +80,36 @@ test("D: realistic-document redaction corpus (n=120) reports precision and recal
   assert.equal(fn, 0, "All realistic secrets should be redacted");
   assert.ok(precision >= 85, `Expected realistic precision >= 85%, got ${precision.toFixed(2)}%`);
 });
+
+test("#38: YAML and .env config-style snippets (20 samples: 10 secrets, 10 hard negatives)", () => {
+  const envSecrets = [
+    "DB_PASSWORD=ProdDbPass99!",
+    "API_PASSWORD=SuperSecretPass1!",
+    `OPENAI_KEY=${["sk", "proj", "AbCdEfGhIjKlMnOpQrStUvWx9999"].join("-")}`,
+    `GH_TOKEN=${["ghp", "0123456789abcdef0123456789abcdef99"].join("_")}`,
+    "auth_header: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.yamlPayload123",
+    "payment:\n  card: 4111 1111 1111 1111",
+    "otp: 654321",
+    "account_number: 12345678901234",
+    "GOOGLE_KEY=AIzaSyD000000AbCdEfGhIjKlMnOpQrStUvWxYz99",
+    "BACKUP_PASSWD=YamlBackupPass88!",
+  ];
+  const envClean = [
+    "NODE_ENV=production",
+    "PORT=11434",
+    "LOG_LEVEL=info",
+    "APP_NAME=mj-voice-agent",
+    "theme: dark",
+    "language: hinglish",
+    "retention_days: 7",
+    "order_ref: 9876-5432-1098",
+    "version: 0.9.1-beta",
+    "retries: 3",
+  ];
+  let tp = 0;
+  let fp = 0;
+  for (const s of envSecrets) if (redactSecrets(s).count > 0) tp++;
+  for (const s of envClean) if (redactSecrets(s).count > 0) fp++;
+  assert.equal(tp, envSecrets.length, "All 10 YAML/.env secrets must be redacted");
+  assert.equal(fp, 0, "Zero YAML/.env hard negatives should trigger false positives");
+});
