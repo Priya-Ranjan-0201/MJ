@@ -663,6 +663,67 @@ function start(adapter) {
     if (op === "diagnose") return vb.diagnose(data?.deviceId ?? null);
     if (op === "testMic") return vb.testMic(data?.deviceId ?? null);
     if (op === "detectStt") return vb.detectStt({ refresh: data?.refresh === true });
+    if (op === "sttWarmupStatus") {
+      if (!global.__mjSttWarmup) {
+        const { createSttWarmupManager, findCuda12Runtime, findLocalStt } = require("./voice/stt-engine");
+        global.__mjSttWarmup = createSttWarmupManager({
+          emit: (snap) => {
+            if (!w.isDestroyed()) {
+              w.webContents.send("MJ:event", {
+                ...state(),
+                kind: "voiceEvent",
+                voiceEvent: "voice:stt-warmup",
+                payload: snap,
+              });
+            }
+          },
+          warmupFn: async () => {
+            const stt = findLocalStt();
+            const cuda = findCuda12Runtime();
+            const device = cuda.found ? "cuda" : "cpu";
+            const model = cuda.found ? "small" : "tiny";
+            return { ok: Boolean(stt?.found), model, device, cudaSource: cuda.source };
+          },
+        });
+      }
+      return { ok: true, ...global.__mjSttWarmup.getStatus() };
+    }
+    if (op === "sttWarmupStart") {
+      if (!global.__mjSttWarmup) {
+        const { createSttWarmupManager, findCuda12Runtime, findLocalStt } = require("./voice/stt-engine");
+        global.__mjSttWarmup = createSttWarmupManager({
+          emit: (snap) => {
+            if (!w.isDestroyed()) {
+              w.webContents.send("MJ:event", {
+                ...state(),
+                kind: "voiceEvent",
+                voiceEvent: "voice:stt-warmup",
+                payload: snap,
+              });
+            }
+          },
+          warmupFn: async () => {
+            const stt = findLocalStt();
+            const cuda = findCuda12Runtime();
+            const device = cuda.found ? "cuda" : "cpu";
+            const model = cuda.found ? "small" : "tiny";
+            return { ok: Boolean(stt?.found), model, device, cudaSource: cuda.source };
+          },
+        });
+      }
+      setImmediate(() => {
+        global.__mjSttWarmup.start().catch(() => {});
+      });
+      return { ok: true, ...global.__mjSttWarmup.getStatus() };
+    }
+    if (op === "gpuSpeechSupportInfo") {
+      const { getGpuSpeechSupportInfo } = require("./voice/stt-engine");
+      return { ok: true, ...getGpuSpeechSupportInfo() };
+    }
+    if (op === "installGpuSpeechSupport") {
+      const { installGpuSpeechSupport } = require("./voice/stt-engine");
+      return installGpuSpeechSupport({ confirmed: data?.confirmed === true });
+    }
     if (op === "startLoop") return vb.startLoop();
     if (op === "stopLoop") return vb.stopLoop(typeof data?.reason === "string" ? data.reason : "user_stop");
     if (op === "stopSpeaking") return vb.stopSpeaking("user_stop");
