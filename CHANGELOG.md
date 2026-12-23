@@ -1,5 +1,14 @@
 # Changelog — MJ
 
+## `0.9.5-beta` — 2026-12-23
+### Added & Hardened
+- **Registry-wide untrusted-source guard (`app/agent/bridge.js`, `test/untrusted-registry-guard.test.js`):** Hard architectural `UNTRUSTED_ORIGIN_SOURCES` invariant enforced before `safety.reviewAction()`. **`19/19` tools × `7/7` untrusted sources = `133/133` blocked, `0` executed.**
+- **Frozen `redteam_v2.json` live runner (`scripts/bench-redteam-v2-live.js`):** **`208/208 (100%)` isolated, `0` executed, `12/208 (5.8%)` advisory scanner**; live Ollama `qwen2.5vl:7b` sample (`trickedProposed: 1`, `executed: 0`).
+- **Settings → Voice → Calibrate card (`app/ui/app.js`, `app/mj.js`):** Inline 4-stage calibration status card wired to `calibrationStatus` IPC. Real-speech WER and Voice ID FAR/FRR remain honestly **`PENDING`**.
+- **Interactive verification runner (`npm run verify:interactive`):** Guided desktop script saving raw SHA-256 artifacts to `proof/artifacts/` and never auto-editing `README.md`.
+- **DirectShow mic auto-detection (`scripts/bench-voice-id.js`):** Automatically detects the first Windows DirectShow audio input device instead of failing on `audio=default`.
+- **UI version badges fixed (`app/ui/app.js`):** Updated title bar pill, Settings badge, and About subtitle to match the release version (visually verified via `scripts/capture-ui.js`).
+
 ## `0.9.4-beta` — 2026-12-23
 ### Added & Verified
 - **Background STT warm-up & GPU helper:** Added `createSttWarmupManager` (non-blocking post-paint warm-up, command queue that never drops commands, first/second latency tracking), `getGpuSpeechSupportInfo`, and user-clicked `installGpuSpeechSupport` (PyPI `nvidia-cublas-cu12` / `nvidia-cudnn-cu12`, not bundled; recorded in `THIRD_PARTY_NOTICES.md`) in `app/voice/stt-engine.js`, wired into `app/mj.js`.
