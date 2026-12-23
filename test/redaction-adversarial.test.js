@@ -20,7 +20,7 @@ test("A2: 44 adversarial samples — context words NEVER suppress real secrets",
   // 8 more private key / API key / Bearer token adversarial samples
   positives.push("order: AIzaSyD1234567890AbCdEfGhIjKlMnOpQrStUvWxYz");
   positives.push("invoice token Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.payloadABC");
-  positives.push(`ticket ${["ghp", "0123456789abcdef0123456789abcdef0123"].join("_")}`);
+  positives.push(`ticket ${`ghp_${"0".repeat(36)}`}`);
   positives.push(`receipt ${["xoxb", "123456789012", "123456789012", "AbCdEfGhIjKlMnOp12"].join("-")}`);
   positives.push("ref: -----BEGIN RSA PRIVATE KEY-----\nMIIEowIBAAKCAQEA\n-----END RSA PRIVATE KEY-----");
   positives.push("shipment verification code 918273");
