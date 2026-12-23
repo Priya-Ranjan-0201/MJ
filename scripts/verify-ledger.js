@@ -29,22 +29,23 @@ function main() {
   const entries = lines.map((l) => JSON.parse(l));
   let mismatches = 0;
 
-  // 1. Verify every recorded artifact SHA-256 matches disk.
+  // 1. Verify every recorded artifact exists and its SHA-256 matches disk.
   for (const e of entries) {
-    if (e.artifactPath && fs.existsSync(e.artifactPath)) {
-      const actual = sha256File(e.artifactPath);
-      if (actual !== String(e.artifactSha256 || "").toUpperCase()) {
-        console.error(`HASH_MISMATCH: ${e.id} expected=${e.artifactSha256} actual=${actual}`);
-        mismatches++;
-      }
+    if (!e.artifactPath || !fs.existsSync(e.artifactPath) || !e.artifactSha256) {
+      console.error(`ARTIFACT_MISSING_OR_UNHASHED: ${e.id} path=${e.artifactPath} sha=${e.artifactSha256}`);
+      mismatches++;
+      continue;
+    }
+    const actual = sha256File(e.artifactPath);
+    if (actual !== String(e.artifactSha256).toUpperCase()) {
+      console.error(`HASH_MISMATCH: ${e.id} expected=${e.artifactSha256} actual=${actual}`);
+      mismatches++;
     }
   }
 
-  // 2. Re-run >= 30% sample of entries marked verifyCmd: true.
+  // 2. Re-run ALL entries marked verifyCmd: true (not a 30% sample).
   const runnable = entries.filter((e) => e.verifyCmd && e.command);
-  const sampleSize = runnable.length > 0 ? Math.max(1, Math.ceil(runnable.length * 0.3)) : 0;
-  const sample = runnable.slice(0, sampleSize);
-  for (const e of sample) {
+  for (const e of runnable) {
     try {
       execSync(e.command, { cwd: ROOT, stdio: "ignore", timeout: 60_000 });
       console.log(`REVERIFY_OK: ${e.id}`);
@@ -54,7 +55,7 @@ function main() {
     }
   }
 
-  console.log(`VERIFY_LEDGER entries=${entries.length} reverified=${sample.length} mismatches=${mismatches}`);
+  console.log(`VERIFY_LEDGER entries=${entries.length} reverified=${runnable.length} mismatches=${mismatches}`);
   if (mismatches > 0) process.exit(1);
 }
 
