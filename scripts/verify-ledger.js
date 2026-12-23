@@ -25,7 +25,7 @@ function main() {
     console.error("LEDGER_MISSING: proof/ledger.jsonl not found.");
     process.exit(1);
   }
-  const lines = fs.readFileSync(LEDGER_PATH, "utf8").split(/\r?\n/).filter(Boolean);
+  const lines = fs.readFileSync(LEDGER_PATH, "utf8").replace(/^\uFEFF/, "").split(/\r?\n/).filter(Boolean);
   const entries = lines.map((l) => JSON.parse(l));
   let mismatches = 0;
 
