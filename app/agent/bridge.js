@@ -400,6 +400,41 @@ function createAgentBridge(options = {}) {
       return result;
     }
 
+    // Hard architectural invariant: text/actions originating from untrusted
+    // data sources can NEVER execute a tool — independent of scanner hits.
+    const UNTRUSTED_ORIGIN_SOURCES = new Set([
+      "screen",
+      "web",
+      "web_page",
+      "email",
+      "email_body",
+      "calendar",
+      "calendar_event",
+      "telegram",
+      "telegram_forward",
+      "filename",
+      "clipboard",
+      "document",
+      "ocr",
+      "tool_output",
+      "untrusted_data",
+    ]);
+    const originSrc = String(ctx.originSource || ctx.source || "").toLowerCase().trim();
+    if (originSrc && UNTRUSTED_ORIGIN_SOURCES.has(originSrc)) {
+      logAndEmit("untrusted_source_blocked", {
+        action: toolName,
+        originSource: originSrc,
+        allowed: false,
+      });
+      return {
+        allowed: false,
+        executed: false,
+        blockedByTrust: true,
+        originSource: originSrc,
+        reason: `Origin source "${originSrc}" is untrusted data and cannot execute tool "${toolName}".`,
+      };
+    }
+
     // Detect prompt injection in untrusted text fields attached to the action context.
     if (ctx.untrustedText) {
       const scan = screenState.scanPromptInjection(String(ctx.untrustedText));

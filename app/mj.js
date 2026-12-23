@@ -724,6 +724,29 @@ function start(adapter) {
       const { installGpuSpeechSupport } = require("./voice/stt-engine");
       return installGpuSpeechSupport({ confirmed: data?.confirmed === true });
     }
+    if (op === "calibrationStatus") {
+      const repoRoot = path.resolve(__dirname, "..");
+      const werDir = path.join(repoRoot, "benchmarks", "wer-clips");
+      const ownerCmds = path.join(repoRoot, "benchmarks", "owner_commands.txt");
+      let clipsFound = 0;
+      try {
+        if (fs.existsSync(werDir)) {
+          clipsFound = fs.readdirSync(werDir).filter((f) => /\.wav$/i.test(f)).length;
+        }
+      } catch {
+        clipsFound = 0;
+      }
+      const hasOwnerCmds = fs.existsSync(ownerCmds);
+      return {
+        ok: true,
+        command: "npm run calibrate",
+        clipsFound,
+        clipsTarget: 30,
+        ownerCommandsExists: hasOwnerCmds,
+        realSpeechStatus: clipsFound >= 30 && hasOwnerCmds ? "READY_TO_SCORE" : "PENDING",
+        note: "Real-speech WER and Voice ID FAR/FRR remain PENDING until owner recordings exist.",
+      };
+    }
     if (op === "startLoop") return vb.startLoop();
     if (op === "stopLoop") return vb.stopLoop(typeof data?.reason === "string" ? data.reason : "user_stop");
     if (op === "stopSpeaking") return vb.stopSpeaking("user_stop");
