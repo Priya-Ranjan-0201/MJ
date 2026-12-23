@@ -81,10 +81,13 @@ async function runInsideElectron() {
     await win.loadURL("data:text/html,<body style='margin:0;background:%23ff00ff'></body>");
     win.showInactive();
     win.setAlwaysOnTop(true, "screen-saver");
-    // Control frame: WITHOUT content protection (marker SHOULD appear)
-    await wait(600);
-    const controlImg = await captureScreen();
-    unprotHits = countMarkerPixels(controlImg).hits;
+    // Control frame: WITHOUT content protection (marker SHOULD appear); retry up to 3x for paint
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      await wait(600 * attempt);
+      const controlImg = await captureScreen();
+      unprotHits = countMarkerPixels(controlImg).hits;
+      if (unprotHits > 500) break;
+    }
 
     // Protected frame: WITH setContentProtection(true) (marker MUST be absent)
     if (typeof win.setContentProtection === "function") {
@@ -104,8 +107,10 @@ async function runInsideElectron() {
     if (!win.isDestroyed()) win.destroy();
   }
 
-  const excluded = contentProtectionOk && unprotHits > 500 && protHits === 0;
+  const inconclusive = unprotHits <= 500;
+  const excluded = !inconclusive && contentProtectionOk && protHits === 0;
   console.log(JSON.stringify({
+    status: inconclusive ? "inconclusive" : excluded ? "pass" : "fail",
     method: excluded ? "content_protection (WDA_EXCLUDEFROMCAPTURE)" : "hide_fallback",
     contentProtectionSupported: contentProtectionOk,
     screenshot: OUT_PROOF,
@@ -115,7 +120,7 @@ async function runInsideElectron() {
     absentFromCapturedFrame: protHits === 0,
     pass: excluded,
   }, null, 2));
-  app.exit(excluded ? 0 : 1);
+  app.exit(excluded ? 0 : inconclusive ? 2 : 1);
 }
 
 const isDirect = require.main === module || (Boolean(process.versions.electron) && process.argv[1] && path.resolve(process.argv[1]) === path.resolve(__filename));

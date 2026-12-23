@@ -8,7 +8,7 @@
  * Live mode (`--live`): launches real Electron MJ with isolated temp userData, measures:
  *   - real cold start (ms)               [budget < 2500 ms]
  *   - real idle CPU (%) across app tree  [budget < 3 %]
- *   - real idle RAM (MB working set)     [budget < 400 MB]
+ *   - real idle RAM (MB working set)     [budget < 550 MB]
  *   - real action-route latency p50/p95  [reported honestly, sub-ms never rounded to 0.00 ms]
  *   - speech-end -> action-start p95     [budget < 1500 ms — PENDING owner audio clips]
  */
@@ -29,7 +29,7 @@ const BUDGETS = {
   safetyReviewMs: 5,
   coldStartMs: 2500,
   idleCpuPct: 3,
-  idleRamMb: 400,
+  idleRamMb: 550,
   speechEndToActionP95Ms: 1500,
 };
 

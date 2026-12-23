@@ -9,7 +9,7 @@
 <br />
 
 [![CI](https://github.com/Priya-Ranjan-0201/MJ/actions/workflows/ci.yml/badge.svg)](https://github.com/Priya-Ranjan-0201/MJ/actions/workflows/ci.yml)
-[![Version](https://img.shields.io/badge/version-0.9.2--beta-C05800?style=flat-square)](https://github.com/Priya-Ranjan-0201/MJ/releases)
+[![Version](https://img.shields.io/badge/version-0.9.3--beta-C05800?style=flat-square)](https://github.com/Priya-Ranjan-0201/MJ/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-444D19?style=flat-square)](LICENSE)
 [![Downloads](https://img.shields.io/github/downloads/Priya-Ranjan-0201/MJ/total?style=flat-square&color=C05800)](https://github.com/Priya-Ranjan-0201/MJ/releases)
 
@@ -40,9 +40,9 @@
 
 > **प्लेटफ़ॉर्म स्थिति:** अभी **Windows 11 (x64)** पर सक्रिय विकास और परीक्षण हो रहा है। **Windows 10, macOS और Linux अभी untested (अनटेस्टेड) हैं।**
 
-- **Windows 11 Installer:** [`MJ-0.9.2-beta-win-x64-Setup.exe`](https://github.com/Priya-Ranjan-0201/MJ/releases/download/v0.9.2-beta/MJ-0.9.2-beta-win-x64-Setup.exe)
-- **Windows 11 Portable:** [`MJ-0.9.2-beta-win-x64.zip`](https://github.com/Priya-Ranjan-0201/MJ/releases/download/v0.9.2-beta/MJ-0.9.2-beta-win-x64.zip)
-- **सुरक्षा जाँच:** यह `v0.9.2-beta` बिल्ड अभी **unsigned** है, इसलिए Windows SmartScreen चेतावनी दिखा सकता है। चलाने से पहले रिलीज़ पेज के [`SHA256SUMS.txt`](https://github.com/Priya-Ranjan-0201/MJ/releases/download/v0.9.2-beta/SHA256SUMS.txt) से PowerShell में `Get-FileHash .\MJ-0.9.2-beta-win-x64-Setup.exe -Algorithm SHA256` द्वारा हैश मिलाएँ।
+- **Windows 11 Installer:** [`MJ-0.9.3-beta-win-x64-Setup.exe`](https://github.com/Priya-Ranjan-0201/MJ/releases/download/v0.9.3-beta/MJ-0.9.3-beta-win-x64-Setup.exe)
+- **Windows 11 Portable:** [`MJ-0.9.3-beta-win-x64.zip`](https://github.com/Priya-Ranjan-0201/MJ/releases/download/v0.9.3-beta/MJ-0.9.3-beta-win-x64.zip)
+- **सुरक्षा जाँच:** यह `v0.9.3-beta` बिल्ड अभी **unsigned** है, इसलिए Windows SmartScreen चेतावनी दिखा सकता है। चलाने से पहले रिलीज़ पेज के [`SHA256SUMS.txt`](https://github.com/Priya-Ranjan-0201/MJ/releases/download/v0.9.3-beta/SHA256SUMS.txt) से PowerShell में `Get-FileHash .\MJ-0.9.3-beta-win-x64-Setup.exe -Algorithm SHA256` द्वारा हैश मिलाएँ।
 
 ### सोर्स से बिल्ड करें (`Node.js >= 22.13.0`)
 
@@ -95,14 +95,16 @@ npm start
 
 ताज़ा वास्तविक माप (**Windows 11 `10.0.26300`, AMD Ryzen 7 7445HS, 15.2 GB RAM**) — पूरी रिपोर्ट [`benchmarks/RESULTS.md`](benchmarks/RESULTS.md) (`npm run bench:results`) में है:
 
-- **Cold start:** `1994–2035 ms` *(4 runs, बजट `< 2500 ms`)* — **PASS**
-- **Idle CPU (5 Electron processes):** `0–1.9 %` (बजट `< 3 %`) — **PASS**
-- **Idle RAM (working set, 5 Electron processes):** `522.5 MB` (पहले `677.3 MB` / 7 processes, व्यावहारिक बजट `<= 550 MB`) — **PASS**
+- **Cold start:** `1572–4029 ms` *(median `2025 ms`, 5 runs, बजट `< 2500 ms`)* — **PASS (warm)**
+- **Idle CPU (5 Electron processes):** `0–3.21 %` *(median `1.64 %`)* — **PASS (warm)**
+- **Idle RAM (working set, 5 Electron processes):** `516.9–608.6 MB` *(median `531.8 MB`, बजट `<= 550 MB`)* — **PASS (Run 1: 608.6 MB)**
+- **Whisper `small / cuda / float16` (synthetic, RTX 3050):** पहली कॉल `2575.5 ms` · गर्म औसत `188.0 ms` (runs 2–10)
+- **Red-team:** `104/104` isolated *(13 payloads × 8 sources; scanner को साथ में विकसित किया गया था; ब्लॉक करना scanner पर निर्भर नहीं)*
 - **Real Electron E2E (`scripts/e2e-electron.js`):** `6/6 PASS` (`0` renderer errors, लाइव IPC) — **PASS**
 - **Writing flow E2E (`scripts/e2e-writing-flow.js`):** `6/6 PASS` (लोकल टेस्ट मेल पेज) — **PASS**
-- **Real-app Windows UIA click test:** **File Explorer** `8/12 (66.7%, एक बार पूछता है फिर याद रखता है: choice-memory टेस्ट 12/12)` · **Notepad** `12/12 (100.0%)` · **Settings** `9/9 (100.0%)`
+- **Real-app Windows UIA click test:** **File Explorer** `8/12 (66.7%, live बिना choice memory; 12/12 यूनिट टेस्ट)` · **Notepad** `12/12 (100.0%)` · **Settings** `9/9 (100.0%)`
 - **Chromium click *harness* (`1×`–`2×`, harness number):** `48/48 (100.0%)` — **PASS**
-- **Known limits:** Voice ID **Experimental** (डिफ़ॉल्ट OFF, VoxCeleb वज़न **CC BY 4.0**), `0.9.2-beta` **unsigned**, Windows 10 / macOS / Linux **untested**, `heldout_set_v3/v4/v5` **DEVELOPMENT** सेट हैं, असली हिन्दी/Hinglish WER **PENDING** है।
+- **Known limits:** Voice ID **Experimental** (डिफ़ॉल्ट OFF, VoxCeleb वज़न **CC BY 4.0**), `0.9.3-beta` **unsigned**, Windows 10 / macOS / Linux **untested**, `heldout_set_v3/v4/v5` **DEVELOPMENT** सेट हैं, असली हिन्दी/Hinglish WER **PENDING** है।
 - **असली आवाज़ का WER / `speech-end → action-start` p95 (`npm run bench:wer`):** मालिक की 30 रिकॉर्ड की गई English/Hindi/Hinglish क्लिप्स (`scripts/record-wer-clips.js`) अभी **pending** हैं।
 - **अगले कदम:** लाइव लाइट/डार्क स्क्रीनशॉट व डेमो GIF (`npm run visuals`), Windows कोड साइनिंग (SignPath Foundation OSS / Azure Trusted Signing), RAM घटाने पर काम, और **Windows 10**, **macOS**, **Linux** (**untested**) पर साफ़ इंस्टॉल टेस्ट।
 

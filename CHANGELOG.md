@@ -1,5 +1,14 @@
 # Changelog — MJ
 
+## `0.9.3-beta` — 2026-12-23
+### Fixed & Hardened (Independent Audit Follow-Up)
+- **Honest published numbers:** Corrected `README.md`, `README.hi.md`, and `v0.9.2-beta` notes to reflect real cold-start range (`1572–4029 ms`, median `2025 ms`), idle RAM (`516.9–608.6 MB`, budget `550 MB`), cold vs warm STT (`2575.5 ms` cold / `188.0 ms` warm), live File Explorer (`8/12` without choice memory; `12/12` unit test only), and red-team `104` disclosure.
+- **Independent frozen `redteam_v2.json`:** `208` cases across `65` distinct techniques (`sha256: ec86fcda916c...`). Un-tuned scanner flag rate: **`12/208 (5.8%)`**; architectural isolation blocked **`208/208 (100.0%)`**.
+- **Strict full-ledger audit:** `scripts/verify-ledger.js` now fails on ANY missing/unhashed artifact and re-runs **100%** of `verifyCmd` entries (not a 30% sample).
+- **Native module Health checks:** Added explicit `Native: koffi` and `Native: onnxruntime-node` checks in `scripts/doctor.js`.
+- **Resilient capture-exclusion probe:** `scripts/verify-cursor-capture.js` retries control-frame capture up to 3× and reports `inconclusive` when empty instead of false pass/fail.
+- **Updated RAM budget in `scripts/perf-budget.js`:** `400 MB` → `550 MB`.
+
 ## `0.9.2-beta` — 2026-12-23
 ### Added & Hardened
 - **Proof ledger & self-audit:** Added `scripts/verify-ledger.js` and `proof/ledger.jsonl` SHA-256 verification workflow.

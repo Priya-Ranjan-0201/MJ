@@ -202,6 +202,20 @@ async function runDoctor() {
     "Ensure Windows Settings -> Privacy -> Microphone allows desktop apps.",
   );
 
+  // Native modules check (koffi & onnxruntime-node)
+  for (const modName of ["koffi", "onnxruntime-node"]) {
+    let ok = false;
+    let detail = "";
+    try {
+      require(modName);
+      ok = true;
+      detail = "Loaded cleanly";
+    } catch (err) {
+      detail = `Load failed: ${err.message}`;
+    }
+    add(`Native: ${modName}`, ok ? "ok" : "warn", detail, ok ? "" : `Run npm rebuild ${modName} or check allowScripts.`);
+  }
+
   // Network
   const online = await checkNetwork();
   add(
