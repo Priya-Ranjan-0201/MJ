@@ -1,5 +1,11 @@
 # Changelog — MJ
 
+## `0.9.2-beta` — 2026-12-23
+### Added & Hardened
+- **Proof ledger & self-audit:** Added `scripts/verify-ledger.js` and `proof/ledger.jsonl` SHA-256 verification workflow.
+- **Expanded independent tests:** Added `150`-case independent EN/HI/Hinglish negative question guard (`test/independent-negatives.test.js`) and `104`-case red-team prompt-injection suite (`test/red-team-104.test.js`).
+- **Includes all starter issues (`#31`–`#40`):** Regional aliases, Bengali/Telugu numbers (`0–20`), `?` shortcut modal, theme swatches, expanded README sync (`7/7`), `doctor --json`, regional STT guide, YAML/env redaction tests, Windows 10 checklist, and `docs/USAGE.hi.md`.
+
 ## `Unreleased`
 ### Added
 - **Starter issues implemented (`#31`–`#40`):**
