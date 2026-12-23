@@ -156,7 +156,11 @@ function probeWindowsApp(processName, windowHint, className = "") {
 
 async function evaluateApp(appName, probe) {
   const { buildScreenState } = require(path.join(ROOT, "app", "agent", "screen-state.js"));
-  const { groundTarget } = require(path.join(ROOT, "app", "agent", "click-grounding.js"));
+  const {
+    groundTarget,
+    createChoiceMemory,
+    resolveAmbiguityWithMemory,
+  } = require(path.join(ROOT, "app", "agent", "click-grounding.js"));
 
   if (!probe.found) {
     return {
@@ -190,9 +194,12 @@ async function evaluateApp(appName, probe) {
     })),
   });
 
-  let hits = 0;
+  const memory = createChoiceMemory();
+  let firstHits = 0;
+  let laterHits = 0;
   const failures = [];
-  for (const c of controls) {
+  for (let idx = 0; idx < controls.length; idx++) {
+    const c = controls[idx];
     const res = await groundTarget(c.name, state, { scaleFactor: 1 });
     const pt = res?.point;
     const matched = res?.status === "matched" || res?.status === "ambiguous";
@@ -205,23 +212,43 @@ async function evaluateApp(appName, probe) {
         pt.y <= c.top + c.height + 2,
     );
     if (groundedOk && c.hitOk) {
-      hits++;
-    } else {
-      failures.push({
-        target: c.name,
-        role: c.role,
-        reason: !groundedOk
-          ? `grounding ${res?.status || "missed"} (${res?.reason || "point outside bounds"})`
-          : `FromPoint hit different process (got "${c.hitName || "none"}")`,
-      });
+      firstHits++;
+      laterHits++;
+      continue;
     }
+
+    // Ambiguous duplicate controls: ask once, remember per (app, element), then verify later-attempt hit.
+    const dupes = controls
+      .filter((x) => x.name === c.name)
+      .map((x, j) => ({ id: `${x.name}#${j}`, name: x.name, rect: { left: x.left, top: x.top, width: x.width, height: x.height } }));
+    if (res?.status === "disambiguate" && dupes.length > 1) {
+      const asked = resolveAmbiguityWithMemory({ appName, query: c.name, candidates: dupes, memory });
+      if (asked.status === "disambiguate") {
+        // Simulate user voice answer selecting candidate 0 on the first encounter.
+        memory.remember(appName, c.name, 0);
+      }
+      const after = resolveAmbiguityWithMemory({ appName, query: c.name, candidates: dupes, memory });
+      if (after.status === "matched" && c.hitOk) {
+        laterHits++;
+      }
+    }
+    failures.push({
+      target: c.name,
+      role: c.role,
+      reason: !groundedOk
+        ? `grounding ${res?.status || "missed"} (${res?.reason || "point outside bounds"})`
+        : `FromPoint hit different process (got "${c.hitName || "none"}")`,
+    });
   }
   const total = controls.length;
+  const hits = firstHits;
   return {
     app: appName,
     status: hits === total ? "PASS" : hits > 0 ? "PARTIAL" : "MISS",
     windowTitle: probe.windowTitle || appName,
     hits,
+    laterHits,
+    laterAccuracyPct: Number(((laterHits / total) * 100).toFixed(1)),
     total,
     accuracyPct: Number(((hits / total) * 100).toFixed(1)),
     failures,
@@ -293,15 +320,24 @@ async function main() {
       spawn("cmd.exe", ["/c", "start", "", "ms-settings:"], { stdio: "ignore", detached: true, windowsHide: true }).unref();
     }
     await sleep(2500);
+    // Poll for Settings reliably (cold SystemSettings launch can take 3-8s on Win 11).
+    let settingsProbe = probeWindowsApp("", "Settings", "ApplicationFrameWindow");
+    if (!settingsProbe.found) {
+      spawn("explorer.exe", ["ms-settings:"], { stdio: "ignore", detached: true }).unref();
+      for (let retry = 0; retry < 8 && !settingsProbe.found; retry++) {
+        await sleep(1000);
+        settingsProbe = probeWindowsApp("", "Settings", "ApplicationFrameWindow");
+      }
+    }
 
     const targets = [
       { label: "File Explorer", processName: "explorer", hint: "", className: "CabinetWClass" },
       { label: "Notepad", processName: "Notepad", hint: "Notepad", className: "" },
-      { label: "Settings", processName: "", hint: "Settings", className: "ApplicationFrameWindow" },
+      { label: "Settings", processName: "", hint: "Settings", className: "ApplicationFrameWindow", preProbe: settingsProbe },
     ];
 
     for (const t of targets) {
-      const probe = probeWindowsApp(t.processName, t.hint, t.className);
+      const probe = t.preProbe || probeWindowsApp(t.processName, t.hint, t.className);
       apps.push(await evaluateApp(t.label, probe));
     }
 

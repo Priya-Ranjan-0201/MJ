@@ -1,7 +1,7 @@
 {
   "name": "mj-voice-agent",
   "productName": "MJ",
-  "version": "0.9.3-beta",
+  "version": "0.9.4-beta",
   "private": true,
   "description": "The free, private voice agent for Windows. Works offline. Speaks English, Hindi and Hinglish.",
   "author": "Priya Ranjan",
@@ -41,6 +41,7 @@
     "perf": "node scripts/perf-budget.js",
     "replay": "node scripts/replay.js",
     "qa:checklist": "node scripts/qa-checklist.js",
+    "calibrate": "node scripts/calibrate.js",
     "visuals": "node scripts/start.js scripts/capture-visuals.js"
   },
   "build": {

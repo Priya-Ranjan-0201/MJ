@@ -869,6 +869,194 @@ function transcribeWavWithFasterWhisper(wavPath, opts = {}) {
   return { ...JSON.parse(raw.trim().split("\n").pop()), cudaSource: useCuda ? cuda.source : "cpu_fallback" };
 }
 
+const GPU_SUPPORT_PACKAGES = Object.freeze([
+  Object.freeze({
+    name: "nvidia-cublas-cu12",
+    approxSizeMb: 410,
+    license: "NVIDIA Software License Agreement (CUDA EULA — user-downloaded, not bundled by MJ)",
+    licenseUrl: "https://docs.nvidia.com/cuda/eula/index.html",
+    source: "PyPI (official NVIDIA wheels)",
+  }),
+  Object.freeze({
+    name: "nvidia-cudnn-cu12",
+    approxSizeMb: 570,
+    license: "NVIDIA Software License Agreement (cuDNN SLA — user-downloaded, not bundled by MJ)",
+    licenseUrl: "https://docs.nvidia.com/deeplearning/cudnn/latest/reference/eula.html",
+    source: "PyPI (official NVIDIA wheels)",
+  }),
+]);
+
+function getGpuSpeechSupportInfo(opts = {}) {
+  const cuda = findCuda12Runtime(opts);
+  const stt = opts.stt || findLocalStt(opts);
+  return {
+    cudaFound: cuda.found,
+    cudaDir: cuda.dir,
+    cudaSource: cuda.source,
+    discoveryOrder: ["mj_bundled", "cuda_path", "system_path", "ollama_convenience", "cpu_fallback"],
+    pythonBinary: stt?.engine === "faster-whisper" ? stt.binary : null,
+    packages: GPU_SUPPORT_PACKAGES,
+    totalApproxSizeMb: GPU_SUPPORT_PACKAGES.reduce((s, p) => s + p.approxSizeMb, 0),
+    licenseSummary:
+      "NVIDIA CUDA/cuDNN proprietary EULA. MJ does not bundle or redistribute these wheels; clicking Install downloads them directly from PyPI into your speech helper Python environment.",
+  };
+}
+
+function installGpuSpeechSupport(opts = {}) {
+  if (opts.confirmed !== true) {
+    return {
+      ok: false,
+      error: "confirmation_required",
+      message: "User must click Install GPU speech support to approve downloading ~980 MB from PyPI.",
+      packages: GPU_SUPPORT_PACKAGES,
+    };
+  }
+  const stt = opts.stt || findLocalStt(opts);
+  if (!stt || !stt.found || stt.engine !== "faster-whisper") {
+    return {
+      ok: false,
+      error: "faster_whisper_not_found",
+      message: "Local faster-whisper Python environment not found.",
+    };
+  }
+  const spawnSyncImpl = opts.spawnSyncImpl || childProcess.spawnSync;
+  const pkgs = GPU_SUPPORT_PACKAGES.map((p) => p.name);
+  const res = spawnSyncImpl(
+    stt.binary,
+    ["-m", "pip", "install", "--upgrade", "--no-warn-script-location", ...pkgs],
+    {
+      encoding: "utf8",
+      timeout: opts.timeoutMs || 600_000,
+      windowsHide: true,
+      shell: false,
+    },
+  );
+  if (!res || res.status !== 0) {
+    return {
+      ok: false,
+      error: "pip_install_failed",
+      exitCode: res?.status ?? null,
+      detail: String(res?.stderr || res?.error?.message || "unknown pip error").slice(0, 500),
+    };
+  }
+  const cudaAfter = findCuda12Runtime(opts);
+  return {
+    ok: true,
+    installed: pkgs,
+    cudaAfter,
+    verified: Boolean(cudaAfter.found),
+  };
+}
+
+/**
+ * Post-paint background STT warm-up manager.
+ * - Does not delay window creation / first paint.
+ * - Queues (never drops) commands spoken/typed while warming up.
+ * - Tracks warm-up, first-command, and second-command latencies.
+ */
+function createSttWarmupManager({
+  warmupFn = async () => ({ ok: true, model: "small", device: "cuda", cudaSource: "ollama_convenience" }),
+  emit = () => {},
+  maxQueueSize = 16,
+} = {}) {
+  let status = "cold"; // cold | warming | ready | error
+  let activeModel = null;
+  let activeDevice = null;
+  let cudaSource = null;
+  let warmupMs = null;
+  let lastError = null;
+  let warmupPromise = null;
+  const queue = [];
+  const commandLatencies = [];
+
+  function snapshot() {
+    return {
+      status,
+      label: status === "warming" ? "warming up" : status === "ready" ? "ready" : status,
+      model: activeModel,
+      device: activeDevice,
+      cudaSource,
+      warmupMs,
+      queuedCount: queue.length,
+      firstCommandMs: commandLatencies[0] ?? null,
+      secondCommandMs: commandLatencies[1] ?? null,
+      lastError,
+    };
+  }
+
+  function notify() {
+    emit(snapshot());
+  }
+
+  function start() {
+    if (status === "ready") return Promise.resolve(snapshot());
+    if (warmupPromise) return warmupPromise;
+    status = "warming";
+    lastError = null;
+    notify();
+    const t0 = Date.now();
+    warmupPromise = Promise.resolve()
+      .then(() => warmupFn())
+      .then((res) => {
+        warmupMs = Date.now() - t0;
+        activeModel = res?.model ?? null;
+        activeDevice = res?.device ?? null;
+        cudaSource = res?.cudaSource ?? null;
+        status = "ready";
+        notify();
+        const pending = queue.splice(0, queue.length);
+        for (const item of pending) {
+          Promise.resolve()
+            .then(() => item.run())
+            .then(item.resolve, item.reject);
+        }
+        return snapshot();
+      })
+      .catch((err) => {
+        warmupMs = Date.now() - t0;
+        lastError = err?.message || String(err);
+        status = "error";
+        notify();
+        const pending = queue.splice(0, queue.length);
+        for (const item of pending) {
+          item.reject(err);
+        }
+        return snapshot();
+      })
+      .finally(() => {
+        warmupPromise = null;
+      });
+    return warmupPromise;
+  }
+
+  function enqueueCommand(runFn, label = "command") {
+    const submittedAt = Date.now();
+    const execute = async () => {
+      const startAt = Date.now();
+      const result = await runFn();
+      const totalMs = Date.now() - submittedAt;
+      commandLatencies.push(totalMs);
+      if (commandLatencies.length > 50) commandLatencies.shift();
+      return { result, latencyMs: totalMs, waitedMs: startAt - submittedAt, label };
+    };
+    if (status === "ready") {
+      return execute();
+    }
+    return new Promise((resolve, reject) => {
+      if (queue.length >= maxQueueSize) {
+        queue.shift().reject(new Error("warmup_queue_overflow"));
+      }
+      queue.push({ run: execute, resolve, reject, label, submittedAt });
+      notify();
+      if (status === "cold") {
+        start();
+      }
+    });
+  }
+
+  return { start, enqueueCommand, getStatus: snapshot };
+}
+
 module.exports = {
   resolveExecutionPlan,
   detectLanguage,
@@ -878,6 +1066,10 @@ module.exports = {
   listSttCandidates,
   findLocalStt,
   findCuda12Runtime,
+  GPU_SUPPORT_PACKAGES,
+  getGpuSpeechSupportInfo,
+  installGpuSpeechSupport,
+  createSttWarmupManager,
   buildPcmTranscribeScript,
   transcribeWavWithFasterWhisper,
   SttEngine,
