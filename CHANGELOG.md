@@ -1,5 +1,21 @@
 # Changelog — MJ
 
+## `Unreleased`
+### Added
+- **Starter issues implemented (`#31`–`#40`):**
+  - `#31` Added Hindi & Hinglish aliases for 10 popular Windows apps (`blender`, `obs`, `figma`, `notion`, `postman`, `steam`, `photoshop`, `audacity`, `gimp`, `winrar`).
+  - `#32` Added optional Bengali & Telugu number-word tables (`0–20`) in `app/voice/regional-numbers.js`.
+  - `#33` Added accessible keyboard shortcut cheat-sheet modal opened via `?` (guarded while typing; `Esc` closes).
+  - `#34` Added Light / Dark / High-Contrast theme preview swatches in Settings → Appearance.
+  - `#35` Expanded `scripts/check-readme-sync.js` to verify Cold Start, Idle CPU, and Idle RAM rows.
+  - `#36` Added `--json` CLI output flag to `scripts/doctor.js`.
+  - `#37` Added regional accent EN/HI/Hinglish STT phrases in `docs/RECORDING_GUIDE.md`.
+  - `#38` Added 20 YAML & `.env` config-style secret and hard-negative samples to `test/redaction-realistic.test.js`.
+  - `#39` Added Windows 10 verification checklist in `docs/WINDOWS_10_CHECKLIST.md`.
+  - `#40` Added Hindi quick-start guide `docs/USAGE.hi.md` linked from `README.hi.md`.
+### Removed
+- Removed `docs/good-first-issues.md` after implementing starter issues `#31`–`#40`; new tasks will be posted in GitHub Discussions.
+
 ## `0.9.1-beta` — 2026-12-23
 ### Fixed & Clarified
 - **Clean release tagging:** The remote `v0.9.0-beta` tag pointed at an older commit (`1716474f`). `v0.9.1-beta` is tagged directly on the clean `main` merge commit containing all overhaul fixes, with installers built straight from that commit.

@@ -16,6 +16,7 @@
 <br />
 
 <a href="README.md">English README</a> ·
+<a href="docs/USAGE.hi.md">हिन्दी क्विक-स्टार्ट</a> ·
 <a href="docs/USAGE.md">यूज़र गाइड (USAGE.md)</a> ·
 <a href="docs/ARCHITECTURE.md">आर्किटेक्चर</a> ·
 <a href="docs/SECURITY-MODEL.md">सुरक्षा मॉडल</a> ·

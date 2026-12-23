@@ -225,9 +225,14 @@ function formatReport(checks) {
 }
 
 if (require.main === module) {
+  const asJson = process.argv.includes("--json");
   runDoctor()
     .then((checks) => {
-      console.log(formatReport(checks));
+      if (asJson) {
+        console.log(JSON.stringify({ generatedAt: new Date().toISOString(), checks }, null, 2));
+      } else {
+        console.log(formatReport(checks));
+      }
       if (checks.some((c) => c.status === "fail")) process.exitCode = 1;
     })
     .catch((err) => {
