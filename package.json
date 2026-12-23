@@ -42,6 +42,7 @@
     "replay": "node scripts/replay.js",
     "qa:checklist": "node scripts/qa-checklist.js",
     "calibrate": "node scripts/calibrate.js",
+    "verify:interactive": "node scripts/verify-interactive.js",
     "visuals": "node scripts/start.js scripts/capture-visuals.js"
   },
   "build": {
