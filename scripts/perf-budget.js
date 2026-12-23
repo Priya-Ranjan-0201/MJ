@@ -115,6 +115,21 @@ function measureActionRouteLatency() {
   };
 }
 
+function validateProcessSample(sample) {
+  if (!sample || typeof sample !== "object") {
+    return { ok: false, reason: "missing_sample" };
+  }
+  const count = Number(sample.count);
+  const ws = Number(sample.workingSetBytes);
+  if (!Number.isFinite(count) || count <= 0) {
+    return { ok: false, reason: "zero_process_count" };
+  }
+  if (!Number.isFinite(ws) || ws <= 0) {
+    return { ok: false, reason: "zero_working_set" };
+  }
+  return { ok: true };
+}
+
 function getProcessTreeStatsWin32(rootPid) {
   const psScript = `
     $root = ${rootPid}
@@ -246,6 +261,9 @@ process.stdin.on("data", (d) => {
     const t1 = Date.now();
     await wait(2000);
     const sample2 = getProcessTreeStatsWin32(child.pid);
+    if (!validateProcessSample(sample1).ok || !validateProcessSample(sample2).ok) {
+      throw new Error(`Invalid process sample (count=${sample2.count}, ws=${sample2.workingSetBytes})`);
+    }
     const elapsedSec = Math.max(0.001, (Date.now() - t1) / 1000);
     const logicalCores = Math.max(1, os.cpus().length);
     const cpuDeltaSec = Math.max(0, sample2.cpuSec - sample1.cpuSec);
@@ -369,4 +387,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { BUDGETS, measureBudgets, measureActionRouteLatency, measureLiveElectron };
+module.exports = { BUDGETS, measureBudgets, measureActionRouteLatency, measureLiveElectron, validateProcessSample };
