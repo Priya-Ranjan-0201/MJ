@@ -41,6 +41,7 @@
     "perf": "node scripts/perf-budget.js",
     "replay": "node scripts/replay.js",
     "qa:checklist": "node scripts/qa-checklist.js",
+    "calibrate": "node scripts/calibrate.js",
     "visuals": "node scripts/start.js scripts/capture-visuals.js"
   },
   "build": {
