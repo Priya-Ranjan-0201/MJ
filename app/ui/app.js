@@ -780,6 +780,48 @@
           ]),
         ]),
       }),
+      el("div", { id: "voiceCalibrateCard" }, [
+        Card({
+          title: "Calibrate (~10 min guided setup)",
+          subtitle: "Runs the same 4-stage flow as `npm run calibrate`. Real-speech WER stays PENDING until your recordings exist.",
+          iconName: "mic",
+          badge: Badge({ text: "PENDING", tone: "warn", dot: true }),
+          body: el("div", { class: "mj-stack" }, [
+            el("div", { class: "mj-set-row" }, [
+              el("div", { class: "mj-set-copy" }, [
+                el("b", { text: "1. 30 Voice Clips (10 EN / 10 HI / 10 Hinglish)" }),
+                el("small", { text: "Measures real WER for tiny/base/small/medium on CPU and CUDA." }),
+              ]),
+              Badge({ text: "0/30 clips", tone: "neutral" }),
+            ]),
+            el("div", { class: "mj-set-row" }, [
+              el("div", { class: "mj-set-copy" }, [
+                el("b", { text: "2. Voice ID enrollment & impostor test" }),
+                el("small", { text: "Quiet/normal/loud test for real FAR/FRR and threshold." }),
+              ]),
+              Badge({ text: "PENDING", tone: "neutral" }),
+            ]),
+            el("div", { class: "mj-set-row" }, [
+              el("div", { class: "mj-set-copy" }, [
+                el("b", { text: "3. Owner command set (40 commands + 10 questions)" }),
+                el("small", { text: "Saved to benchmarks/owner_commands.txt (SHA-256 hashed; never tuned on)." }),
+              ]),
+              Button({
+                label: "Check Status",
+                variant: "secondary",
+                onClick: async () => {
+                  const res = await pilot.voice("calibrationStatus").catch(() => null);
+                  if (res && res.ok) {
+                    Toast(`Calibration: ${res.clipsFound}/${res.clipsTarget} clips · status: ${res.realSpeechStatus}`);
+                  } else {
+                    Toast("Run `npm run calibrate` in the repo terminal to start.");
+                  }
+                },
+              }),
+            ]),
+          ]),
+        }),
+      ]),
       el("div", { id: "voiceIdCard" }, [
         Card({
           title: "Voice ID (Owner filter)",
