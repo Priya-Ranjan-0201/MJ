@@ -320,15 +320,24 @@ async function main() {
       spawn("cmd.exe", ["/c", "start", "", "ms-settings:"], { stdio: "ignore", detached: true, windowsHide: true }).unref();
     }
     await sleep(2500);
+    // Poll for Settings reliably (cold SystemSettings launch can take 3-8s on Win 11).
+    let settingsProbe = probeWindowsApp("", "Settings", "ApplicationFrameWindow");
+    if (!settingsProbe.found) {
+      spawn("explorer.exe", ["ms-settings:"], { stdio: "ignore", detached: true }).unref();
+      for (let retry = 0; retry < 8 && !settingsProbe.found; retry++) {
+        await sleep(1000);
+        settingsProbe = probeWindowsApp("", "Settings", "ApplicationFrameWindow");
+      }
+    }
 
     const targets = [
       { label: "File Explorer", processName: "explorer", hint: "", className: "CabinetWClass" },
       { label: "Notepad", processName: "Notepad", hint: "Notepad", className: "" },
-      { label: "Settings", processName: "", hint: "Settings", className: "ApplicationFrameWindow" },
+      { label: "Settings", processName: "", hint: "Settings", className: "ApplicationFrameWindow", preProbe: settingsProbe },
     ];
 
     for (const t of targets) {
-      const probe = probeWindowsApp(t.processName, t.hint, t.className);
+      const probe = t.preProbe || probeWindowsApp(t.processName, t.hint, t.className);
       apps.push(await evaluateApp(t.label, probe));
     }
 
