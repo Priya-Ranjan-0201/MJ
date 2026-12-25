@@ -1,5 +1,15 @@
 # Changelog — MJ
 
+## `Unreleased` — RC Architecture (R1–R12)
+### Added
+- **Phase 1 (`FIX-01`, `FIX-04`):** `app/agent/capability-registry.js` (lazy-loaded `CapabilityRegistry` + `.mj/diag/memory.jsonl`), `scripts/sync-version.js`.
+- **Phases 2–8 (`FIX-05`, `FIX-13`, `FIX-15`, `FIX-17`, `FIX-23`):** `SECURITY-AUDIT-STATUS.md` (R4 voice audit scope), `docs/PROVENANCE.md`, `docs/CLAIMS.md`, `MAINTAINERS.md`, `.github/CODEOWNERS`, `app/agent/platform/{contract.md,darwin.js,linux.js}`.
+- **Phase 9 (`R1`, `R2`):** `app/agent/recovery/index.js` — three-way reversibility taxonomy, `deriveCompensationPatch()` derived strictly from committed history, irreversible boundary enforcement, statepoint divergence detection.
+- **Phase 10 (`R3`):** `redteam/self-play.js` — constitutional self-play red-team loop forbidding gate-downgrade proposals and requiring two independent replays per escape.
+- **Phase 11 (`R4`):** `app/voice/identity/verifier.js` — strict liveness gate (rejects replay/TTS/RVC even at 0.99 speaker score) and mandatory MFA escalation for high-risk actions.
+- **Phase 12 (`R5`, `R6`, `R11`):** `app/agent/intent-firewall/index.js` — three-tier syntactic/semantic/action firewall with Router Starvation protection and override semantics.
+- **Phase 13 (`R7`, `R8`, `R9`, `R10`, `R12`):** `app/ledger/mmr.js` — append-only Merkle consent ledger with logarithmic inclusion proofs, immediate anchoring for high-risk consent, and 1-bit tamper detection.
+
 ## `0.9.5-beta` — 2026-12-23
 ### Added & Hardened
 - **Registry-wide untrusted-source guard (`app/agent/bridge.js`, `test/untrusted-registry-guard.test.js`):** Hard architectural `UNTRUSTED_ORIGIN_SOURCES` invariant enforced before `safety.reviewAction()`. **`19/19` tools × `7/7` untrusted sources = `133/133` blocked, `0` executed.**
