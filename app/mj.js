@@ -724,6 +724,18 @@ function start(adapter) {
       const { installGpuSpeechSupport } = require("./voice/stt-engine");
       return installGpuSpeechSupport({ confirmed: data?.confirmed === true });
     }
+    if (op === "sttWorkerStatus") {
+      return {
+        ok: true,
+        ...(global.__mjSttWorker
+          ? global.__mjSttWorker.getStatus()
+          : { ready: false, model: null, device: null, loadMs: null, restarts: 0, stderrTail: [], allowedLanguages: ["en", "hi"] }),
+      };
+    }
+    if (op === "sttWorkerPing") {
+      if (!global.__mjSttWorker) return { ok: false, error: "worker_not_started" };
+      return global.__mjSttWorker.ping();
+    }
     if (op === "speechSetupInfo") {
       const { findLocalStt, findCuda12Runtime } = require("./voice/stt-engine");
       const { getSpeechSetupInfo } = require("./voice/self-test");
