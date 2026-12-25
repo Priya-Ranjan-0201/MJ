@@ -724,6 +724,31 @@ function start(adapter) {
       const { installGpuSpeechSupport } = require("./voice/stt-engine");
       return installGpuSpeechSupport({ confirmed: data?.confirmed === true });
     }
+    if (op === "localBrainHealth") {
+      const { buildLocalBrainHealth, DEFAULT_KEEP_ALIVE } = require("./agent/local-brain");
+      let running = false;
+      let psData = null;
+      try {
+        const resp = await fetch("http://127.0.0.1:11434/api/ps", {
+          signal: AbortSignal.timeout(1500),
+        });
+        if (resp.ok) {
+          running = true;
+          psData = await resp.json();
+        }
+      } catch {
+        running = false;
+      }
+      return {
+        ok: true,
+        ...buildLocalBrainHealth({
+          running,
+          psData,
+          keepAlive: DEFAULT_KEEP_ALIVE,
+          vramBudgetGb: Number(data?.vramBudgetGb) || 6,
+        }),
+      };
+    }
     if (op === "calibrationStatus") {
       const repoRoot = path.resolve(__dirname, "..");
       const werDir = path.join(repoRoot, "benchmarks", "wer-clips");
