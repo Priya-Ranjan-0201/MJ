@@ -13,6 +13,8 @@ on:
 
 permissions:
   contents: write
+  id-token: write
+  attestations: write
 
 env:
   TAG: ${{ github.event.inputs.tag || github.ref_name }}
@@ -66,6 +68,25 @@ jobs:
           cp MJ-*-win-x64.zip MJ-Windows-Portable.zip
           sha256sum MJ-*-win-x64-Setup.exe MJ-*-win-x64-Setup.exe.blockmap MJ-*-win-x64.zip MJ-Windows-Setup.exe MJ-Windows-Portable.zip latest.yml > SHA256SUMS.txt
           cat SHA256SUMS.txt
+      - uses: sigstore/cosign-installer@v3
+      - name: Sign Windows installer with Sigstore (keyless cosign, FIX-03)
+        shell: bash
+        run: |
+          cd dist
+          cosign sign-blob --yes \
+            --output-signature MJ-Windows-Setup.exe.sig \
+            --output-certificate MJ-Windows-Setup.exe.pem \
+            MJ-Windows-Setup.exe
+          cosign verify-blob \
+            --certificate-identity-regexp 'https://github.com/Priya-Ranjan-0201/MJ/.github/workflows/release.yml@refs/tags/.*' \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+            --certificate MJ-Windows-Setup.exe.pem \
+            --signature MJ-Windows-Setup.exe.sig \
+            MJ-Windows-Setup.exe
+      - name: Generate SLSA L2 build provenance (FIX-03b)
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: dist/MJ-Windows-Setup.exe
       - name: Upload to the release
         shell: bash
         env:
@@ -74,7 +95,8 @@ jobs:
           cd dist
           gh release upload "$TAG" --repo "$GITHUB_REPOSITORY" --clobber \
             MJ-*-win-x64-Setup.exe MJ-*-win-x64-Setup.exe.blockmap latest.yml \
-            MJ-*-win-x64.zip MJ-Windows-Setup.exe MJ-Windows-Portable.zip SHA256SUMS.txt
+            MJ-*-win-x64.zip MJ-Windows-Setup.exe MJ-Windows-Portable.zip SHA256SUMS.txt \
+            MJ-Windows-Setup.exe.sig MJ-Windows-Setup.exe.pem
 
   mac:
     needs: release
