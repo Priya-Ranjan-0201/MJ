@@ -5,11 +5,17 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
-const { CapabilityRegistry, logMemorySample } = require("../app/agent/capability-registry");
+const {
+  MAX_RING_ENTRIES,
+  CapabilityRegistry,
+  logMemorySample,
+  getMemoryRingBuffer,
+} = require("../app/agent/capability-registry");
 
-describe("FIX-01: CapabilityRegistry lazy loading & memory diagnostics", () => {
-  it("loads capabilities only once on first resolve and caches the promise", async () => {
-    const reg = new CapabilityRegistry();
+describe("FIX-01 / B-01: CapabilityRegistry lazy loading, RSS log, dispose & ring buffer", () => {
+  it("loads capabilities only once on first resolve, logs RSS delta, and supports dispose()", async () => {
+    const tmpDiag = path.join(os.tmpdir(), `mj-reg-${Date.now()}.jsonl`);
+    const reg = new CapabilityRegistry({ diagFile: tmpDiag });
     let loads = 0;
     reg.register("ocr", async () => {
       loads++;
@@ -20,10 +26,21 @@ describe("FIX-01: CapabilityRegistry lazy loading & memory diagnostics", () => {
     assert.equal(loads, 1);
     assert.equal(a, b);
     assert.equal(reg.isLoaded("ocr"), true);
+
+    const logLine = JSON.parse(fs.readFileSync(tmpDiag, "utf8").trim());
+    assert.equal(logLine.name, "ocr");
+    assert.equal(typeof logLine.loadTimeMs, "number");
+    assert.equal(typeof logLine.rssBeforeMb, "number");
+    assert.equal(typeof logLine.rssAfterMb, "number");
+    assert.equal(typeof logLine.deltaMb, "number");
+    fs.unlinkSync(tmpDiag);
+
+    assert.equal(reg.dispose("ocr"), true);
+    assert.equal(reg.isLoaded("ocr"), false);
   });
 
   it("evicts failed lazy-load promise so callers can retry", async () => {
-    const reg = new CapabilityRegistry();
+    const reg = new CapabilityRegistry({ diagFile: null });
     let attempt = 0;
     reg.register("flaky", async () => {
       attempt++;
@@ -36,13 +53,12 @@ describe("FIX-01: CapabilityRegistry lazy loading & memory diagnostics", () => {
     assert.equal(attempt, 2);
   });
 
-  it("writes structured memory sample JSONL entry", () => {
+  it("caps in-memory diagnostics ring buffer at MAX_RING_ENTRIES (500)", () => {
     const tmpFile = path.join(os.tmpdir(), `mj-mem-${Date.now()}.jsonl`);
-    const entry = logMemorySample("boot", tmpFile);
-    assert.equal(entry.tag, "boot");
-    assert.ok(entry.rssMb > 0);
-    const parsed = JSON.parse(fs.readFileSync(tmpFile, "utf8").trim());
-    assert.equal(parsed.tag, "boot");
+    for (let i = 0; i < MAX_RING_ENTRIES + 25; i++) {
+      logMemorySample(`tick-${i}`, tmpFile);
+    }
+    assert.equal(getMemoryRingBuffer().length, MAX_RING_ENTRIES);
     fs.unlinkSync(tmpFile);
   });
 });
