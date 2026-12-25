@@ -12,7 +12,7 @@ Every numeric claim in MJ maps to its source, reproduction command, verification
 | `299` packages · `0` license violations | `scripts/check-licenses.js` | `node scripts/check-licenses.js` | 2026-12-23 | verified |
 | `0` production npm vulnerabilities | `package-lock.json` | `npm audit --omit=dev` | 2026-12-23 | verified |
 | Cold start median `1955 ms` (`1929–2222 ms`, 5 runs) | `scripts/perf-budget.js` | `node scripts/perf-budget.js` | 2026-12-23 | verified |
-| Idle RAM median `521.5 MB` (budget `550 MB`, `< 400 MB` target still open) | `scripts/perf-budget.js` | `node scripts/perf-budget.js` | 2026-12-23 | verified |
+| Idle RAM `< 400 MB` sustained 10 min | `scripts/perf-budget.js` | `npm run bench:memory-budget` | 2026-12-26 | **verified-FAIL** (measured `521.5 MB` median) |
 | `qwen2.5:3b` on RTX 3050: `100% GPU`, `6.3 s` cold / `1.6 s` warm avg | `app/agent/local-brain.js` | `node scripts/local-trace.js` | 2026-12-25 | verified |
 | Persistent faster-whisper worker (`small / cuda / float16`): `413 ms` warm avg | `app/voice/stt-worker.js` | `node test/voice-worker.test.js` | 2026-12-25 | verified |
 | Registry untrusted-source guard: `19/19` tools × `7/7` sources = `133/133` blocked | `test/untrusted-registry-guard.test.js` | `node --test test/untrusted-registry-guard.test.js` | 2026-12-23 | verified |
