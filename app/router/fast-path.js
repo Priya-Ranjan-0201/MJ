@@ -833,6 +833,40 @@ function createFastPath(options = {}) {
       };
     }
 
+    // 9b. Scroll up / down (EN / HI / Hinglish)
+    if (
+      /\b(?:scroll\s+down|niche\s+scroll|neeche\s+scroll|scroll\s+niche|scroll\s+neeche)\b/.test(norm) ||
+      /(?:नीचे|निचे)\s+स्क्रॉल/.test(String(raw || ""))
+    ) {
+      return {
+        matched: true,
+        safeFastPath: true,
+        requiresConfirm: false,
+        intent: "scroll",
+        action: "scroll_down",
+        slots: { direction: "down" },
+        confidence: 0.98,
+        fallback: null,
+        latencyMs: elapsed(),
+      };
+    }
+    if (
+      /\b(?:scroll\s+up|upar\s+scroll|scroll\s+upar)\b/.test(norm) ||
+      /ऊपर\s+स्क्रॉल/.test(String(raw || ""))
+    ) {
+      return {
+        matched: true,
+        safeFastPath: true,
+        requiresConfirm: false,
+        intent: "scroll",
+        action: "scroll_up",
+        slots: { direction: "up" },
+        confidence: 0.98,
+        fallback: null,
+        latencyMs: elapsed(),
+      };
+    }
+
     // 10. Window snap (left, right, maximize, minimize, restore)
     if (/\b(?:maximize|fullscreen|full screen|bada karo window|window bada)\b/.test(norm)) {
       return {
