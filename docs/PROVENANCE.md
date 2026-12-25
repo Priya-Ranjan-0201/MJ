@@ -11,7 +11,7 @@ last-verified: 2026-12-26
 ## Rebrand Rename Map
 | Legacy Identifier | Current MJ Identifier | Notes |
 | --- | --- | --- |
-| `doom-doom-*` / `jiwa-*` internal package & UI identifiers | `mj-*` (`mj-voice-agent`) | Completed during repo cleanup while preserving all upstream MIT notices in `LICENSE` & `THIRD_PARTY_NOTICES.md`. |
+| Legacy internal package & UI identifiers | `mj-*` (`mj-voice-agent`) | Completed during repo cleanup while preserving all upstream MIT notices in `LICENSE` & `THIRD_PARTY_NOTICES.md`. |
 | `benchmarks/doom/` | `benchmarks/` | Renamed cleanly during repository overhaul. |
 
 ## Legal Status
