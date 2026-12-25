@@ -724,6 +724,27 @@ function start(adapter) {
       const { installGpuSpeechSupport } = require("./voice/stt-engine");
       return installGpuSpeechSupport({ confirmed: data?.confirmed === true });
     }
+    if (op === "speechSetupInfo") {
+      const { findLocalStt, findCuda12Runtime } = require("./voice/stt-engine");
+      const { getSpeechSetupInfo } = require("./voice/self-test");
+      return {
+        ok: true,
+        ...getSpeechSetupInfo({ sttResult: findLocalStt(), cudaResult: findCuda12Runtime() }),
+      };
+    }
+    if (op === "micSelfTestInfo") {
+      const { diagnoseSilentMic } = require("./voice/self-test");
+      return {
+        ok: true,
+        ...diagnoseSilentMic({
+          rms: Number(data?.rms) || 0,
+          peak: Number(data?.peak) || 0,
+          deviceName: typeof data?.deviceName === "string" ? data.deviceName.slice(0, 120) : "unknown",
+          permissionAllowed: data?.permissionAllowed !== false,
+          elapsedSec: Number(data?.elapsedSec) || 10,
+        }),
+      };
+    }
     if (op === "localBrainHealth") {
       const { buildLocalBrainHealth, DEFAULT_KEEP_ALIVE } = require("./agent/local-brain");
       let running = false;
