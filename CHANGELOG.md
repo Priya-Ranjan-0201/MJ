@@ -10,6 +10,10 @@
 - **Phase 12 (`R5`, `R6`, `R11`):** `app/agent/intent-firewall/index.js` — three-tier syntactic/semantic/action firewall with Router Starvation protection and override semantics.
 - **Phase 13 (`R7`, `R8`, `R9`, `R10`, `R12`):** `app/ledger/mmr.js` — append-only Merkle consent ledger with logarithmic inclusion proofs, immediate anchoring for high-risk consent, and 1-bit tamper detection.
 
+## `0.9.7-beta` — 2026-12-26
+### Release
+- First matching tag triggering Sigstore keyless `cosign sign-blob` / `verify-blob` + SLSA L2 build provenance (`actions/attest-build-provenance@v2`) in GitHub Actions `release.yml`.
+
 ## `0.9.6-beta` — 2026-12-26
 ### Added & Verified (since `0.9.5-beta`)
 - **Local Brain (`#52`):** Structured JSON-schema planner, repair loop, never-silent watchdog, VRAM spill detection, EN/HI/Hinglish scroll fast-path fix. On RTX 3050 6 GB, **`qwen2.5:3b`** runs at **`100% GPU`** (`6.3 s` cold / `1.6 s` warm avg).
