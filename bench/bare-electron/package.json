@@ -1,0 +1,7 @@
+{
+  "name": "mj-bare-electron-baseline",
+  "private": true,
+  "version": "1.0.0",
+  "main": "main.js",
+  "description": "Bare Electron baseline (one blank BrowserWindow) for Section 2 [2-01] RSS comparison."
+}
