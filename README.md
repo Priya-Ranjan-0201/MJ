@@ -86,6 +86,23 @@ Get-FileHash .\MJ-0.9.5-beta-win-x64.zip -Algorithm SHA256
 
 Code signing setup (SignPath Foundation OSS &amp; Azure Trusted Signing) is documented in [docs/USAGE.md](docs/USAGE.md#7-code-signing-setup-phase-14).
 
+**Verify with Sigstore keyless `cosign` (enabled in `release.yml` for future tagged releases):**
+
+```bash
+cosign verify-blob \
+  --certificate-identity-regexp 'https://github.com/Priya-Ranjan-0201/MJ/.github/workflows/release.yml@refs/tags/.*' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+  --certificate MJ-Windows-Setup.exe.pem \
+  --signature MJ-Windows-Setup.exe.sig \
+  MJ-Windows-Setup.exe
+```
+
+**Verify SLSA L2 build provenance (GitHub Attestations):**
+
+```bash
+gh attestation verify MJ-Windows-Setup.exe --repo Priya-Ranjan-0201/MJ
+```
+
 </details>
 
 ### Build from source

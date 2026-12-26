@@ -1,0 +1,7 @@
+# MJ Path-Based CODEOWNERS (`FIX-17`)
+* @Priya-Ranjan-0201
+/app/agent/ @Priya-Ranjan-0201
+/app/voice/ @Priya-Ranjan-0201
+/app/ledger/ @Priya-Ranjan-0201
+/redteam/ @Priya-Ranjan-0201
+/.github/ @Priya-Ranjan-0201
