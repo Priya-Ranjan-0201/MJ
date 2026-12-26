@@ -556,7 +556,7 @@ function start(adapter) {
       hasShadow: false,
       backgroundColor: "#00000000",
       webPreferences: {
-        preload: path.join(__dirname, "mj-preload.js"),
+        preload: path.join(__dirname, "mj-orb-preload.js"),
         sandbox: true,
         contextIsolation: true,
         nodeIntegration: false,
