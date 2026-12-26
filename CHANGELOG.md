@@ -10,6 +10,13 @@
 - **Phase 12 (`R5`, `R6`, `R11`):** `app/agent/intent-firewall/index.js` — three-tier syntactic/semantic/action firewall with Router Starvation protection and override semantics.
 - **Phase 13 (`R7`, `R8`, `R9`, `R10`, `R12`):** `app/ledger/mmr.js` — append-only Merkle consent ledger with logarithmic inclusion proofs, immediate anchoring for high-risk consent, and 1-bit tamper detection.
 
+## `0.9.6-beta` — 2026-12-26
+### Added & Verified (since `0.9.5-beta`)
+- **Local Brain (`#52`):** Structured JSON-schema planner, repair loop, never-silent watchdog, VRAM spill detection, EN/HI/Hinglish scroll fast-path fix. On RTX 3050 6 GB, **`qwen2.5:3b`** runs at **`100% GPU`** (`6.3 s` cold / `1.6 s` warm avg).
+- **Voice-Path Reliability (`#53`, `#54`):** Never-silent outcomes for all 9 failure modes, clean-profile setup info, and **persistent faster-whisper worker** (**`413 ms` warm CUDA avg**, 20.7× faster, restricted EN/HI mode eliminating `"pt"` drift).
+- **RC Architecture & Hardening (`#55`, `R1`–`R12`):** `CapabilityRegistry` (per-module RSS log, `dispose()`, 500-entry ring buffer), Sigstore `cosign` keyless signing + SLSA L2 provenance in `release.yml`, nightly red-team CI, cross-OS informational CI, stale-bot, platform guard, SBOM generator (`370` components), `Esc×3` panic + quick undo, hash-chain activity log, 10k injection fuzzer (`0` escapes, `0.0027 ms` mean), 10-scenario transition-consistency test (`10/10`), 1k MMR ledger bench (`21.5 µs` verify, `10` hashes), visual-state consent binding (`3/3`), and **`app/ledger/anchor.js`** external GitHub Gist witness anchor publisher (`pending_anchor` on failure).
+- **Honesty Docs:** `docs/CLAIMS.md` (with `verified-FAIL` on `< 400 MB` Electron idle RSS), `SECURITY-AUDIT-STATUS.md`, `docs/PROVENANCE.md`, `docs/DEV-SETUP.md`, `MAINTAINERS.md`, `.github/CODEOWNERS`.
+
 ## `0.9.5-beta` — 2026-12-23
 ### Added & Hardened
 - **Registry-wide untrusted-source guard (`app/agent/bridge.js`, `test/untrusted-registry-guard.test.js`):** Hard architectural `UNTRUSTED_ORIGIN_SOURCES` invariant enforced before `safety.reviewAction()`. **`19/19` tools × `7/7` untrusted sources = `133/133` blocked, `0` executed.**
