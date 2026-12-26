@@ -20,3 +20,4 @@ Every numeric claim in MJ maps to its source, reproduction command, verification
 | File Explorer live click accuracy `8/12 (66.7%)`, Notepad `12/12`, Settings `9/9` | `scripts/click-accuracy-apps.js` | `node scripts/click-accuracy-apps.js` | 2026-12-23 | verified |
 | Real-speech EN / HI / Hinglish WER | `scripts/record-wer-clips.js` | `npm run calibrate` | — | unverified (`PENDING`) |
 | Voice ID real owner FAR / FRR / EER | `scripts/bench-voice-id.js` | `node scripts/bench-voice-id.js` | — | unverified (`PENDING`) |
+| Visual-state consent binding (`visualStateDigest`, R7/R8) | `app/ledger/receipt.js` | `node --test test/phase13-visual-binding.test.js` | 2026-12-27 | **verified-PASS** (`3/3` scenarios: same/drifted/cropped) |
