@@ -679,7 +679,7 @@
           el("h1", { class: "mj-page-title", text: t("settingsTitle") }),
           el("p", { class: "mj-page-sub", text: t("settingsSub") }),
         ]),
-        Badge({ text: "v0.9.5-beta", tone: "accent" }),
+        Badge({ text: "v0.9.6-beta", tone: "accent" }),
       ]),
       Card({
         title: "Appearance",
@@ -1267,7 +1267,7 @@
       ]),
       Card({
         title: "About MJ",
-        subtitle: "MJ v0.9.5-beta · The free, private voice agent for Windows. Works offline. Speaks English, Hindi and Hinglish.",
+        subtitle: "MJ v0.9.6-beta · The free, private voice agent for Windows. Works offline. Speaks English, Hindi and Hinglish.",
         iconName: "sparkle",
         body: el("p", {
           class: "mj-muted",
@@ -1535,7 +1535,7 @@
           el("img", { class: "mj-tb-logo mj-logo-dark", src: "../mj-dark.png", alt: "MJ" }),
           el("img", { class: "mj-tb-logo mj-logo-light", src: "../mj-light.png", alt: "MJ" }),
           el("span", { text: "MJ" }),
-          el("span", { class: "mj-tb-ver", text: "v0.9.5-beta" }),
+          el("span", { class: "mj-tb-ver", text: "v0.9.6-beta" }),
         ]),
         el("div", { class: "mj-tb-spacer" }),
         el("button", { type: "button", class: "mj-tb-center", onClick: openPalette, "aria-label": "Open command palette" }, [
