@@ -1,0 +1,47 @@
+{
+  "measuredAt": "2026-12-26T17:08:19.616Z",
+  "electronVersion": "45.7.0",
+  "chromeVersion": "156.0.8078.129",
+  "nodeVersion": "24.23.0",
+  "waitMs": 5000,
+  "processCount": 4,
+  "totalRssKB": 322456,
+  "totalRssMB": 314.9,
+  "mainProcess": {
+    "privateKB": 34008,
+    "residentSetKB": 92448,
+    "heapUsedKB": 3752,
+    "heapTotalKB": 6144,
+    "externalKB": 2668
+  },
+  "processes": [
+    {
+      "pid": 7112,
+      "type": "Browser",
+      "name": "",
+      "rssKB": 92004,
+      "privateKB": 33924
+    },
+    {
+      "pid": 5240,
+      "type": "GPU",
+      "name": "",
+      "rssKB": 120648,
+      "privateKB": 102376
+    },
+    {
+      "pid": 2112,
+      "type": "Utility",
+      "name": "Network Service",
+      "rssKB": 47524,
+      "privateKB": 11816
+    },
+    {
+      "pid": 14308,
+      "type": "Tab",
+      "name": "",
+      "rssKB": 62280,
+      "privateKB": 21372
+    }
+  ]
+}

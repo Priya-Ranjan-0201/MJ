@@ -1,0 +1,48 @@
+﻿{
+    "measuredAt":  "2026-12-26T17:08:20.4882239Z",
+    "processCount":  5,
+    "totalRssMB":  530.36,
+    "totalRssKB":  543092,
+    "processes":  [
+                      {
+                          "pid":  12032,
+                          "name":  "MJ",
+                          "rssKB":  169188,
+                          "rssMB":  165.22,
+                          "privateKB":  251340,
+                          "privateMB":  245.45
+                      },
+                      {
+                          "pid":  13908,
+                          "name":  "MJ",
+                          "rssKB":  82276,
+                          "rssMB":  80.35,
+                          "privateKB":  28336,
+                          "privateMB":  27.67
+                      },
+                      {
+                          "pid":  15616,
+                          "name":  "MJ",
+                          "rssKB":  129680,
+                          "rssMB":  126.64,
+                          "privateKB":  90160,
+                          "privateMB":  88.05
+                      },
+                      {
+                          "pid":  22656,
+                          "name":  "MJ",
+                          "rssKB":  52560,
+                          "rssMB":  51.33,
+                          "privateKB":  11772,
+                          "privateMB":  11.5
+                      },
+                      {
+                          "pid":  28652,
+                          "name":  "MJ",
+                          "rssKB":  109388,
+                          "rssMB":  106.82,
+                          "privateKB":  41004,
+                          "privateMB":  40.04
+                      }
+                  ]
+}
