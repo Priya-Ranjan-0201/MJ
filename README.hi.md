@@ -40,9 +40,9 @@
 
 > **प्लेटफ़ॉर्म स्थिति:** अभी **Windows 11 (x64)** पर सक्रिय विकास और परीक्षण हो रहा है। **Windows 10, macOS और Linux अभी untested (अनटेस्टेड) हैं।**
 
-- **Windows 11 Installer:** [`MJ-0.9.6-beta-win-x64-Setup.exe`](https://github.com/Priya-Ranjan-0201/MJ/releases/download/v0.9.6-beta/MJ-0.9.6-beta-win-x64-Setup.exe)
-- **Windows 11 Portable:** [`MJ-0.9.6-beta-win-x64.zip`](https://github.com/Priya-Ranjan-0201/MJ/releases/download/v0.9.6-beta/MJ-0.9.6-beta-win-x64.zip)
-- **सुरक्षा जाँच:** यह `v0.9.6-beta` बिल्ड अभी **unsigned** है, इसलिए Windows SmartScreen चेतावनी दिखा सकता है। चलाने से पहले रिलीज़ पेज के [`SHA256SUMS.txt`](https://github.com/Priya-Ranjan-0201/MJ/releases/download/v0.9.6-beta/SHA256SUMS.txt) से PowerShell में `Get-FileHash .\MJ-0.9.6-beta-win-x64-Setup.exe -Algorithm SHA256` द्वारा हैश मिलाएँ।
+- **Windows 11 Installer:** [`MJ-0.9.7-beta-win-x64-Setup.exe`](https://github.com/Priya-Ranjan-0201/MJ/releases/download/v0.9.7-beta/MJ-0.9.7-beta-win-x64-Setup.exe)
+- **Windows 11 Portable:** [`MJ-0.9.7-beta-win-x64.zip`](https://github.com/Priya-Ranjan-0201/MJ/releases/download/v0.9.7-beta/MJ-0.9.7-beta-win-x64.zip)
+- **सुरक्षा जाँच:** यह `v0.9.7-beta` बिल्ड अभी **unsigned** है, इसलिए Windows SmartScreen चेतावनी दिखा सकता है। चलाने से पहले रिलीज़ पेज के [`SHA256SUMS.txt`](https://github.com/Priya-Ranjan-0201/MJ/releases/download/v0.9.7-beta/SHA256SUMS.txt) से PowerShell में `Get-FileHash .\MJ-0.9.7-beta-win-x64-Setup.exe -Algorithm SHA256` द्वारा हैश मिलाएँ।
 
 ### सोर्स से बिल्ड करें (`Node.js >= 22.13.0`)
 
@@ -104,7 +104,7 @@ npm start
 - **Writing flow E2E (`scripts/e2e-writing-flow.js`):** `6/6 PASS` (लोकल टेस्ट मेल पेज) — **PASS**
 - **Real-app Windows UIA click test:** **File Explorer** `8/12 (66.7%, live बिना choice memory; 12/12 यूनिट टेस्ट)` · **Notepad** `12/12 (100.0%)` · **Settings** `9/9 (100.0%)`
 - **Chromium click *harness* (`1×`–`2×`, harness number):** `48/48 (100.0%)` — **PASS**
-- **Known limits:** Voice ID **Experimental** (डिफ़ॉल्ट OFF, VoxCeleb वज़न **CC BY 4.0**), `0.9.6-beta` **unsigned**, Windows 10 / macOS / Linux **untested**, `heldout_set_v3/v4/v5` **DEVELOPMENT** सेट हैं, असली हिन्दी/Hinglish WER **PENDING** है।
+- **Known limits:** Voice ID **Experimental** (डिफ़ॉल्ट OFF, VoxCeleb वज़न **CC BY 4.0**), `0.9.7-beta` **unsigned**, Windows 10 / macOS / Linux **untested**, `heldout_set_v3/v4/v5` **DEVELOPMENT** सेट हैं, असली हिन्दी/Hinglish WER **PENDING** है।
 - **असली आवाज़ का WER / `speech-end → action-start` p95 (`npm run bench:wer`):** मालिक की 30 रिकॉर्ड की गई English/Hindi/Hinglish क्लिप्स (`scripts/record-wer-clips.js`) अभी **pending** हैं।
 - **अगले कदम:** लाइव लाइट/डार्क स्क्रीनशॉट व डेमो GIF (`npm run visuals`), Windows कोड साइनिंग (SignPath Foundation OSS / Azure Trusted Signing), RAM घटाने पर काम, और **Windows 10**, **macOS**, **Linux** (**untested**) पर साफ़ इंस्टॉल टेस्ट।
 
