@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+  <defs>
+    <linearGradient id="bgLight" x1="20" y1="12" x2="236" y2="244" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.92"/>
+      <stop offset="55%" stop-color="#FDFBD4"/>
+      <stop offset="100%" stop-color="#F3F0CA"/>
+    </linearGradient>
+    <linearGradient id="rimLight2" x1="0" y1="0" x2="256" y2="256" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95"/>
+      <stop offset="45%" stop-color="#D4A03E" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#713600" stop-opacity="0.28"/>
+    </linearGradient>
+    <linearGradient id="coreLight" x1="40" y1="36" x2="216" y2="220" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E8C15A" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#C05800" stop-opacity="0.18"/>
+    </linearGradient>
+    <filter id="dropLight" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="12" stdDeviation="12" flood-color="#38240D" flood-opacity="0.2"/>
+    </filter>
+  </defs>
+  <g filter="url(#dropLight)">
+    <rect x="16" y="16" width="224" height="224" rx="56" fill="url(#bgLight)" stroke="url(#rimLight2)" stroke-width="2.5"/>
+    <rect x="36" y="36" width="184" height="184" rx="42" fill="url(#coreLight)" stroke="#C05800" stroke-opacity="0.28" stroke-width="1.5"/>
+    <path d="M64 166V92L104 134L144 92V166" stroke="#38240D" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M188 88V150C188 172 170 188 148 188C136 188 126 182 120 172" stroke="#C05800" stroke-width="20" stroke-linecap="round"/>
+    <circle cx="188" cy="64" r="14" fill="#C05800"/>
+    <circle cx="188" cy="64" r="6" fill="#FDFBD4"/>
+  </g>
+</svg>

@@ -23,6 +23,7 @@
     tab: "home",
     theme: localStorage.getItem("mj.theme") || "dark",
     textSize: localStorage.getItem("mj.textSize") || "default",
+    glassMode: localStorage.getItem("mj.glassMode") || "full",
     orbState: "idle",
     actMode: localStorage.getItem("mj.actMode") || "act",
     speedMode: localStorage.getItem("mj.speedMode") || "balanced",
@@ -134,8 +135,18 @@
     localStorage.setItem("mj.textSize", state.textSize);
     document.documentElement.dataset.textSize = state.textSize;
   }
+  function applyGlassMode(m) {
+    const allowed = m === "reduced" || m === "full" ? m : "off";
+    state.glassMode = allowed;
+    localStorage.setItem("mj.glassMode", allowed);
+    document.documentElement.dataset.glass = allowed;
+    if (pilot && typeof pilot.security === "function") {
+      Promise.resolve(pilot.security("setGlassMaterial", { mode: allowed })).catch(() => {});
+    }
+  }
   applyTheme(state.theme);
   applyTextSize(state.textSize);
+  applyGlassMode(state.glassMode);
 
   const root = document.getElementById("app");
   let paletteEl = null;
@@ -326,6 +337,9 @@
           Button({ label: t("homeRun"), variant: "primary", iconName: "send", ariaLabel: "Send command", onClick: send }),
         ]),
       ]),
+      window.MJLiquidWidgets
+        ? window.MJLiquidWidgets.buildClockAndNowRow({ state, runAction, setTab, Toast })
+        : null,
       el("div", { class: "mj-grid-5", style: "margin-bottom:14px" }, quick.map((q) =>
         el("button", {
           type: "button",
@@ -681,6 +695,9 @@
         ]),
         Badge({ text: "v0.9.7-beta", tone: "accent" }),
       ]),
+      window.MJLiquidWidgets
+        ? window.MJLiquidWidgets.buildControlCenter({ state, applyGlassMode, applyTheme, runAction, refreshHealth, render })
+        : null,
       Card({
         title: "Appearance",
         iconName: "sparkle",
@@ -728,6 +745,20 @@
                 { label: "XL", value: "xlarge" },
               ],
               onChange: (v) => { applyTextSize(v); render(); },
+            }),
+          ]),
+          el("hr", { class: "mj-sep" }),
+          el("div", { class: "mj-set-row" }, [
+            el("div", { class: "mj-set-copy" }, [el("b", { text: "Glass effects" }), el("small", { text: "Frosted translucent panels (Off by default during preview; auto-disabled in High Contrast)." })]),
+            Segmented({
+              ariaLabel: "Glass effects",
+              value: state.glassMode,
+              options: [
+                { label: "Off", value: "off" },
+                { label: "Reduced", value: "reduced" },
+                { label: "Full", value: "full" },
+              ],
+              onChange: (v) => { applyGlassMode(v); render(); },
             }),
           ]),
         ]),
@@ -1419,6 +1450,9 @@
     { label: "Theme: Light", group: "Appearance", run: () => { applyTheme("light"); render(); } },
     { label: "Theme: Dark", group: "Appearance", run: () => { applyTheme("dark"); render(); } },
     { label: "Theme: High Contrast", group: "Appearance", run: () => { applyTheme("high-contrast"); render(); } },
+    { label: "Glass effects: Off", group: "Appearance", run: () => { applyGlassMode("off"); render(); } },
+    { label: "Glass effects: Reduced", group: "Appearance", run: () => { applyGlassMode("reduced"); render(); } },
+    { label: "Glass effects: Full", group: "Appearance", run: () => { applyGlassMode("full"); render(); } },
     { label: "Run Health Check", group: "Diagnostics", run: () => { setTab("settings"); refreshHealth(); } },
     { label: "Start Onboarding Wizard", group: "Help", run: () => showOnboarding(0) },
     { label: "Toggle Floating Orb", group: "Action", run: () => runAction("bar") },

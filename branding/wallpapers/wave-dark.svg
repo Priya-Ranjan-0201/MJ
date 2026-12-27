@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <radialGradient id="sky" cx="68%" cy="22%" r="72%">
+      <stop offset="0%" stop-color="#3a2a14"/>
+      <stop offset="55%" stop-color="#1a1208"/>
+      <stop offset="100%" stop-color="#0d0803"/>
+    </radialGradient>
+    <radialGradient id="moon" cx="42%" cy="38%" r="60%">
+      <stop offset="0%" stop-color="#FDFBD4"/>
+      <stop offset="70%" stop-color="#EFEBC0"/>
+      <stop offset="100%" stop-color="#D8D2A4"/>
+    </radialGradient>
+    <linearGradient id="w1" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#5c4930"/>
+      <stop offset="22%" stop-color="#2c1e0e"/>
+      <stop offset="100%" stop-color="#120b04"/>
+    </linearGradient>
+    <linearGradient id="w2" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#70583b"/>
+      <stop offset="18%" stop-color="#38240D"/>
+      <stop offset="100%" stop-color="#160d05"/>
+    </linearGradient>
+    <linearGradient id="w3" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#8b693c"/>
+      <stop offset="16%" stop-color="#43280A"/>
+      <stop offset="100%" stop-color="#120b04"/>
+    </linearGradient>
+    <linearGradient id="w4" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#a87c42"/>
+      <stop offset="14%" stop-color="#281A09"/>
+      <stop offset="100%" stop-color="#0a0602"/>
+    </linearGradient>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#sky)"/>
+  <!-- Original luminous moon orb behind the glass panels so refraction bends it -->
+  <circle cx="1290" cy="250" r="225" fill="url(#moon)"/>
+  <!-- High-contrast layered smooth waves -->
+  <path d="M-40 420 C220 260, 420 520, 720 390 C1020 260, 1260 470, 1560 350 C1740 280, 1860 330, 1960 310 L1960 1120 L-40 1120 Z" fill="url(#w1)"/>
+  <path d="M-40 530 C240 360, 520 620, 840 470 C1160 320, 1380 560, 1680 420 C1800 360, 1900 400, 1960 390 L1960 1120 L-40 1120 Z" fill="url(#w2)"/>
+  <path d="M-40 660 C260 500, 500 760, 860 580 C1180 420, 1460 700, 1760 560 C1860 510, 1920 530, 1960 520 L1960 1120 L-40 1120 Z" fill="url(#w3)"/>
+  <path d="M-40 820 C300 660, 620 920, 980 740 C1300 580, 1580 860, 1960 710 L1960 1120 L-40 1120 Z" fill="url(#w4)"/>
+  <!-- Crisp subtle wave crest rim highlights -->
+  <path d="M-40 530 C240 360, 520 620, 840 470 C1160 320, 1380 560, 1680 420 C1800 360, 1900 400, 1960 390" fill="none" stroke="rgba(253,251,212,0.22)" stroke-width="2"/>
+  <path d="M-40 660 C260 500, 500 760, 860 580 C1180 420, 1460 700, 1760 560 C1860 510, 1920 530, 1960 520" fill="none" stroke="rgba(253,251,212,0.2)" stroke-width="2"/>
+  <path d="M-40 820 C300 660, 620 920, 980 740 C1300 580, 1580 860, 1960 710" fill="none" stroke="rgba(253,251,212,0.18)" stroke-width="2"/>
+</svg>

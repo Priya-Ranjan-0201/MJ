@@ -1785,6 +1785,21 @@ function start(adapter) {
     if (op === "validateLoopback") {
       return pythonSecurityBridge.validateLoopbackUrl(payload.url);
     }
+    if (op === "setGlassMaterial") {
+      const mode = payload.mode === "full" || payload.mode === "reduced" ? payload.mode : "off";
+      let material = "none";
+      if (!w.isDestroyed() && typeof w.setBackgroundMaterial === "function" && process.platform === "win32") {
+        try {
+          material = mode === "full" ? "acrylic" : "none";
+          w.setBackgroundMaterial(material);
+        } catch {
+          material = "fallback-css";
+        }
+      } else if (mode !== "off") {
+        material = "fallback-css";
+      }
+      return { ok: true, mode, material };
+    }
     if (op === "checkAction") {
       const res = await pythonSecurityBridge.evaluatePermissionGate(payload);
       if (res.state === "AWAITING_CONFIRMATION") {
