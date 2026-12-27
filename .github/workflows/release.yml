@@ -4,7 +4,7 @@ name: Release
 
 on:
   push:
-    tags: ["v*", "!v*-legacy"]
+    tags: ["v*.*.*", "v*", "!v*-legacy"]
   workflow_dispatch:
     inputs:
       tag:
@@ -60,14 +60,58 @@ jobs:
           CSC_IDENTITY_AUTO_DISCOVERY: ${{ secrets.CSC_LINK != '' && 'true' || 'false' }}
         run: npx electron-builder --win --x64 --publish never
       - run: node scripts/verify-update.js win32 x64
-      - name: Generate SHA256SUMS.txt
-        shell: bash
+      - name: Generate SHA256SUMS.txt (PowerShell Get-FileHash)
+        shell: pwsh
         run: |
-          cd dist
-          cp MJ-*-win-x64-Setup.exe MJ-Windows-Setup.exe
-          cp MJ-*-win-x64.zip MJ-Windows-Portable.zip
-          sha256sum MJ-*-win-x64-Setup.exe MJ-*-win-x64-Setup.exe.blockmap MJ-*-win-x64.zip MJ-Windows-Setup.exe MJ-Windows-Portable.zip latest.yml > SHA256SUMS.txt
-          cat SHA256SUMS.txt
+          Set-Location dist
+          Copy-Item -Force (Get-Item MJ-*-win-x64-Setup.exe).FullName MJ-Windows-Setup.exe
+          Copy-Item -Force (Get-Item MJ-*-win-x64.zip).FullName MJ-Windows-Portable.zip
+          $targets = @(
+            (Get-Item MJ-*-win-x64-Setup.exe).Name,
+            (Get-Item MJ-*-win-x64-Setup.exe.blockmap).Name,
+            (Get-Item MJ-*-win-x64.zip).Name,
+            "MJ-Windows-Setup.exe",
+            "MJ-Windows-Portable.zip",
+            "latest.yml"
+          )
+          $lines = foreach ($f in $targets) {
+            $h = (Get-FileHash -Path $f -Algorithm SHA256).Hash.ToLowerInvariant()
+            "$h  $f"
+          }
+          $lines | Set-Content -Path SHA256SUMS.txt -Encoding ascii
+          $installerHash = (Get-FileHash -Path MJ-Windows-Setup.exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          $installerHash | Set-Content -Path windows-sha256.txt -Encoding ascii
+          Write-Output "MJ-Windows-Setup.exe SHA-256: $installerHash"
+          Get-Content SHA256SUMS.txt
+      - name: Inject exact Windows SHA-256 and signing status into release notes
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HAS_CODE_SIGNING: ${{ secrets.CSC_LINK != '' && 'true' || 'false' }}
+        run: |
+          $hash = (Get-Content dist/windows-sha256.txt -Raw).Trim()
+          $existing = gh release view "$env:TAG" --repo "$env:GITHUB_REPOSITORY" --json body --jq '.body'
+          $signingNote = if ($env:HAS_CODE_SIGNING -eq 'true') {
+            "Authenticode code signing: **Signed**."
+          } else {
+            "Authenticode code signing: **Unsigned / self-built** (no code-signing certificate secret configured). Windows SmartScreen may show a warning until you verify the hash below."
+          }
+          $block = @"
+
+---
+### Verified Windows x64 Checksum (Auto-Generated from Built Artifact)
+- **File:** ``MJ-Windows-Setup.exe``
+- **SHA-256:** ``$hash``
+- $signingNote
+
+Verify locally in PowerShell before installing:
+````powershell
+Get-FileHash .\MJ-Windows-Setup.exe -Algorithm SHA256
+````
+"@
+          $notesFile = Join-Path $env:RUNNER_TEMP "release-notes.md"
+          ($existing.TrimEnd() + "`n" + $block) | Set-Content -Path $notesFile -Encoding utf8
+          gh release edit "$env:TAG" --repo "$env:GITHUB_REPOSITORY" --notes-file $notesFile
       - uses: sigstore/cosign-installer@v3
       - name: Sign Windows installer with Sigstore (keyless cosign, FIX-03)
         shell: bash
