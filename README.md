@@ -251,6 +251,12 @@ Get-FileHash .\MJ-Windows-Setup.exe -Algorithm SHA256
 
 ### Verification Status
 - **Verified Automated Gates:** `ruff check src/mj tests` (`0` findings), `pytest` (`128 passed`), `node --test test/python-security-bridge.test.js` (`7 passed`), unsafe-primitive scan (`0` code hits in `src/mj/`), example-config secret scan (`0` hits)
+- **Latest Local Windows Build (`main` @ `bea07d4`, PR #59 merged — unsigned local build, not yet tagged as a new GitHub Release):**
+  | Artifact | Size | Built (Local) | SHA-256 |
+  |---|---:|---|---|
+  | `MJ-0.9.7-beta-win-x64-Setup.exe` | 236,142,526 B | `2026-12-27 20:59:04` | `B48DBAD4E1EDF801917B99A6BEEE39F1F4E014DFEE8F320AB5191183FB0A92F6` |
+  | `MJ.exe` (installed) | 250,797,056 B | `2026-12-27 20:58:54` | `98794631ECB60B178A2C4DB2C83C7F9C3879B7675C0C785217B414E9059ABE75` |
+  *(For the published `v0.9.7-beta` release binaries, verify against `SHA256SUMS.txt` on the release page.)*
 - **Remaining Human-Blocked Gates (before `v1.0.0-rc`):** 4-hour idle soak test (`node scripts/soak-4h.js`), `@axe-core/playwright` A11y sweep, real-speech/spoof benchmarks (re-record `enroll-1.wav` + 30 WER clips + licensed datasets), third-party security audit, and `≥ 1` external contributor PR
 
 ---
