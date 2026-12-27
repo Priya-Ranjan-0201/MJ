@@ -24,7 +24,6 @@
     theme: localStorage.getItem("mj.theme") || "dark",
     textSize: localStorage.getItem("mj.textSize") || "default",
     glassMode: localStorage.getItem("mj.glassMode") || "full",
-    liteMode: localStorage.getItem("mj.liteMode") === "true",
     orbState: "idle",
     actMode: localStorage.getItem("mj.actMode") || "act",
     speedMode: localStorage.getItem("mj.speedMode") || "balanced",
@@ -750,7 +749,7 @@
           ]),
           el("hr", { class: "mj-sep" }),
           el("div", { class: "mj-set-row" }, [
-            el("div", { class: "mj-set-copy" }, [el("b", { text: "Glass effects" }), el("small", { text: "Frosted translucent panels (Off by default in Lite mode; auto-disabled in High Contrast)." })]),
+            el("div", { class: "mj-set-copy" }, [el("b", { text: "Glass effects" }), el("small", { text: "Frosted translucent panels (auto-disabled in High Contrast)." })]),
             Segmented({
               ariaLabel: "Glass effects",
               value: state.glassMode,
@@ -760,20 +759,6 @@
                 { label: "Full", value: "full" },
               ],
               onChange: (v) => { applyGlassMode(v); render(); },
-            }),
-          ]),
-          el("hr", { class: "mj-sep" }),
-          el("div", { class: "mj-set-row" }, [
-            el("div", { class: "mj-set-copy" }, [el("b", { text: "Lite mode (low RAM)" }), el("small", { text: "Disables glass blur, reduces helper windows, and suggests 3-min speech unload for weak PCs." })]),
-            Toggle({
-              checked: state.liteMode,
-              ariaLabel: "Lite mode",
-              onChange: (on) => {
-                state.liteMode = Boolean(on);
-                localStorage.setItem("mj.liteMode", String(state.liteMode));
-                if (state.liteMode) applyGlassMode("off");
-                render();
-              },
             }),
           ]),
         ]),

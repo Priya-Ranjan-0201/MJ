@@ -19,7 +19,7 @@ const {
 if (app.commandLine?.appendSwitch) {
   app.commandLine.appendSwitch(
     "disable-features",
-    "AutofillServerCommunication,TranslateUI,MediaRouter,SpellcheckServiceClient",
+    "AutofillServerCommunication,TranslateUI,MediaRouter,SpellcheckServiceClient,SpareRendererForSitePerProcess",
   );
   app.commandLine.appendSwitch("js-flags", "--max-old-space-size=192");
   app.commandLine.appendSwitch("disable-gpu-shader-disk-cache");
