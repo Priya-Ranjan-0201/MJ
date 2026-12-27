@@ -1,0 +1,5 @@
+{
+  "enabled": false,
+  "comment": "Offline-first safe default. Enable only local stdio MCP servers you explicitly trust and pin their tool schemas with SHA-256 in ~/.mj/mcp_pins.json.",
+  "servers": {}
+}

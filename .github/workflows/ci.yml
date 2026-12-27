@@ -4,8 +4,9 @@ name: CI
 
 on:
   push:
-    branches: ["main", "overhaul"]
+    branches: ["main", "overhaul", "feat/*"]
   pull_request:
+    branches: ["main", "feat/*"]
 
 permissions:
   contents: read
@@ -37,8 +38,8 @@ jobs:
       - name: Run unit tests
         run: npm test
 
-      - name: Red-team & redaction corpus proof
-        run: node --test test/red-team.test.js test/redaction-corpus.test.js
+      - name: Red-team, redaction & Python security bridge proof
+        run: node --test test/red-team.test.js test/redaction-corpus.test.js test/python-security-bridge.test.js
 
       - name: License compliance scan
         run: node scripts/check-licenses.js
@@ -48,6 +49,27 @@ jobs:
 
       - name: Audit dependencies (high+)
         run: npm audit --audit-level=high
+
+  python-quality:
+    name: Python v3.0 Lint & Tests (Windows)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python test & lint tools
+        run: python -m pip install --upgrade pip ruff pytest pydantic
+
+      - name: Lint (ruff)
+        run: ruff check src/mj tests
+
+      - name: Run Python unit & security tests
+        env:
+          PYTHONPATH: src
+        run: pytest -v
 
   secret-scan:
     name: Secret Scan (gitleaks)

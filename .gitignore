@@ -10,6 +10,7 @@ coverage/
 # Secrets: never commit keys, tokens or certificates
 .env
 .env.*
+!.env.example
 *.pem
 *.key
 *.p12

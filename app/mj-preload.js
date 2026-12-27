@@ -7,6 +7,7 @@ contextBridge.exposeInMainWorld("pilot", {
   cursor: (op, data) => ipcRenderer.invoke("MJ:cursor", op, data),
   cloud: (op, data) => ipcRenderer.invoke("MJ:cloud", op, data),
   connectors: (op, data) => ipcRenderer.invoke("MJ:connectors", op, data),
+  security: (op, data) => ipcRenderer.invoke("MJ:security", op, data),
   watch: (fn) => ipcRenderer.on("MJ:event", (_, data) => fn(data)),
   winMinimize: () => ipcRenderer.invoke("MJ:winMinimize"),
   winMaximize: () => ipcRenderer.invoke("MJ:winMaximize"),
