@@ -10,6 +10,7 @@ const {
   splitCommand,
   followUp,
 } = require("./mj-commands");
+const { createPythonSecurityBridge } = require("./agent/python-security-bridge");
 function chrome() {
   for (const key of ["ProgramFiles", "ProgramFiles(x86)", "LOCALAPPDATA"]) {
     const root = process.env[key];
@@ -312,6 +313,7 @@ function start(adapter) {
   w.webContents.on("will-navigate", (e) => e.preventDefault());
   // Lazy-load voice & agent bridges to trim idle startup RAM.
   let voiceBridge = null;
+  let pythonSecurityBridge = null;
   let agentBridge = null;
   let agentValidChannels = null;
   let cursorCtrl = null;
@@ -1773,6 +1775,46 @@ function start(adapter) {
     await new Promise((r) => setTimeout(r, 360));
     if (id === generation && !w.isDestroyed()) await adapter.dispatch(op, text);
   });
+  ipcMain.handle("MJ:security", async (e, op, data) => {
+    if (!isTrustedSender(e) || typeof op !== "string")
+      return { ok: false, error: "forbidden_or_unknown_channel" };
+    if (!pythonSecurityBridge) {
+      pythonSecurityBridge = createPythonSecurityBridge();
+    }
+    const payload = data && typeof data === "object" ? data : {};
+    if (op === "validateLoopback") {
+      return pythonSecurityBridge.validateLoopbackUrl(payload.url);
+    }
+    if (op === "checkAction") {
+      const res = await pythonSecurityBridge.evaluatePermissionGate(payload);
+      if (res.state === "AWAITING_CONFIRMATION") {
+        notify("confirmation", JSON.stringify({
+          token: res.token,
+          accent: res.accent,
+          title: res.title,
+          summary: res.summary,
+          tool: res.tool,
+          tier: res.tier,
+        }));
+      }
+      return res;
+    }
+    if (op === "confirmAction") {
+      const res = pythonSecurityBridge.confirmPendingAction(payload.token, payload.confirmed);
+      if (!res.ok) notify("confirmation_cancelled", res.error || "cancelled");
+      return res;
+    }
+    if (op === "cancelAction") {
+      return pythonSecurityBridge.cancelPendingAction(payload.token);
+    }
+    if (op === "killSwitch") {
+      const res = pythonSecurityBridge.triggerKillSwitch();
+      if (voiceBridge) voiceBridge.stopLoop("kill_switch");
+      notify("kill_switch", "All pending actions and subprocesses aborted.");
+      return res;
+    }
+    return { ok: false, error: "unknown_security_op" };
+  });
   ipcMain.handle("MJ:winMinimize", (e) => {
     if (w.isDestroyed() || e.sender !== w.webContents || e.senderFrame !== w.webContents.mainFrame) return false;
     w.minimize();
@@ -1805,6 +1847,7 @@ function start(adapter) {
     ipcMain.removeHandler("MJ:cursor");
     ipcMain.removeHandler("MJ:cloud");
     ipcMain.removeHandler("MJ:connectors");
+    ipcMain.removeHandler("MJ:security");
     ipcMain.removeHandler("MJ:winMinimize");
     ipcMain.removeHandler("MJ:winMaximize");
     ipcMain.removeHandler("MJ:winClose");
