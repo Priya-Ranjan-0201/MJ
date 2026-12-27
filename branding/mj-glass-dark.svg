@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+  <defs>
+    <linearGradient id="bgDark" x1="20" y1="12" x2="236" y2="244" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4A371F"/>
+      <stop offset="52%" stop-color="#38240D"/>
+      <stop offset="100%" stop-color="#281A09"/>
+    </linearGradient>
+    <linearGradient id="rimLight" x1="0" y1="0" x2="256" y2="256" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.55"/>
+      <stop offset="40%" stop-color="#FFFFFF" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.35"/>
+    </linearGradient>
+    <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="coreGlass" x1="40" y1="36" x2="216" y2="220" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#C05800" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#713600" stop-opacity="0.95"/>
+    </linearGradient>
+    <filter id="drop" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#000000" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+  <g filter="url(#drop)">
+    <rect x="16" y="16" width="224" height="224" rx="56" fill="url(#bgDark)" stroke="url(#rimLight)" stroke-width="2.5"/>
+    <rect x="26" y="26" width="204" height="96" rx="46" fill="url(#gloss)"/>
+    <rect x="36" y="36" width="184" height="184" rx="42" fill="url(#coreGlass)" stroke="#E8C15A" stroke-opacity="0.35" stroke-width="1.5"/>
+    <path d="M64 166V92L104 134L144 92V166" stroke="#FDFBD4" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M188 88V150C188 172 170 188 148 188C136 188 126 182 120 172" stroke="#E8C15A" stroke-width="20" stroke-linecap="round"/>
+    <circle cx="188" cy="64" r="14" fill="#FDFBD4"/>
+    <circle cx="188" cy="64" r="8" fill="#C05800"/>
+  </g>
+</svg>

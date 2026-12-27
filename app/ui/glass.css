@@ -1,0 +1,351 @@
+/*
+ * MJ Frosted-Glass Design System Layer (Stage 1 — behind [data-glass] feature flag)
+ *
+ * COLOUR INVARIANT:
+ *   Zero new hues introduced. Every tinted layer derives strictly from existing
+ *   MJ theme tokens via color-mix() or neutral white/black for highlights,
+ *   specular sheen, inner shadows, drop shadows, and anti-banding noise grain.
+ *
+ * MODES:
+ *   data-glass="off"     (default in Stage 1) — unchanged base UI
+ *   data-glass="reduced" — lighter blur, minimal sheen, higher opacity scrim
+ *   data-glass="full"    — full frosted glass, gradient rim, specular sheen, grain
+ *
+ * ACCESSIBILITY & PERFORMANCE:
+ *   - High-contrast theme, prefers-reduced-transparency, and prefers-contrast: more
+ *     automatically disable glass and restore near-opaque surfaces.
+ *   - Respects prefers-reduced-motion.
+ *   - Limits stacked backdrop-filter layers (never animates blur radius).
+ */
+
+:root {
+  --radius-glass-sm: 14px;
+  --radius-glass-md: 20px;
+  --radius-glass-lg: 26px;
+  --radius-glass-xl: 32px;
+  --radius-glass-pill: 999px;
+
+  /* Fine anti-banding SVG fractalNoise data URI (monochrome neutral only) */
+  --glass-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.045'/%3E%3C/svg%3E");
+
+  /* Defaults (glass OFF) */
+  --glass-bg: var(--bg-surface);
+  --glass-bg-elevated: var(--bg-elevated);
+  --glass-bg-inset: var(--bg-well);
+  --glass-bg-tile: var(--bg-surface);
+  --glass-bg-tile-on: var(--accent);
+  --glass-blur: none;
+  --glass-saturate: 100%;
+  --glass-border: var(--line);
+  --glass-border-top: var(--line);
+  --glass-highlight: none;
+  --glass-shadow: var(--shadow-sm);
+  --glass-shadow-hover: var(--shadow-md);
+  --glass-sheen: none;
+  --glass-scrim: transparent;
+}
+
+/* ── Reduced Glass Mode ──────────────────────────────────────────────────── */
+:root[data-glass="reduced"]:not([data-theme="high-contrast"]) {
+  --glass-bg: color-mix(in srgb, var(--bg-surface-solid) 86%, transparent);
+  --glass-bg-elevated: color-mix(in srgb, var(--bg-surface-solid) 92%, transparent);
+  --glass-bg-inset: color-mix(in srgb, var(--bg-app) 78%, rgba(0, 0, 0, 0.16));
+  --glass-bg-tile: color-mix(in srgb, var(--bg-surface-solid) 80%, rgba(255, 255, 255, 0.06));
+  --glass-bg-tile-on: color-mix(in srgb, var(--accent) 90%, rgba(255, 255, 255, 0.08));
+  --glass-blur: blur(12px);
+  --glass-saturate: 130%;
+  --glass-border: rgba(255, 255, 255, 0.12);
+  --glass-border-top: rgba(255, 255, 255, 0.24);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -1px 0 rgba(0, 0, 0, 0.12);
+  --glass-shadow: 0 10px 28px rgba(0, 0, 0, 0.28), 0 2px 6px rgba(0, 0, 0, 0.16);
+  --glass-shadow-hover: 0 14px 36px rgba(0, 0, 0, 0.34), 0 4px 10px rgba(0, 0, 0, 0.18);
+  --glass-sheen: none;
+  --glass-scrim: color-mix(in srgb, var(--bg-app) 32%, transparent);
+}
+
+/* ── Full Frosted-Glass Mode (Dark) ──────────────────────────────────────── */
+:root[data-glass="full"]:not([data-theme="high-contrast"]) {
+  --glass-bg: color-mix(in srgb, var(--bg-surface-solid) 58%, transparent);
+  --glass-bg-elevated: color-mix(in srgb, var(--bg-surface-solid) 70%, rgba(255, 255, 255, 0.05));
+  --glass-bg-inset: color-mix(in srgb, var(--bg-app) 62%, rgba(0, 0, 0, 0.22));
+  --glass-bg-tile: color-mix(in srgb, var(--bg-surface-solid) 48%, rgba(255, 255, 255, 0.08));
+  --glass-bg-tile-on: color-mix(in srgb, var(--accent) 88%, rgba(255, 255, 255, 0.14));
+  --glass-blur: blur(28px);
+  --glass-saturate: 180%;
+  --glass-border: rgba(255, 255, 255, 0.14);
+  --glass-border-top: rgba(255, 255, 255, 0.34);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.26), inset 0 -1px 0 rgba(0, 0, 0, 0.22);
+  --glass-shadow:
+    0 20px 52px rgba(0, 0, 0, 0.42),
+    0 6px 16px rgba(0, 0, 0, 0.24),
+    0 1px 2px rgba(0, 0, 0, 0.18);
+  --glass-shadow-hover:
+    0 26px 64px rgba(0, 0, 0, 0.5),
+    0 8px 20px rgba(0, 0, 0, 0.28),
+    0 1px 3px rgba(0, 0, 0, 0.22);
+  --glass-sheen: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.16) 0%,
+    rgba(255, 255, 255, 0.04) 38%,
+    rgba(255, 255, 255, 0) 62%
+  );
+  --glass-scrim: color-mix(in srgb, var(--bg-app) 42%, transparent);
+}
+
+/* ── Full Frosted-Glass Mode (Light) ─────────────────────────────────────── */
+:root[data-theme="light"][data-glass="full"] {
+  --glass-bg: color-mix(in srgb, var(--bg-surface-solid) 64%, rgba(255, 255, 255, 0.34));
+  --glass-bg-elevated: color-mix(in srgb, var(--bg-surface-solid) 76%, rgba(255, 255, 255, 0.44));
+  --glass-bg-inset: color-mix(in srgb, var(--bg-app) 72%, rgba(0, 0, 0, 0.06));
+  --glass-bg-tile: color-mix(in srgb, var(--bg-surface-solid) 54%, rgba(255, 255, 255, 0.42));
+  --glass-bg-tile-on: color-mix(in srgb, var(--accent) 92%, rgba(255, 255, 255, 0.12));
+  --glass-border: rgba(0, 0, 0, 0.09);
+  --glass-border-top: rgba(255, 255, 255, 0.78);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.85), inset 0 -1px 0 rgba(0, 0, 0, 0.06);
+  --glass-shadow:
+    0 18px 46px rgba(0, 0, 0, 0.14),
+    0 4px 14px rgba(0, 0, 0, 0.08),
+    0 1px 2px rgba(0, 0, 0, 0.05);
+  --glass-shadow-hover:
+    0 24px 58px rgba(0, 0, 0, 0.18),
+    0 6px 18px rgba(0, 0, 0, 0.1);
+  --glass-sheen: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.48) 0%,
+    rgba(255, 255, 255, 0.12) 42%,
+    rgba(255, 255, 255, 0) 68%
+  );
+  --glass-scrim: color-mix(in srgb, var(--bg-app) 34%, transparent);
+}
+
+/* ── Reduced Transparency / High Contrast Hard Fallback ──────────────────── */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root[data-glass="full"],
+  :root[data-glass="reduced"] {
+    --glass-bg: var(--bg-surface-solid);
+    --glass-bg-elevated: var(--bg-surface-solid);
+    --glass-bg-inset: var(--bg-well);
+    --glass-blur: none;
+    --glass-saturate: 100%;
+    --glass-sheen: none;
+    --glass-noise: none;
+    --glass-highlight: none;
+    --glass-border: var(--line-strong);
+    --glass-border-top: var(--line-strong);
+    --glass-scrim: transparent;
+  }
+}
+
+/* ── Reusable Glass Surface Classes (used by app + preview gallery) ──────── */
+:root[data-glass="full"] .mj-glass,
+:root[data-glass="reduced"] .mj-glass,
+:root[data-glass="full"] .mj-card,
+:root[data-glass="reduced"] .mj-card,
+:root[data-glass="full"] .card,
+:root[data-glass="reduced"] .card,
+:root[data-glass="full"] .mj-panel,
+:root[data-glass="reduced"] .mj-panel {
+  background-color: var(--glass-bg);
+  background-image: var(--glass-sheen), var(--glass-noise);
+  backdrop-filter: var(--glass-blur) saturate(var(--glass-saturate));
+  -webkit-backdrop-filter: var(--glass-blur) saturate(var(--glass-saturate));
+  border: 1px solid var(--glass-border);
+  border-top-color: var(--glass-border-top);
+  border-radius: var(--radius-glass-md);
+  box-shadow: var(--glass-highlight), var(--glass-shadow);
+  transition: transform 220ms var(--ease-spring), box-shadow 220ms var(--ease-spring), background-color 220ms ease;
+}
+
+/* Ambient in-window backdrop fallback when OS acrylic/mica is unavailable */
+:root[data-glass="full"] body::before,
+:root[data-glass="reduced"] body::before {
+  content: "";
+  position: fixed;
+  inset: -24px;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(60% 55% at 18% 12%, color-mix(in srgb, var(--accent) 28%, transparent) 0%, transparent 70%),
+    radial-gradient(50% 45% at 85% 24%, color-mix(in srgb, var(--accent-text) 20%, transparent) 0%, transparent 70%),
+    radial-gradient(55% 50% at 50% 92%, color-mix(in srgb, var(--bg-surface-solid) 65%, transparent) 0%, transparent 75%),
+    var(--bg-app);
+}
+
+/* Floating pill sidebar / dock */
+:root[data-glass="full"] .mj-sidebar,
+:root[data-glass="reduced"] .mj-sidebar,
+:root[data-glass="full"] .mj-dock,
+:root[data-glass="reduced"] .mj-dock {
+  margin: 10px 0 10px 10px;
+  border-radius: var(--radius-glass-lg);
+  background-color: var(--glass-bg);
+  background-image: var(--glass-sheen), var(--glass-noise);
+  backdrop-filter: var(--glass-blur) saturate(var(--glass-saturate));
+  -webkit-backdrop-filter: var(--glass-blur) saturate(var(--glass-saturate));
+  border: 1px solid var(--glass-border);
+  border-top-color: var(--glass-border-top);
+  box-shadow: var(--glass-highlight), var(--glass-shadow);
+}
+
+/* Titlebar & top chrome */
+:root[data-glass="full"] .mj-titlebar,
+:root[data-glass="reduced"] .mj-titlebar {
+  background-color: color-mix(in srgb, var(--bg-app) 46%, transparent);
+  border-bottom: 1px solid var(--glass-border);
+}
+
+/* Active nav item pill + small active dot */
+:root[data-glass="full"] .mj-nav-item,
+:root[data-glass="reduced"] .mj-nav-item {
+  border-radius: var(--radius-glass-sm);
+  position: relative;
+  transition: transform 180ms var(--ease-spring), background-color 180ms ease;
+}
+
+:root[data-glass="full"] .mj-nav-item:hover,
+:root[data-glass="reduced"] .mj-nav-item:hover {
+  background: var(--glass-bg-tile);
+  transform: translateY(-1px);
+}
+
+:root[data-glass="full"] .mj-nav-item.active,
+:root[data-glass="reduced"] .mj-nav-item.active {
+  background-color: var(--glass-bg-tile);
+  background-image: var(--glass-sheen);
+  border: 1px solid var(--glass-border);
+  border-top-color: var(--glass-border-top);
+  box-shadow: var(--glass-highlight), 0 6px 18px rgba(0, 0, 0, 0.2);
+}
+
+:root[data-glass="full"] .mj-nav-item.active::after,
+:root[data-glass="reduced"] .mj-nav-item.active::after {
+  content: "";
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  border-radius: var(--radius-glass-pill);
+  background: var(--accent-text);
+  transform: translateX(-50%);
+}
+
+/* Inset glass search fields & inputs */
+:root[data-glass="full"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+:root[data-glass="full"] textarea,
+:root[data-glass="full"] select,
+:root[data-glass="reduced"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+:root[data-glass="reduced"] textarea,
+:root[data-glass="reduced"] select {
+  background-color: var(--glass-bg-inset);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-glass-sm);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.18), inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+  color: var(--fg);
+}
+
+/* Glass buttons, chips, and pills */
+:root[data-glass="full"] .mj-btn,
+:root[data-glass="reduced"] .mj-btn,
+:root[data-glass="full"] .mj-glass-pill,
+:root[data-glass="reduced"] .mj-glass-pill {
+  border-radius: var(--radius-glass-pill);
+  border: 1px solid var(--glass-border);
+  border-top-color: var(--glass-border-top);
+  box-shadow: var(--glass-highlight), 0 4px 14px rgba(0, 0, 0, 0.16);
+  transition: transform 160ms var(--ease-spring), box-shadow 160ms var(--ease-spring), filter 160ms ease;
+}
+
+:root[data-glass="full"] .mj-btn:hover,
+:root[data-glass="reduced"] .mj-btn:hover,
+:root[data-glass="full"] .mj-glass-tile:hover,
+:root[data-glass="reduced"] .mj-glass-tile:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--glass-highlight), var(--glass-shadow-hover);
+}
+
+:root[data-glass="full"] .mj-btn:active,
+:root[data-glass="reduced"] .mj-btn:active,
+:root[data-glass="full"] .mj-glass-tile:active,
+:root[data-glass="reduced"] .mj-glass-tile:active {
+  transform: scale(0.96);
+}
+
+/* Control-center square tiles (OFF = clear glass, ON = accent filled) */
+.mj-glass-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 14px;
+  border-radius: var(--radius-glass-md);
+  background-color: var(--glass-bg-tile);
+  background-image: var(--glass-sheen), var(--glass-noise);
+  border: 1px solid var(--glass-border);
+  border-top-color: var(--glass-border-top);
+  box-shadow: var(--glass-highlight), var(--glass-shadow);
+  color: var(--fg);
+  cursor: pointer;
+  transition: transform 200ms var(--ease-spring), box-shadow 200ms var(--ease-spring), background-color 200ms ease;
+}
+
+.mj-glass-tile.is-on {
+  background-color: var(--glass-bg-tile-on);
+  color: var(--accent-on);
+}
+
+/* Command palette, dialogs, confirm sheet & toasts (max 1 blur layer above backdrop) */
+:root[data-glass="full"] .mj-modal,
+:root[data-glass="full"] .mj-palette,
+:root[data-glass="full"] .mj-toast,
+:root[data-glass="reduced"] .mj-modal,
+:root[data-glass="reduced"] .mj-palette,
+:root[data-glass="reduced"] .mj-toast {
+  background-color: var(--glass-bg-elevated);
+  background-image: var(--glass-sheen), var(--glass-noise);
+  backdrop-filter: var(--glass-blur) saturate(var(--glass-saturate));
+  -webkit-backdrop-filter: var(--glass-blur) saturate(var(--glass-saturate));
+  border: 1px solid var(--glass-border);
+  border-top-color: var(--glass-border-top);
+  border-radius: var(--radius-glass-lg);
+  box-shadow: var(--glass-highlight), var(--glass-shadow-hover);
+  animation: mj-glass-pop 240ms var(--ease-spring);
+}
+
+/* Text readability scrim helper for glass cards over busy backgrounds */
+.mj-glass-scrim {
+  background: var(--glass-scrim);
+  border-radius: inherit;
+}
+
+/* Custom translucent scrollbars */
+:root[data-glass="full"] ::-webkit-scrollbar,
+:root[data-glass="reduced"] ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+:root[data-glass="full"] ::-webkit-scrollbar-thumb,
+:root[data-glass="reduced"] ::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--fg) 22%, transparent);
+  border-radius: var(--radius-glass-pill);
+}
+
+@keyframes mj-glass-pop {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-glass="full"] *,
+  :root[data-glass="reduced"] * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

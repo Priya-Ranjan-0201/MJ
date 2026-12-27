@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-glass="full">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MJ Frosted-Glass UI Preview Gallery (Stage 1)</title>
+    <link rel="stylesheet" href="../app/ui/tokens.css" />
+    <link rel="stylesheet" href="../app/ui/glass.css" />
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: var(--font-sans);
+        color: var(--fg);
+        padding: 24px;
+        transition: background 280ms ease;
+      }
+      /* 4 Original Test Backdrops (pure CSS gradients, zero third-party assets) */
+      body[data-backdrop="wave"] {
+        background:
+          radial-gradient(60% 45% at 18% 18%, rgba(192, 88, 0, 0.42), transparent 70%),
+          radial-gradient(50% 45% at 82% 28%, rgba(232, 193, 90, 0.28), transparent 72%),
+          radial-gradient(65% 55% at 50% 88%, rgba(113, 54, 0, 0.55), transparent 75%),
+          linear-gradient(160deg, #1b1106 0%, #281A09 48%, #160e05 100%);
+      }
+      body[data-backdrop="bright"] {
+        background:
+          radial-gradient(60% 50% at 25% 20%, rgba(253, 251, 212, 0.95), transparent 70%),
+          radial-gradient(55% 50% at 80% 75%, rgba(232, 193, 90, 0.55), transparent 70%),
+          linear-gradient(145deg, #FFFDF0 0%, #F3F0CA 50%, #E8DFB2 100%);
+      }
+      body[data-backdrop="colorful"] {
+        background:
+          radial-gradient(45% 45% at 15% 25%, #C05800 0%, transparent 70%),
+          radial-gradient(45% 45% at 85% 20%, #D4A03E 0%, transparent 70%),
+          radial-gradient(50% 50% at 60% 85%, #713600 0%, transparent 72%),
+          linear-gradient(135deg, #38240D 0%, #B07D22 50%, #43280A 100%);
+      }
+      body[data-backdrop="white"] {
+        background: #FFFFFF;
+      }
+
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 18px;
+        margin-bottom: 20px;
+      }
+      .btn-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+      .pill-btn {
+        appearance: none;
+        border: 1px solid var(--glass-border);
+        border-top-color: var(--glass-border-top);
+        background: var(--glass-bg-tile);
+        color: var(--fg);
+        border-radius: 999px;
+        padding: 6px 13px;
+        font: 600 12.5px/1 var(--font-sans);
+        cursor: pointer;
+        transition: transform 160ms var(--ease-spring), background 160ms ease;
+      }
+      .pill-btn:hover { transform: translateY(-1px); }
+      .pill-btn.active {
+        background: var(--accent);
+        color: var(--accent-on);
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+        gap: 18px;
+        align-items: start;
+      }
+      .card-pad { padding: 18px; }
+      .card-title { font-size: 13px; font-weight: 700; opacity: 0.86; margin: 0 0 12px; display: flex; justify-content: space-between; align-items: center; }
+      .tile-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      .tile-sub { font-size: 11.5px; opacity: 0.78; margin-top: 6px; }
+      .dock { display: inline-flex; gap: 10px; padding: 10px 14px; border-radius: 999px; }
+      .dock-item {
+        width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center;
+        position: relative; font-size: 11px; font-weight: 700; cursor: pointer;
+        background: var(--glass-bg-tile); border: 1px solid var(--glass-border); border-top-color: var(--glass-border-top);
+        color: var(--fg); transition: transform 180ms var(--ease-spring);
+      }
+      .dock-item:hover { transform: translateY(-3px) scale(1.04); }
+      .dock-item.active::after {
+        content: ""; position: absolute; bottom: -7px; width: 5px; height: 5px;
+        border-radius: 999px; background: var(--accent-text);
+      }
+      .vslider-row { display: flex; gap: 16px; align-items: flex-end; height: 148px; }
+      .vslider {
+        width: 54px; height: 136px; border-radius: 999px; position: relative; overflow: hidden;
+        background: var(--glass-bg-inset); border: 1px solid var(--glass-border);
+        display: flex; align-items: flex-end; justify-content: center;
+      }
+      .vslider-fill {
+        width: 100%; background: var(--accent); border-radius: 0 0 999px 999px;
+        transition: height 220ms var(--ease-spring);
+      }
+      .vslider-label {
+        position: absolute; bottom: 10px; font-size: 11px; font-weight: 700; color: var(--accent-on);
+      }
+      .search-box {
+        width: 100%; padding: 10px 14px; border-radius: 14px;
+        font: 500 13.5px/1.3 var(--font-sans);
+      }
+      .logo-pair { display: flex; gap: 16px; align-items: center; }
+      .logo-pair img { width: 76px; height: 76px; border-radius: 18px; }
+      .progress { height: 7px; border-radius: 999px; background: var(--glass-bg-inset); overflow: hidden; margin: 12px 0; }
+      .progress > span { display: block; width: 64%; height: 100%; background: var(--accent); border-radius: 999px; }
+      .orb-bar { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 999px; }
+      .orb-dot {
+        width: 34px; height: 34px; border-radius: 999px;
+        background: radial-gradient(circle at 35% 30%, var(--mj-gold-bright), var(--mj-orange) 60%, var(--mj-brown));
+        box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 60%, transparent);
+      }
+      .cursor-chip {
+        display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px;
+        font-size: 12px; font-weight: 600;
+      }
+      .greeting { font-size: 36px; font-weight: 300; letter-spacing: -0.02em; margin: 4px 0 2px; }
+    </style>
+  </head>
+  <body data-backdrop="wave">
+    <div class="toolbar mj-glass" style="border-radius: 999px;">
+      <strong>MJ Glass UI Preview (Stage 1 — Flag OFF by default in app)</strong>
+      <div class="btn-row">
+        <button class="pill-btn active" onclick="setGlass('full', this)">Glass: Full</button>
+        <button class="pill-btn" onclick="setGlass('reduced', this)">Reduced</button>
+        <button class="pill-btn" onclick="setGlass('off', this)">Off</button>
+      </div>
+      <div class="btn-row">
+        <button class="pill-btn active" onclick="setTheme('dark', this)">Dark</button>
+        <button class="pill-btn" onclick="setTheme('light', this)">Light</button>
+        <button class="pill-btn" onclick="setTheme('high-contrast', this)">Contrast</button>
+      </div>
+      <div class="btn-row">
+        <button class="pill-btn active" onclick="setBackdrop('wave', this)">Wave</button>
+        <button class="pill-btn" onclick="setBackdrop('bright', this)">Bright</button>
+        <button class="pill-btn" onclick="setBackdrop('colorful', this)">Colourful</button>
+        <button class="pill-btn" onclick="setBackdrop('white', this)">White</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <!-- Greeting + Clock Card -->
+      <section class="mj-glass card-pad">
+        <div class="card-title"><span>Home Greeting Card</span><span>v0.9.7-beta</span></div>
+        <div class="greeting">21:48</div>
+        <div style="opacity:0.84;font-size:14px;">Good evening — ready on local Ollama.</div>
+        <div style="margin-top:14px;" class="logo-pair">
+          <img src="../branding/mj-glass-dark.svg" alt="MJ Glass Logo Dark" style="width:68px;height:68px" />
+          <img src="../branding/mj-glass-light.svg" alt="MJ Glass Logo Light" style="width:68px;height:68px" />
+        </div>
+        <div style="font-size:11.5px;opacity:0.78;margin-top:8px;">Original glass squircle · Dark &amp; Light variants</div>
+      </section>
+
+      <!-- Control Center Tiles -->
+      <section class="mj-glass card-pad">
+        <div class="card-title"><span>Control Center Tiles</span><span>Toggle</span></div>
+        <div class="tile-grid">
+          <button class="mj-glass-tile is-on" onclick="this.classList.toggle('is-on')">
+            <strong>Voice ID</strong><span class="tile-sub">Active · Local</span>
+          </button>
+          <button class="mj-glass-tile" onclick="this.classList.toggle('is-on')">
+            <strong>Cloud Brain</strong><span class="tile-sub">Off · Local-only</span>
+          </button>
+          <button class="mj-glass-tile is-on" onclick="this.classList.toggle('is-on')">
+            <strong>Safety Gate</strong><span class="tile-sub">Tier-2 Locked</span>
+          </button>
+          <button class="mj-glass-tile" onclick="this.classList.toggle('is-on')">
+            <strong>MCP Bridge</strong><span class="tile-sub">Off · Pinned</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Vertical Pill Sliders -->
+      <section class="mj-glass card-pad">
+        <div class="card-title"><span>Vertical Pill Sliders</span><span>Audio</span></div>
+        <div class="vslider-row">
+          <div class="vslider"><div class="vslider-fill" style="height:72%"></div><span class="vslider-label">72%</span></div>
+          <div class="vslider"><div class="vslider-fill" style="height:48%"></div><span class="vslider-label">48%</span></div>
+          <div class="vslider"><div class="vslider-fill" style="height:90%"></div><span class="vslider-label">90%</span></div>
+        </div>
+      </section>
+
+      <!-- Command Palette & Inset Search -->
+      <section class="mj-palette card-pad">
+        <div class="card-title"><span>Command Palette</span><span>Ctrl+K</span></div>
+        <input class="search-box" type="search" placeholder="Search commands, apps…" aria-label="Search commands" />
+        <div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;">
+          <span class="mj-glass-pill" style="padding:6px 12px;font-size:12px;">Open Notepad</span>
+          <span class="mj-glass-pill" style="padding:6px 12px;font-size:12px;">Voice Debug</span>
+          <span class="mj-glass-pill" style="padding:6px 12px;font-size:12px;">Undo Last</span>
+          <span class="mj-glass-pill" style="padding:6px 12px;font-size:12px;">Health Check</span>
+        </div>
+      </section>
+
+      <!-- Now Listening / Media Card -->
+      <section class="mj-glass card-pad">
+        <div class="card-title"><span>Now Listening / Last Action</span><span>Local</span></div>
+        <div style="font-size:14px;font-weight:600;">“Open Notepad and check reminders”</div>
+        <div class="progress"><span></span></div>
+        <div class="btn-row">
+          <button class="pill-btn mj-btn">Undo</button>
+          <button class="pill-btn mj-btn active">Replay</button>
+          <button class="pill-btn mj-btn">Stop</button>
+        </div>
+      </section>
+
+      <!-- Dock, Orb Bar, Cursor Chip & Toast -->
+      <section class="mj-glass card-pad">
+        <div class="card-title"><span>Dock, Orb Bar &amp; Cursor Chip</span><span>Shell</span></div>
+        <div class="dock mj-glass" style="margin-bottom:14px;">
+          <div class="dock-item active">Home</div>
+          <div class="dock-item">Mic</div>
+          <div class="dock-item">Task</div>
+          <div class="dock-item">Set</div>
+        </div>
+        <div class="orb-bar mj-glass" style="margin-bottom:12px;">
+          <div class="orb-dot" style="flex-shrink:0;"></div>
+          <span style="font-size:12px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Listening · whisper small</span>
+          <button class="pill-btn mj-btn" style="flex-shrink:0;">Esc×3</button>
+        </div>
+        <div class="btn-row">
+          <span class="cursor-chip mj-glass">MJ Cursor · Clicking “Save”</span>
+          <span class="mj-toast" style="padding:6px 12px;font-size:12px;">Saved to UndoLog</span>
+        </div>
+      </section>
+    </div>
+
+    <script>
+      function markActive(btn) {
+        btn.parentElement.querySelectorAll(".pill-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+      }
+      function setGlass(mode, btn) {
+        document.documentElement.dataset.glass = mode;
+        markActive(btn);
+      }
+      function setTheme(theme, btn) {
+        document.documentElement.dataset.theme = theme;
+        markActive(btn);
+      }
+      function setBackdrop(bg, btn) {
+        document.body.dataset.backdrop = bg;
+        if (btn) markActive(btn);
+      }
+      (function initFromQuery() {
+        const q = new URLSearchParams(location.search);
+        if (q.get("glass")) document.documentElement.dataset.glass = q.get("glass");
+        if (q.get("theme")) document.documentElement.dataset.theme = q.get("theme");
+        if (q.get("backdrop")) document.body.dataset.backdrop = q.get("backdrop");
+      })();
+    </script>
+  </body>
+</html>
