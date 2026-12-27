@@ -230,6 +230,31 @@ All numbers below are freshly measured on **Windows 11 (`10.0.26300`, x64), AMD 
 
 ---
 
+## v3.0 Modular Security Architecture (`src/mj/`)
+
+MJ now includes a modular Python 3.12 architecture under `src/mj/` wired to Electron through `app/agent/python-security-bridge.js` (`MJ:security` IPC):
+
+- **Dual-LLM CaMeL Isolation (`src/mj/safety/dual_llm.py`):** `QuarantinedReader` (`HAS_TOOLS=False`, taint-marked output) isolated from `PrivilegedPlanner`
+- **3-Tier Permission Gate (`src/mj/safety/permission_gate.py`):** `TIER_0` safe, `TIER_1` reversible + `UndoLog`, `TIER_2` hard stop requiring exact boolean `True` (amber `#F59E0B` HUD confirmation card) + kill-switch abort
+- **Undo Time-Machine (`src/mj/safety/undo_log.py`):** SQLite WAL undo log with per-row HMAC-SHA256 integrity checks
+- **Hinglish Router & Local Audio (`src/mj/router/`, `src/mj/audio/`, `src/mj/core/`):** Loopback-only Ollama (`127.0.0.1:11434`), `RollingMemory`, `HybridEotDetector`, `FasterWhisperSTT` (`local_files_only=True`), `StreamingTTS` with `barge_in()`, EN/HI/Hinglish intent normalization
+- **MCP SHA-256 Schema Pinning (`src/mj/mcp/bridge.py`):** Off by default, empty allowlist, local transports only, fail-closed on silent schema mutation
+- **Ghost Macros (`src/mj/macros/ghost_macro.py`):** Excludes password managers/terminals/auth windows, strips secrets, supports `dry_run()` and single-step deletion
+- **Edge-Reactive HUD (`src/mj/ui/hud_overlay.py`):** Thread-safe state machine with amber `#F59E0B` `ConfirmationCard` and safe optional `PySide6` fallback
+
+### Local-Only Privacy & SHA-256 Verification
+Microphone audio, transcripts, embeddings, and local LLM prompts stay on `localhost` / `127.0.0.1` by default. Verify any downloaded Windows installer against the release notes and `SHA256SUMS.txt`:
+
+```powershell
+Get-FileHash .\MJ-Windows-Setup.exe -Algorithm SHA256
+```
+
+### Verification Status
+- **Verified Automated Gates:** `ruff check src/mj tests` (`0` findings), `pytest` (`128 passed`), `node --test test/python-security-bridge.test.js` (`7 passed`), unsafe-primitive scan (`0` code hits in `src/mj/`), example-config secret scan (`0` hits)
+- **Remaining Human-Blocked Gates (before `v1.0.0-rc`):** 4-hour idle soak test (`node scripts/soak-4h.js`), `@axe-core/playwright` A11y sweep, real-speech/spoof benchmarks (re-record `enroll-1.wav` + 30 WER clips + licensed datasets), third-party security audit, and `≥ 1` external contributor PR
+
+---
+
 ## Roadmap
 
 - [x] Unified light/dark/auto/high-contrast design system (`app/design-tokens.css`) &amp; `Ctrl+K` command palette
