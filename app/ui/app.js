@@ -23,7 +23,7 @@
     tab: "home",
     theme: localStorage.getItem("mj.theme") || "dark",
     textSize: localStorage.getItem("mj.textSize") || "default",
-    glassMode: localStorage.getItem("mj.glassMode") || "off",
+    glassMode: localStorage.getItem("mj.glassMode") || "full",
     orbState: "idle",
     actMode: localStorage.getItem("mj.actMode") || "act",
     speedMode: localStorage.getItem("mj.speedMode") || "balanced",
@@ -337,6 +337,9 @@
           Button({ label: t("homeRun"), variant: "primary", iconName: "send", ariaLabel: "Send command", onClick: send }),
         ]),
       ]),
+      window.MJLiquidWidgets
+        ? window.MJLiquidWidgets.buildClockAndNowRow({ state, runAction, setTab, Toast })
+        : null,
       el("div", { class: "mj-grid-5", style: "margin-bottom:14px" }, quick.map((q) =>
         el("button", {
           type: "button",
@@ -692,6 +695,9 @@
         ]),
         Badge({ text: "v0.9.7-beta", tone: "accent" }),
       ]),
+      window.MJLiquidWidgets
+        ? window.MJLiquidWidgets.buildControlCenter({ state, applyGlassMode, applyTheme, runAction, refreshHealth, render })
+        : null,
       Card({
         title: "Appearance",
         iconName: "sparkle",
