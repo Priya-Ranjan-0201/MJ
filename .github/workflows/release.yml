@@ -96,19 +96,20 @@ jobs:
           } else {
             "Authenticode code signing: **Unsigned / self-built** (no code-signing certificate secret configured). Windows SmartScreen may show a warning until you verify the hash below."
           }
-          $block = @"
-
----
-### Verified Windows x64 Checksum (Auto-Generated from Built Artifact)
-- **File:** ``MJ-Windows-Setup.exe``
-- **SHA-256:** ``$hash``
-- $signingNote
-
-Verify locally in PowerShell before installing:
-````powershell
-Get-FileHash .\MJ-Windows-Setup.exe -Algorithm SHA256
-````
-"@
+          $hr = "---"
+          $block = @(
+            "",
+            $hr,
+            "### Verified Windows x64 Checksum (Auto-Generated from Built Artifact)",
+            "- **File:** ``MJ-Windows-Setup.exe``",
+            "- **SHA-256:** ``$hash``",
+            "- $signingNote",
+            "",
+            "Verify locally in PowerShell before installing:",
+            "``````powershell",
+            "Get-FileHash .\MJ-Windows-Setup.exe -Algorithm SHA256",
+            "``````"
+          ) -join "`n"
           $notesFile = Join-Path $env:RUNNER_TEMP "release-notes.md"
           ($existing.TrimEnd() + "`n" + $block) | Set-Content -Path $notesFile -Encoding utf8
           gh release edit "$env:TAG" --repo "$env:GITHUB_REPOSITORY" --notes-file $notesFile
