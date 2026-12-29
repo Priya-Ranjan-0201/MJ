@@ -24,6 +24,12 @@
     theme: localStorage.getItem("mj.theme") || "dark",
     textSize: localStorage.getItem("mj.textSize") || "default",
     glassMode: localStorage.getItem("mj.glassMode") || "full",
+    listenMode: localStorage.getItem("mj.listenMode") || "wake",
+    wakeSensitivity: localStorage.getItem("mj.wakeSensitivity") || "normal",
+    startAtLogin: localStorage.getItem("mj.startAtLogin") === "true",
+    keepInTray: localStorage.getItem("mj.keepInTray") !== "false",
+    barLocked: localStorage.getItem("mj.barLocked") !== "false",
+    wakePaused: false,
     orbState: "idle",
     actMode: localStorage.getItem("mj.actMode") || "act",
     speedMode: localStorage.getItem("mj.speedMode") || "balanced",
@@ -707,6 +713,123 @@
       window.MJLiquidWidgets
         ? window.MJLiquidWidgets.buildControlCenter({ state, applyGlassMode, applyTheme, runAction, refreshHealth, render })
         : null,
+      Card({
+        title: "General & Background",
+        iconName: "settings",
+        body: el("div", { class: "mj-stack" }, [
+          el("div", { class: "mj-set-row" }, [
+            el("div", { class: "mj-set-copy" }, [el("b", { text: "Start MJ when I sign in to Windows" }), el("small", { text: "Per-user login item, starts hidden after 25 s (no admin)." })]),
+            Toggle({
+              checked: state.startAtLogin,
+              ariaLabel: "Start MJ when I sign in to Windows",
+              onChange: (on) => {
+                state.startAtLogin = Boolean(on);
+                localStorage.setItem("mj.startAtLogin", String(state.startAtLogin));
+                pilot.security?.("bgSetSettings", { startAtLogin: state.startAtLogin }).catch?.(() => {});
+                Toast(state.startAtLogin ? "Start with Windows enabled" : "Start with Windows disabled");
+                render();
+              },
+            }),
+          ]),
+          el("hr", { class: "mj-sep" }),
+          el("div", { class: "mj-set-row" }, [
+            el("div", { class: "mj-set-copy" }, [el("b", { text: "Keep MJ in the tray when I close the window" }), el("small", { text: "Destroys renderer when hidden to save RAM." })]),
+            Toggle({
+              checked: state.keepInTray,
+              ariaLabel: "Keep MJ in the tray when I close the window",
+              onChange: (on) => {
+                state.keepInTray = Boolean(on);
+                localStorage.setItem("mj.keepInTray", String(state.keepInTray));
+                pilot.security?.("bgSetSettings", { keepInTrayOnClose: state.keepInTray }).catch?.(() => {});
+                render();
+              },
+            }),
+          ]),
+        ]),
+      }),
+      Card({
+        title: "Listening & Wake Word",
+        iconName: "mic",
+        body: el("div", { class: "mj-stack" }, [
+          el("div", { class: "mj-set-row" }, [
+            el("div", { class: "mj-set-copy" }, [el("b", { text: "Mode" }), el("small", { text: "Only 'Hey MJ' or 'Mishu' triggers hands-free." })]),
+            Segmented({
+              ariaLabel: "Listening mode",
+              value: state.listenMode,
+              options: [
+                { label: "Wake word", value: "wake" },
+                { label: "Push-to-talk", value: "ptt" },
+                { label: "Off", value: "off" },
+              ],
+              onChange: (v) => { state.listenMode = v; localStorage.setItem("mj.listenMode", v); Toast(`Listening mode: ${v}`); render(); },
+            }),
+          ]),
+          el("hr", { class: "mj-sep" }),
+          el("div", { class: "mj-set-row" }, [
+            el("div", { class: "mj-set-copy" }, [el("b", { text: "Sensitivity" }), el("small", { text: "Wake-word trigger threshold." })]),
+            Segmented({
+              ariaLabel: "Wake sensitivity",
+              value: state.wakeSensitivity,
+              options: [
+                { label: "Low", value: "low" },
+                { label: "Normal", value: "normal" },
+                { label: "High", value: "high" },
+              ],
+              onChange: (v) => {
+                state.wakeSensitivity = v;
+                localStorage.setItem("mj.wakeSensitivity", v);
+                pilot.security?.("wakeSetSensitivity", { sensitivity: v }).catch?.(() => {});
+                Toast(`Wake sensitivity: ${v}`);
+                render();
+              },
+            }),
+          ]),
+          el("hr", { class: "mj-sep" }),
+          el("div", { class: "mj-set-row" }, [
+            el("div", { class: "mj-set-copy" }, [el("b", { text: "Pause listening" }), el("small", { text: state.wakePaused ? "Currently paused." : "Active — clears pre-wake ring when paused." })]),
+            el("div", { class: "mj-row", style: "gap:6px" }, [
+              Button({ label: "15 min", variant: "secondary", onClick: () => { state.wakePaused = true; pilot.security?.("wakePause", { durationMs: 15 * 60 * 1000 }).catch?.(() => {}); Toast("Paused 15 min"); render(); } }),
+              Button({ label: "1 h", variant: "secondary", onClick: () => { state.wakePaused = true; pilot.security?.("wakePause", { durationMs: 60 * 60 * 1000 }).catch?.(() => {}); Toast("Paused 1 hour"); render(); } }),
+              Button({ label: "Resume", variant: "primary", onClick: () => { state.wakePaused = false; pilot.security?.("wakeResume", {}).catch?.(() => {}); Toast("Listening resumed"); render(); } }),
+            ]),
+          ]),
+        ]),
+      }),
+      Card({
+        title: "Floating Bar Position",
+        iconName: "float",
+        body: el("div", { class: "mj-stack" }, [
+          el("div", { class: "mj-set-row" }, [
+            el("div", { class: "mj-set-copy" }, [el("b", { text: "Lock position" }), el("small", { text: "Prevents accidental movement across DPI or monitor changes." })]),
+            Toggle({
+              checked: state.barLocked,
+              ariaLabel: "Lock floating bar position",
+              onChange: (on) => {
+                state.barLocked = Boolean(on);
+                localStorage.setItem("mj.barLocked", String(state.barLocked));
+                pilot.security?.("barSetLocked", { locked: state.barLocked }).catch?.(() => {});
+                render();
+              },
+            }),
+          ]),
+          el("hr", { class: "mj-sep" }),
+          el("div", { class: "mj-set-row" }, [
+            el("div", { class: "mj-set-copy" }, [el("b", { text: "Reset" }), el("small", { text: "Restore default bottom-right anchor and settings." })]),
+            el("div", { class: "mj-row", style: "gap:6px" }, [
+              Button({ label: "Reset position", variant: "secondary", onClick: () => { pilot.security?.("barResetPosition", {}).catch?.(() => {}); Toast("Bar position reset"); } }),
+              Button({
+                label: "Reset to defaults",
+                variant: "danger",
+                onClick: () => {
+                  ["mj.listenMode", "mj.wakeSensitivity", "mj.startAtLogin", "mj.keepInTray", "mj.barLocked", "mj.glassMode"].forEach((k) => localStorage.removeItem(k));
+                  state.listenMode = "wake"; state.wakeSensitivity = "normal"; state.startAtLogin = false; state.keepInTray = true; state.barLocked = true; state.wakePaused = false;
+                  applyGlassMode("full"); Toast("Settings reset to defaults"); render();
+                },
+              }),
+            ]),
+          ]),
+        ]),
+      }),
       Card({
         title: "Appearance",
         iconName: "sparkle",
