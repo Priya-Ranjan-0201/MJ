@@ -332,6 +332,41 @@ function start(adapter) {
     }
     return barPosManager;
   };
+  const settingsFilePath = () => path.join(app.getPath("userData"), "mj-settings.json");
+  const DEFAULT_MAIN_SETTINGS = {
+    listenMode: "wake",
+    wakeSensitivity: "normal",
+    startAtLogin: false,
+    keepInTray: true,
+    barLocked: true,
+    glassMode: "full",
+  };
+  let mainSettingsCache = null;
+  const loadMainSettings = () => {
+    if (mainSettingsCache) return mainSettingsCache;
+    try {
+      const raw = fs.readFileSync(settingsFilePath(), "utf8");
+      const parsed = JSON.parse(raw);
+      mainSettingsCache = { ...DEFAULT_MAIN_SETTINGS, ...(parsed && typeof parsed === "object" ? parsed : {}) };
+    } catch {
+      mainSettingsCache = { ...DEFAULT_MAIN_SETTINGS };
+    }
+    return mainSettingsCache;
+  };
+  const saveMainSettings = (patch = {}) => {
+    const cur = loadMainSettings();
+    const next = { ...cur, ...patch };
+    mainSettingsCache = next;
+    try {
+      fs.mkdirSync(path.dirname(settingsFilePath()), { recursive: true });
+      const tmp = `${settingsFilePath()}.tmp`;
+      fs.writeFileSync(tmp, JSON.stringify(next, null, 2) + "\n", "utf8");
+      fs.renameSync(tmp, settingsFilePath());
+    } catch {
+      // keep in-memory cache if disk write fails
+    }
+    return next;
+  };
   const getBgManager = () => {
     if (!bgManager) {
       bgManager = createBackgroundManager({
@@ -1896,7 +1931,17 @@ function start(adapter) {
       return { ok: true, settings: getBgManager().getSettings(), trayMenu: getBgManager().buildTrayMenu() };
     }
     if (op === "bgSetSettings") {
+      saveMainSettings(payload);
       return { ok: true, settings: getBgManager().updateSettings(payload) };
+    }
+    if (op === "settingsGet") {
+      return { ok: true, settings: loadMainSettings() };
+    }
+    if (op === "settingsSet") {
+      return { ok: true, settings: saveMainSettings(payload) };
+    }
+    if (op === "settingsReset") {
+      return { ok: true, settings: saveMainSettings(DEFAULT_MAIN_SETTINGS) };
     }
     return { ok: false, error: "unknown_security_op" };
   });

@@ -13,6 +13,7 @@ const {
   detectBluetoothHfp,
 } = require("./mic-pipeline");
 const { AdaptiveVAD } = require("./vad");
+const { WakeDetector } = require("./wake-detector");
 const {
   SttEngine,
   findLocalStt,
@@ -129,6 +130,7 @@ function createVoiceBridge({
   let cachedFastPath = fastPath;
   let running = false;
   let voiceMode = VALID_VOICE_MODES.includes(initialMode) ? initialMode : "wake";
+  const wakeGate = new WakeDetector({ sensitivity: "normal" });
   let continuousUntil = 0;
   let lastOutcome = null;
   const debugTrace = [];
@@ -679,7 +681,26 @@ function createVoiceBridge({
       clipped: Boolean(meta.clipped),
     });
 
-    const fpRoute = routeWithFastPath(transcript.text);
+    let commandText = transcript.text;
+    if (voiceMode === "wake") {
+      const wakeCheck = wakeGate.detect(transcript.text, {
+        awaitingResponse: Boolean(meta.awaitingResponse),
+        speaking: loop.getState() === "speaking",
+        acting: loop.getState() === "acting",
+      });
+      if (!wakeCheck.triggered) {
+        recordTrace("wake_gate", "rejected_no_wake_phrase");
+        return {
+          ok: false,
+          ignored: true,
+          reason: "no_wake_phrase",
+          transcript,
+        };
+      }
+      if (wakeCheck.command) commandText = wakeCheck.command;
+    }
+
+    const fpRoute = routeWithFastPath(commandText);
 
     if (loop.getState() === "planning") {
       loop.startActing("execute_command");
