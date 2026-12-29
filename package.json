@@ -83,6 +83,10 @@
         "!node_modules/@koromix/koffi-linux-*/**"
       ]
     },
+    "electronLanguages": [
+      "en-US",
+      "hi"
+    ],
     "win": {
       "target": [
         "nsis",
@@ -92,9 +96,20 @@
         "app/**",
         "assets/**",
         "config/**",
+        "!assets/demo.gif",
+        "!assets/demo.mp4",
+        "!assets/review/**",
+        "!assets/social-preview.png",
+        "!assets/banner.png",
+        "!**/*.map",
+        "!**/*.md",
+        "!**/*.ts",
         "!node_modules/@tesseract.js-data/eng/4.0.0/**",
         "!node_modules/@koromix/koffi-darwin-*/**",
-        "!node_modules/@koromix/koffi-linux-*/**"
+        "!node_modules/@koromix/koffi-linux-*/**",
+        "!node_modules/@koromix/koffi-win32-arm64/**",
+        "!node_modules/@koromix/koffi-win32-ia32/**",
+        "!node_modules/onnxruntime-node/**"
       ],
       "asarUnpack": [
         "app/*.ps1",
@@ -129,7 +144,7 @@
     "extraResources": [
       "LICENSE"
     ],
-    "compression": "normal",
+    "compression": "maximum",
     "toolsets": {
       "nsis": "0.0.0"
     },
@@ -137,6 +152,7 @@
       "oneClick": true,
       "perMachine": false,
       "packElevateHelper": false,
+      "deleteAppDataOnUninstall": false,
       "artifactName": "MJ-${version}-win-${arch}-Setup.exe",
       "shortcutName": "MJ",
       "uninstallDisplayName": "MJ Voice Agent"

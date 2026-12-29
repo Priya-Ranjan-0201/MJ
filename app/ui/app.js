@@ -749,7 +749,7 @@
           ]),
           el("hr", { class: "mj-sep" }),
           el("div", { class: "mj-set-row" }, [
-            el("div", { class: "mj-set-copy" }, [el("b", { text: "Glass effects" }), el("small", { text: "Frosted translucent panels (Off by default during preview; auto-disabled in High Contrast)." })]),
+            el("div", { class: "mj-set-copy" }, [el("b", { text: "Glass effects" }), el("small", { text: "Frosted translucent panels (auto-disabled in High Contrast)." })]),
             Segmented({
               ariaLabel: "Glass effects",
               value: state.glassMode,
