@@ -1,0 +1,14 @@
+{
+  "found": false,
+  "engine": null,
+  "binary": null,
+  "source": null,
+  "modelHint": "small (or ggml-base-q5_1.bin for whisper.cpp)",
+  "installCommand": "python -m pip install --user faster-whisper",
+  "inAppAction": {
+    "id": "install_local_stt",
+    "label": "Install local Whisper (faster-whisper)",
+    "hint": "Installs offline speech recognition locally with CPU int8 fallback (no cloud required)."
+  },
+  "checked": []
+}
