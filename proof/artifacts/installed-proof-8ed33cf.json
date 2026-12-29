@@ -1,0 +1,45 @@
+{
+    "commit":  "8ed33cf",
+    "branch":  "feature/simple-background",
+    "timestamp":  "2026-12-29T21:45:08.8591626Z",
+    "hardware":  "Windows 11 x64, Ryzen 7 7445HS, 15.2 GB RAM, RTX 3050 6 GB",
+    "label":  "live",
+    "setupBytes":  236153951,
+    "setupMb":  225.21,
+    "setupSha256":  "D1C7F51247D06FB16515F085997E5BD02489CA7EFA61C2EB193C0F7C9306EF6B",
+    "installedBytes":  725126187,
+    "installedMb":  691.53,
+    "installedExeSha256":  "2496E9B1BB09708CF512895B1F755BD1F1C808561CE037718E1E4EF2C8769A36",
+    "coldLaunchRuns":  [
+                           {
+                               "run":  1,
+                               "firstWindowMs":  2710,
+                               "processCount":  5,
+                               "totalRssMb":  574.16
+                           },
+                           {
+                               "run":  2,
+                               "firstWindowMs":  1953,
+                               "processCount":  5,
+                               "totalRssMb":  569.38
+                           },
+                           {
+                               "run":  3,
+                               "firstWindowMs":  2007,
+                               "processCount":  5,
+                               "totalRssMb":  581.1
+                           },
+                           {
+                               "run":  4,
+                               "firstWindowMs":  2169,
+                               "processCount":  5,
+                               "totalRssMb":  578.61
+                           },
+                           {
+                               "run":  5,
+                               "firstWindowMs":  2535,
+                               "processCount":  5,
+                               "totalRssMb":  595.61
+                           }
+                       ]
+}

@@ -207,6 +207,7 @@ test("createVoiceBridge executes commands, clarifies low confidence, and honors 
     transcribeFn: async () => nextTranscript,
   });
   const bridge = createVoiceBridge({
+    mode: "push_to_talk",
     emit: (ch, payload) => emitted.push({ ch, payload }),
     executeCommand: async (cmd) => {
       commands.push(cmd);
@@ -302,6 +303,7 @@ test("Phase B5: active voice session blocks unauthorized stop reasons", () => {
   const stopReasons = [];
   const emitted = [];
   const bridge = createVoiceBridge({
+    mode: "push_to_talk",
     emit: (ch, payload) => emitted.push({ ch, payload }),
     onStop: (reason) => stopReasons.push(reason),
   });
@@ -338,6 +340,7 @@ test("Phase B1/B4/B6: debug trace, never-drop outcomes, and continuous 8 s mode"
     synthesizeFn: async () => {},
   });
   const bridge = createVoiceBridge({
+    mode: "push_to_talk",
     emit: (ch, payload) => emitted.push({ ch, payload }),
     executeCommand: async () => modeReply,
     sttEngine: new SttEngine({ transcribeFn: async () => nextTranscript }),
@@ -464,6 +467,7 @@ test("G1: Voice ID is off by default, activates with setVoiceIdEnabled(true), by
   };
 
   const bridge = createVoiceBridge({
+    mode: "push_to_talk",
     voiceId: mockVoiceId,
     emit: (ch, payload) => emitted.push({ ch, payload }),
     executeCommand: async (cmd) => {
@@ -537,6 +541,7 @@ test("G1: Voice ID is off by default, activates with setVoiceIdEnabled(true), by
 test("G3: fast path routes safe commands, blocks irreversible actions, and escalates unmatched to planner", () => {
   const emitted = [];
   const bridge = createVoiceBridge({
+    mode: "push_to_talk",
     emit: (ch, payload) => emitted.push({ ch, payload }),
   });
 
