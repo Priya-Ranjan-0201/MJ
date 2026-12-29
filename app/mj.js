@@ -11,6 +11,9 @@ const {
   followUp,
 } = require("./mj-commands");
 const { createPythonSecurityBridge } = require("./agent/python-security-bridge");
+const { createAudioWakeStage } = require("./voice/wake-audio-stage");
+const { createBarPositionManager } = require("./bar-position");
+const { createBackgroundManager } = require("./background/manager");
 function chrome() {
   for (const key of ["ProgramFiles", "ProgramFiles(x86)", "LOCALAPPDATA"]) {
     const root = process.env[key];
@@ -314,6 +317,36 @@ function start(adapter) {
   // Lazy-load voice & agent bridges to trim idle startup RAM.
   let voiceBridge = null;
   let pythonSecurityBridge = null;
+  let wakeStage = null;
+  let barPosManager = null;
+  let bgManager = null;
+  const getWakeStage = () => {
+    if (!wakeStage) wakeStage = createAudioWakeStage({ sensitivity: "normal" });
+    return wakeStage;
+  };
+  const getBarPos = () => {
+    if (!barPosManager) {
+      barPosManager = createBarPositionManager({
+        filePath: path.join(app.getPath("userData"), "bar-position.json"),
+      });
+    }
+    return barPosManager;
+  };
+  const getBgManager = () => {
+    if (!bgManager) {
+      bgManager = createBackgroundManager({
+        setLoginItem: (opts) => {
+          if (typeof app.setLoginItemSettings === "function") {
+            app.setLoginItemSettings({ openAtLogin: Boolean(opts.openAtLogin), args: opts.args || [] });
+          }
+        },
+        releaseMic: () => {
+          if (voiceBridge) voiceBridge.stopLoop("quit");
+        },
+      });
+    }
+    return bgManager;
+  };
   let agentBridge = null;
   let agentValidChannels = null;
   let cursorCtrl = null;
@@ -1827,6 +1860,43 @@ function start(adapter) {
       if (voiceBridge) voiceBridge.stopLoop("kill_switch");
       notify("kill_switch", "All pending actions and subprocesses aborted.");
       return res;
+    }
+    if (op === "wakeStatus") {
+      return { ok: true, ...getWakeStage().getMetrics(), paused: getWakeStage().isPaused() };
+    }
+    if (op === "wakePause") {
+      const ms = Number.isFinite(payload.durationMs) ? payload.durationMs : 15 * 60 * 1000;
+      getWakeStage().pause(ms);
+      return { ok: true, paused: true, durationMs: ms };
+    }
+    if (op === "wakeResume") {
+      getWakeStage().resume();
+      return { ok: true, paused: false };
+    }
+    if (op === "wakeSetSensitivity") {
+      getWakeStage().setSensitivity(payload.sensitivity || "normal");
+      return { ok: true, sensitivity: payload.sensitivity || "normal" };
+    }
+    if (op === "wakeCheckText") {
+      return { ok: true, result: getWakeStage().checkTranscript(String(payload.text || ""), payload.context || {}) };
+    }
+    if (op === "barGetPosition") {
+      return { ok: true, position: getBarPos().getSavedState() };
+    }
+    if (op === "barSetPosition") {
+      return getBarPos().setUserPosition(payload.monitor, payload.x, payload.y, payload.size);
+    }
+    if (op === "barSetLocked") {
+      return { ok: true, locked: getBarPos().setLocked(Boolean(payload.locked)) };
+    }
+    if (op === "barResetPosition") {
+      return { ok: true, position: getBarPos().resetPosition(payload.monitor) };
+    }
+    if (op === "bgGetState") {
+      return { ok: true, settings: getBgManager().getSettings(), trayMenu: getBgManager().buildTrayMenu() };
+    }
+    if (op === "bgSetSettings") {
+      return { ok: true, settings: getBgManager().updateSettings(payload) };
     }
     return { ok: false, error: "unknown_security_op" };
   });

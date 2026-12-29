@@ -695,6 +695,15 @@
         ]),
         Badge({ text: "v0.9.7-beta", tone: "accent" }),
       ]),
+      el("details", { class: "mj-glass", style: "padding:12px 16px;margin-bottom:14px;border-radius:18px" }, [
+        el("summary", { style: "cursor:pointer;font-weight:700;font-size:13.5px", text: "Advanced (Voice, Tasks, Connections, Debug & Storage)" }),
+        el("div", { class: "mj-row", style: "gap:8px;flex-wrap:wrap;margin-top:10px" }, [
+          Button({ label: t("navVoice"), variant: "secondary", iconName: "mic", onClick: () => setTab("voice") }),
+          Button({ label: t("navTasks"), variant: "secondary", iconName: "tasks", onClick: () => setTab("tasks") }),
+          Button({ label: t("navConnections"), variant: "secondary", iconName: "plug", onClick: () => setTab("connections") }),
+          Button({ label: t("navDebug"), variant: "secondary", iconName: "activity", onClick: () => setTab("debug") }),
+        ]),
+      ]),
       window.MJLiquidWidgets
         ? window.MJLiquidWidgets.buildControlCenter({ state, applyGlassMode, applyTheme, runAction, refreshHealth, render })
         : null,
@@ -1586,26 +1595,9 @@
       ]),
       el("aside", { class: "mj-sidebar", "aria-label": "Primary navigation" }, [
         SidebarItem({ id: "home", label: t("navHome"), iconName: "home", active: state.tab === "home", onClick: () => setTab("home") }),
-        SidebarItem({ id: "voice", label: t("navVoice"), iconName: "mic", active: state.tab === "voice", onClick: () => setTab("voice") }),
-        SidebarItem({ id: "tasks", label: t("navTasks"), iconName: "tasks", active: state.tab === "tasks", onClick: () => setTab("tasks") }),
-        SidebarItem({ id: "connections", label: t("navConnections"), iconName: "plug", active: state.tab === "connections", onClick: () => setTab("connections") }),
         SidebarItem({ id: "history", label: t("navHistory"), iconName: "history", active: state.tab === "history", onClick: () => setTab("history") }),
-        SidebarItem({ id: "debug", label: t("navDebug"), iconName: "activity", active: state.tab === "debug", onClick: () => setTab("debug") }),
         el("div", { class: "mj-side-push" }),
-        SidebarItem({ id: "settings", label: t("navSettings"), iconName: "settings", active: state.tab === "settings", onClick: () => setTab("settings") }),
-        el("div", { class: "mj-side-theme" }, [
-          Segmented({
-            full: true,
-            ariaLabel: "Quick theme",
-            value: state.theme,
-            options: [
-              { label: "Light", value: "light" },
-              { label: "Dark", value: "dark" },
-              { label: "Auto", value: "system" },
-            ],
-            onChange: (v) => { applyTheme(v); runAction("theme", v); render(); },
-          }),
-        ]),
+        SidebarItem({ id: "settings", label: t("navSettings"), iconName: "settings", active: ["settings", "voice", "tasks", "connections", "debug"].includes(state.tab), onClick: () => setTab("settings") }),
       ]),
       el("main", { class: "mj-main" }, [view]),
       el("footer", { class: "mj-statusbar" }, [
