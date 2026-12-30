@@ -3685,7 +3685,7 @@ if (relaunch) {
 else
   app.whenReady().then(() => {
     if (process.platform === "win32") void loadStoreApps();
-    startedAtLogin = login.launchedAtLogin();
+    startedAtLogin = login.launchedAtLogin() || process.argv.includes("--hidden");
     locale = language(app.getPreferredSystemLanguages()[0] || app.getLocale());
     configPath = path.join(app.getPath("userData"), "preferences.json");
     if (driver.gnome) {
