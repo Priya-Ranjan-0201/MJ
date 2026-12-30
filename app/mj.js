@@ -367,14 +367,38 @@ function start(adapter) {
     }
     return next;
   };
+  const LOGIN_ARGS = ["--hidden", "--start-delay=25"];
+  const applyLoginItem = (openAtLogin) => {
+    if (typeof app.setLoginItemSettings !== "function") return { ok: false, reason: "unsupported" };
+    try {
+      app.setLoginItemSettings({
+        openAtLogin: Boolean(openAtLogin),
+        path: process.execPath,
+        name: "MJ",
+        args: openAtLogin ? LOGIN_ARGS : [],
+      });
+      return { ok: true, openAtLogin: Boolean(openAtLogin), path: process.execPath, args: openAtLogin ? LOGIN_ARGS : [] };
+    } catch (err) {
+      return { ok: false, error: String(err.message || err) };
+    }
+  };
+  const checkStartupDisabledByWindows = () =>
+    new Promise((resolve) => {
+      if (process.platform !== "win32") return resolve(false);
+      execFile(
+        "reg.exe",
+        ["query", "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\StartupApproved\\Run", "/v", "MJ"],
+        { windowsHide: true },
+        (err, stdout) => {
+          if (err || !stdout) return resolve(false);
+          resolve(/REG_BINARY\s+03/i.test(String(stdout)));
+        },
+      );
+    });
   const getBgManager = () => {
     if (!bgManager) {
       bgManager = createBackgroundManager({
-        setLoginItem: (opts) => {
-          if (typeof app.setLoginItemSettings === "function") {
-            app.setLoginItemSettings({ openAtLogin: Boolean(opts.openAtLogin), args: opts.args || [] });
-          }
-        },
+        setLoginItem: (opts) => applyLoginItem(opts.openAtLogin),
         releaseMic: () => {
           if (voiceBridge) voiceBridge.stopLoop("quit");
         },
@@ -382,6 +406,10 @@ function start(adapter) {
     }
     return bgManager;
   };
+  // Self-heal Windows login item on every launch from persisted main-process config.
+  if (app.isPackaged && process.platform === "win32") {
+    applyLoginItem(loadMainSettings().startAtLogin);
+  }
   let agentBridge = null;
   let agentValidChannels = null;
   let cursorCtrl = null;
@@ -579,7 +607,6 @@ function start(adapter) {
     "done",
     "error",
   ]);
-  const orbPosPath = path.join(app.getPath("userData"), "orb-pos.json");
   function relayOrbState(nextState, extra = {}) {
     if (!orbWin || orbWin.isDestroyed()) return;
     const mapped = nextState === "acting" ? "tool" : String(nextState || "");
@@ -600,18 +627,33 @@ function start(adapter) {
       orbWin.webContents.executeJavaScript(parts.join(";"), true).catch(() => {});
     }
   }
+  let orbMoveTimer = null;
+  const resolveOrbBounds = (width = 600, height = 150) => {
+    const { screen } = require("electron");
+    const displays = screen.getAllDisplays();
+    const mapped = displays.map((d) => ({
+      id: String(d.id),
+      workArea: d.workArea,
+      scaleFactor: d.scaleFactor || 1,
+      primary: d.id === screen.getPrimaryDisplay().id,
+    }));
+    const bp = getBarPos();
+    if (typeof bp.resolveBounds === "function" && mapped.length > 0) {
+      try {
+        const res = bp.resolveBounds(mapped, { width, height });
+        if (res && Number.isFinite(res.x) && Number.isFinite(res.y)) {
+          return { x: Math.round(res.x), y: Math.round(res.y), width, height };
+        }
+      } catch {}
+    }
+    const area = screen.getPrimaryDisplay().workArea;
+    return { x: area.x + area.width - width - 24, y: area.y + area.height - height - 24, width, height };
+  };
   function ensureOrbWin() {
     if (orbWin && !orbWin.isDestroyed()) return orbWin;
-    let savedPos = null;
-    try {
-      const raw = JSON.parse(fs.readFileSync(orbPosPath, "utf8"));
-      if (Number.isFinite(raw?.x) && Number.isFinite(raw?.y)) savedPos = { x: Math.round(raw.x), y: Math.round(raw.y) };
-    } catch {}
-    const area = require("electron").screen.getPrimaryDisplay().workArea;
     const width = 600;
     const height = 150;
-    const x = savedPos ? savedPos.x : area.x + area.width - width - 24;
-    const y = savedPos ? savedPos.y : area.y + area.height - height - 24;
+    const { x, y } = resolveOrbBounds(width, height);
     orbWin = new BrowserWindow({
       width,
       height,
@@ -637,12 +679,25 @@ function start(adapter) {
     orbWin.webContents.on("will-navigate", (ev) => ev.preventDefault());
     orbWin.on("moved", () => {
       if (!orbWin || orbWin.isDestroyed()) return;
-      const [mx, my] = orbWin.getPosition();
-      try {
-        fs.writeFileSync(orbPosPath, JSON.stringify({ x: mx, y: my }), "utf8");
-      } catch {}
+      if (orbMoveTimer) clearTimeout(orbMoveTimer);
+      orbMoveTimer = setTimeout(() => {
+        if (!orbWin || orbWin.isDestroyed()) return;
+        const [mx, my] = orbWin.getPosition();
+        const { screen } = require("electron");
+        const disp = screen.getDisplayMatching({ x: mx, y: my, width, height });
+        const bp = getBarPos();
+        if (typeof bp.setUserPosition === "function") {
+          bp.setUserPosition(
+            { id: String(disp.id), workArea: disp.workArea, scaleFactor: disp.scaleFactor || 1 },
+            mx,
+            my,
+            { width, height },
+          );
+        }
+      }, 180);
     });
     orbWin.once("closed", () => {
+      if (orbMoveTimer) clearTimeout(orbMoveTimer);
       orbWin = null;
     });
     orbWin.loadFile(path.join(__dirname, "ui", "orb.html"));
@@ -654,6 +709,8 @@ function start(adapter) {
       return false;
     }
     const win = ensureOrbWin();
+    const b = resolveOrbBounds(600, 150);
+    win.setBounds({ x: b.x, y: b.y, width: b.width, height: b.height });
     win.showInactive();
     return true;
   }
@@ -1931,8 +1988,19 @@ function start(adapter) {
       return { ok: true, settings: getBgManager().getSettings(), trayMenu: getBgManager().buildTrayMenu() };
     }
     if (op === "bgSetSettings") {
-      saveMainSettings(payload);
-      return { ok: true, settings: getBgManager().updateSettings(payload) };
+      const saved = saveMainSettings(payload);
+      if (typeof payload.startAtLogin === "boolean") {
+        applyLoginItem(payload.startAtLogin);
+      }
+      return { ok: true, settings: getBgManager().updateSettings(saved) };
+    }
+    if (op === "startupGetStatus") {
+      const disabledByWindows = await checkStartupDisabledByWindows();
+      const loginItem =
+        typeof app.getLoginItemSettings === "function"
+          ? app.getLoginItemSettings({ path: process.execPath, args: LOGIN_ARGS })
+          : { openAtLogin: false };
+      return { ok: true, enabled: Boolean(loadMainSettings().startAtLogin), disabledByWindows, loginItem };
     }
     if (op === "settingsGet") {
       return { ok: true, settings: loadMainSettings() };
