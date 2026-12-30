@@ -628,21 +628,29 @@ function start(adapter) {
     }
   }
   let orbMoveTimer = null;
-  const resolveOrbBounds = (width = 600, height = 150) => {
+  let applyingOrbBounds = false;
+  const getMappedDisplays = () => {
     const { screen } = require("electron");
-    const displays = screen.getAllDisplays();
-    const mapped = displays.map((d) => ({
+    const primaryId = screen.getPrimaryDisplay().id;
+    return screen.getAllDisplays().map((d) => ({
       id: String(d.id),
       workArea: d.workArea,
       scaleFactor: d.scaleFactor || 1,
-      primary: d.id === screen.getPrimaryDisplay().id,
+      primary: d.id === primaryId,
     }));
+  };
+  const resolveOrbBounds = (width = 600, height = 150) => {
+    const { screen } = require("electron");
+    const mapped = getMappedDisplays();
     const bp = getBarPos();
     if (typeof bp.resolveBounds === "function" && mapped.length > 0) {
       try {
-        const res = bp.resolveBounds(mapped, { width, height });
+        const res = bp.resolveBounds(mapped);
         if (res && Number.isFinite(res.x) && Number.isFinite(res.y)) {
-          return { x: Math.round(res.x), y: Math.round(res.y), width, height };
+          const area = screen.getPrimaryDisplay().workArea;
+          const clampedX = Math.max(area.x, Math.min(Math.round(res.x), area.x + area.width - width));
+          const clampedY = Math.max(area.y, Math.min(Math.round(res.y), area.y + area.height - height));
+          return { x: clampedX, y: clampedY, width, height };
         }
       } catch {}
     }
@@ -678,21 +686,24 @@ function start(adapter) {
     orbWin.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
     orbWin.webContents.on("will-navigate", (ev) => ev.preventDefault());
     orbWin.on("moved", () => {
-      if (!orbWin || orbWin.isDestroyed()) return;
+      if (applyingOrbBounds || !orbWin || orbWin.isDestroyed()) return;
       if (orbMoveTimer) clearTimeout(orbMoveTimer);
       orbMoveTimer = setTimeout(() => {
-        if (!orbWin || orbWin.isDestroyed()) return;
+        if (applyingOrbBounds || !orbWin || orbWin.isDestroyed()) return;
         const [mx, my] = orbWin.getPosition();
-        const { screen } = require("electron");
-        const disp = screen.getDisplayMatching({ x: mx, y: my, width, height });
+        const mapped = getMappedDisplays();
         const bp = getBarPos();
+        if (loadMainSettings().barLocked) {
+          const savedBounds = resolveOrbBounds(width, height);
+          if (Math.abs(mx - savedBounds.x) > 1 || Math.abs(my - savedBounds.y) > 1) {
+            applyingOrbBounds = true;
+            orbWin.setBounds(savedBounds);
+            setTimeout(() => { applyingOrbBounds = false; }, 120);
+          }
+          return;
+        }
         if (typeof bp.setUserPosition === "function") {
-          bp.setUserPosition(
-            { id: String(disp.id), workArea: disp.workArea, scaleFactor: disp.scaleFactor || 1 },
-            mx,
-            my,
-            { width, height },
-          );
+          bp.setUserPosition({ x: mx, y: my, width, height }, mapped, { force: true });
         }
       }, 180);
     });
@@ -710,7 +721,9 @@ function start(adapter) {
     }
     const win = ensureOrbWin();
     const b = resolveOrbBounds(600, 150);
+    applyingOrbBounds = true;
     win.setBounds({ x: b.x, y: b.y, width: b.width, height: b.height });
+    setTimeout(() => { applyingOrbBounds = false; }, 120);
     win.showInactive();
     return true;
   }
@@ -1976,13 +1989,37 @@ function start(adapter) {
       return { ok: true, position: getBarPos().getSavedState() };
     }
     if (op === "barSetPosition") {
-      return getBarPos().setUserPosition(payload.monitor, payload.x, payload.y, payload.size);
+      const mapped = getMappedDisplays();
+      const bounds = {
+        x: Number(payload.x),
+        y: Number(payload.y),
+        width: Number(payload.size?.width) || 600,
+        height: Number(payload.size?.height) || 150,
+      };
+      const res = getBarPos().setUserPosition(bounds, mapped, { force: Boolean(payload.force) });
+      if (res && res.updated && orbWin && !orbWin.isDestroyed()) {
+        const b = resolveOrbBounds(bounds.width, bounds.height);
+        applyingOrbBounds = true;
+        orbWin.setBounds(b);
+        setTimeout(() => { applyingOrbBounds = false; }, 120);
+      }
+      return res;
     }
     if (op === "barSetLocked") {
-      return { ok: true, locked: getBarPos().setLocked(Boolean(payload.locked)) };
+      const locked = Boolean(payload.locked);
+      saveMainSettings({ barLocked: locked });
+      return { ok: true, locked: getBarPos().setLocked(locked) };
     }
     if (op === "barResetPosition") {
-      return { ok: true, position: getBarPos().resetPosition(payload.monitor) };
+      const mapped = getMappedDisplays();
+      const pos = getBarPos().resetPosition(mapped);
+      if (orbWin && !orbWin.isDestroyed()) {
+        const b = resolveOrbBounds(600, 150);
+        applyingOrbBounds = true;
+        orbWin.setBounds(b);
+        setTimeout(() => { applyingOrbBounds = false; }, 120);
+      }
+      return { ok: true, position: pos };
     }
     if (op === "bgGetState") {
       return { ok: true, settings: getBgManager().getSettings(), trayMenu: getBgManager().buildTrayMenu() };
@@ -2056,9 +2093,10 @@ function start(adapter) {
     clearTimeout(fade);
     app.quit();
   });
+  const isHiddenLaunch = process.argv.includes("--hidden") || Boolean(adapter.hidden);
   w.once("ready-to-show", () => {
-    if (!adapter.hidden) show();
-    // At login keep the real dashboard available without taking focus.
+    if (!isHiddenLaunch) show();
+    // At login keep the real dashboard hidden in tray.
     else if (windows && !adapter.trayOnly) w.minimize();
     notify("ready", "Windows controller ready");
   });
