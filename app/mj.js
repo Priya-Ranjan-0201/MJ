@@ -655,7 +655,16 @@ function start(adapter) {
       } catch {}
     }
     const area = screen.getPrimaryDisplay().workArea;
-    return { x: area.x + area.width - width - 24, y: area.y + area.height - height - 24, width, height };
+    return { x: Math.round(area.x + (area.width - width) / 2), y: area.y + 18, width, height };
+  };
+  const persistOrbPositionNow = (win, width = 600, height = 150) => {
+    if (!win || win.isDestroyed() || applyingOrbBounds) return;
+    const [mx, my] = win.getPosition();
+    const mapped = getMappedDisplays();
+    const bp = getBarPos();
+    if (typeof bp.setUserPosition === "function") {
+      bp.setUserPosition({ x: mx, y: my, width, height }, mapped, { force: true });
+    }
   };
   function ensureOrbWin() {
     if (orbWin && !orbWin.isDestroyed()) return orbWin;
@@ -689,26 +698,22 @@ function start(adapter) {
       if (applyingOrbBounds || !orbWin || orbWin.isDestroyed()) return;
       if (orbMoveTimer) clearTimeout(orbMoveTimer);
       orbMoveTimer = setTimeout(() => {
-        if (applyingOrbBounds || !orbWin || orbWin.isDestroyed()) return;
-        const [mx, my] = orbWin.getPosition();
-        const mapped = getMappedDisplays();
-        const bp = getBarPos();
-        if (loadMainSettings().barLocked) {
-          const savedBounds = resolveOrbBounds(width, height);
-          if (Math.abs(mx - savedBounds.x) > 1 || Math.abs(my - savedBounds.y) > 1) {
-            applyingOrbBounds = true;
-            orbWin.setBounds(savedBounds);
-            setTimeout(() => { applyingOrbBounds = false; }, 120);
-          }
-          return;
-        }
-        if (typeof bp.setUserPosition === "function") {
-          bp.setUserPosition({ x: mx, y: my, width, height }, mapped, { force: true });
-        }
-      }, 180);
+        orbMoveTimer = null;
+        persistOrbPositionNow(orbWin, width, height);
+      }, 120);
+    });
+    orbWin.on("hide", () => {
+      if (orbMoveTimer) {
+        clearTimeout(orbMoveTimer);
+        orbMoveTimer = null;
+        persistOrbPositionNow(orbWin, width, height);
+      }
     });
     orbWin.once("closed", () => {
-      if (orbMoveTimer) clearTimeout(orbMoveTimer);
+      if (orbMoveTimer) {
+        clearTimeout(orbMoveTimer);
+        orbMoveTimer = null;
+      }
       orbWin = null;
     });
     orbWin.loadFile(path.join(__dirname, "ui", "orb.html"));
@@ -2095,9 +2100,31 @@ function start(adapter) {
   });
   const isHiddenLaunch = process.argv.includes("--hidden") || Boolean(adapter.hidden);
   w.once("ready-to-show", () => {
-    if (!isHiddenLaunch) show();
-    // At login keep the real dashboard hidden in tray.
-    else if (windows && !adapter.trayOnly) w.minimize();
+    if (!isHiddenLaunch) {
+      show();
+    } else {
+      // On Windows sign-in / --hidden launch, keep the full dashboard completely hidden
+      // and show ONLY the floating orb/bar at the user's saved position.
+      if (!w.isDestroyed()) w.hide();
+      try {
+        const floating = ensureOrbWin();
+        const b = resolveOrbBounds(600, 150);
+        applyingOrbBounds = true;
+        floating.setBounds({ x: b.x, y: b.y, width: b.width, height: b.height });
+        setTimeout(() => { applyingOrbBounds = false; }, 120);
+        floating.showInactive();
+      } catch {}
+    }
+    // Auto-start wake-word listening ("Hey MJ" / "Mishu") without requiring a click.
+    if (loadMainSettings().listenMode === "wake") {
+      setTimeout(() => {
+        if (!w.isDestroyed() && wakeState === "off") {
+          try {
+            enableWake(false);
+          } catch {}
+        }
+      }, 1200);
+    }
     notify("ready", "Windows controller ready");
   });
   w.loadFile(path.join(__dirname, "ui", "index.html"));
