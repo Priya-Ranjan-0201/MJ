@@ -146,6 +146,20 @@ npm run visuals -- --dry-run  # Preview screenshot capture matrix & FFmpeg GIF c
 
 Full walkthrough: [**docs/USAGE.md**](docs/USAGE.md)
 
+### Verify the wake word yourself
+
+To test that non-wake speech (English, Hindi/Hinglish, news-style reading, and tones — with **no** `"Hey MJ"` or `"Mishu"` phrase) never invokes the full speech model or triggers an action:
+
+1. Start the installed MJ app in wake-word mode (`--hidden`).
+2. Keep your speakers at normal volume near your microphone in a quiet room.
+3. Run the built-in 60-minute synthetic verifier:
+
+```bash
+node scripts/wake-hour.js --minutes 60
+```
+
+Add `--dry-run` to validate the script without playing audio, or `--log-dir <path>` to point at a custom log folder. The script prints `wakeTriggers`, `triggersPerHour`, `fullSttCalls`, `actions`, and `PASS` (requires `actions == 0` and `fullSttCalls == 0`) or `FAIL`.
+
 ---
 
 ## Voice Commands

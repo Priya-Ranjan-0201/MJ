@@ -1,0 +1,4 @@
+WAKE_HOUR start minutes=60 dryRun=true logDir=C:\Users\PRIYE RANJAN\AppData\Roaming\MJ\logs
+DRY_RUN: synthetic corpus validated (no audio played).
+DRY_RUN: segments=6 containsWakeWord=false
+RESULT=DRY_RUN_OK

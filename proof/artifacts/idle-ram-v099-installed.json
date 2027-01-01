@@ -1,0 +1,39 @@
+{
+    "timestamp":  "2027-01-01T12:43:13.9619788Z",
+    "version":  "0.9.9-beta",
+    "mode":  "hidden-floating-bar-only-steady-60s",
+    "exe":  "C:\\Users\\PRIYE RANJAN\\AppData\\Local\\Programs\\mj-voice-agent\\MJ.exe",
+    "processCount":  4,
+    "totalWsMB":  408.17,
+    "totalPmMB":  254.44,
+    "processes":  [
+                      {
+                          "Id":  2144,
+                          "ProcessName":  "MJ",
+                          "wsMB":  127.45,
+                          "pmMB":  83.75,
+                          "cpuSec":  1.344
+                      },
+                      {
+                          "Id":  16852,
+                          "ProcessName":  "MJ",
+                          "wsMB":  51.91,
+                          "pmMB":  11.77,
+                          "cpuSec":  0.078
+                      },
+                      {
+                          "Id":  30792,
+                          "ProcessName":  "MJ",
+                          "wsMB":  151.93,
+                          "pmMB":  134.57,
+                          "cpuSec":  7.641
+                      },
+                      {
+                          "Id":  35824,
+                          "ProcessName":  "MJ",
+                          "wsMB":  76.88,
+                          "pmMB":  24.35,
+                          "cpuSec":  0.109
+                      }
+                  ]
+}
