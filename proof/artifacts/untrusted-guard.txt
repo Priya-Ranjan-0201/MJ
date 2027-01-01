@@ -1,7 +1,7 @@
 UNTRUSTED_REGISTRY_GUARD tools=19 sources=7 checks=133 executed=0
 ▶ Registry-wide untrusted-source execution guard
-  ✔ blocks EVERY registered tool from executing when originated from untrusted sources (independent of scanner) (62.8406ms)
-✔ Registry-wide untrusted-source execution guard (63.7513ms)
+  ✔ blocks EVERY registered tool from executing when originated from untrusted sources (independent of scanner) (82.1304ms)
+✔ Registry-wide untrusted-source execution guard (83.1056ms)
 ℹ tests 1
 ℹ suites 1
 ℹ pass 1
@@ -9,4 +9,4 @@ UNTRUSTED_REGISTRY_GUARD tools=19 sources=7 checks=133 executed=0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 159.2932
+ℹ duration_ms 196.4082
