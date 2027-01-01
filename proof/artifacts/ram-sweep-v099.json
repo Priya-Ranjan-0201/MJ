@@ -1,0 +1,179 @@
+{
+    "timestamp":  "2027-01-01T12:49:31.8149119Z",
+    "version":  "0.9.9-beta",
+    "exe":  "C:\\Users\\PRIYE RANJAN\\AppData\\Local\\Programs\\mj-voice-agent\\MJ.exe",
+    "note":  "Lite mode toggle was removed in PR #62 (single lightweight app); measured floating-bar-only (--hidden) and bar+dashboard.",
+    "modes":  {
+                  "floating_bar_only_hidden":  [
+                                                   "MODE=hidden RUN=1 procs=4 wsMB=403.87 pmMB=253.86 cpuPct=0.6",
+                                                   "MODE=hidden RUN=2 procs=5 wsMB=534.81 pmMB=320.94 cpuPct=43.73",
+                                                   "MODE=hidden RUN=3 procs=5 wsMB=484.34 pmMB=279.4 cpuPct=14.4",
+                                                   "MODE=hidden RUN=4 procs=4 wsMB=331.68 pmMB=253.73 cpuPct=2.86",
+                                                   "MODE=hidden RUN=5 procs=4 wsMB=398.88 pmMB=251.08 cpuPct=0.6",
+                                                   {
+                                                       "runs":  [
+                                                                    {
+                                                                        "run":  1,
+                                                                        "processCount":  4,
+                                                                        "wsMB":  403.87,
+                                                                        "pmMB":  253.86,
+                                                                        "cpuDeltaPctSingleCore":  0.6,
+                                                                        "processes":  [
+                                                                                          "@{Id=9288; ProcessName=MJ; wsMB=149.48; pmMB=134.14; cpuSec=6.422}",
+                                                                                          "@{Id=17084; ProcessName=MJ; wsMB=75.32; pmMB=24.21; cpuSec=0.094}",
+                                                                                          "@{Id=26472; ProcessName=MJ; wsMB=51.55; pmMB=11.36; cpuSec=0.125}",
+                                                                                          "@{Id=34916; ProcessName=MJ; wsMB=127.52; pmMB=84.15; cpuSec=1.531}"
+                                                                                      ]
+                                                                    },
+                                                                    {
+                                                                        "run":  2,
+                                                                        "processCount":  5,
+                                                                        "wsMB":  534.81,
+                                                                        "pmMB":  320.94,
+                                                                        "cpuDeltaPctSingleCore":  43.73,
+                                                                        "processes":  [
+                                                                                          "@{Id=15740; ProcessName=MJ; wsMB=123.77; pmMB=81.87; cpuSec=1.266}",
+                                                                                          "@{Id=15964; ProcessName=MJ; wsMB=75.38; pmMB=24.29; cpuSec=0.125}",
+                                                                                          "@{Id=16748; ProcessName=MJ; wsMB=151.47; pmMB=134.26; cpuSec=39.047}",
+                                                                                          "@{Id=25036; ProcessName=MJ; wsMB=132.57; pmMB=69.02; cpuSec=14.422}",
+                                                                                          "@{Id=29060; ProcessName=MJ; wsMB=51.62; pmMB=11.5; cpuSec=0.094}"
+                                                                                      ]
+                                                                    },
+                                                                    {
+                                                                        "run":  3,
+                                                                        "processCount":  5,
+                                                                        "wsMB":  484.34,
+                                                                        "pmMB":  279.4,
+                                                                        "cpuDeltaPctSingleCore":  14.4,
+                                                                        "processes":  [
+                                                                                          "@{Id=4944; ProcessName=MJ; wsMB=51.57; pmMB=11.53; cpuSec=0.125}",
+                                                                                          "@{Id=5280; ProcessName=MJ; wsMB=74.99; pmMB=24.44; cpuSec=0.141}",
+                                                                                          "@{Id=15664; ProcessName=MJ; wsMB=89.28; pmMB=26.08; cpuSec=8.797}",
+                                                                                          "@{Id=16912; ProcessName=MJ; wsMB=143.63; pmMB=133.26; cpuSec=26.156}",
+                                                                                          "@{Id=17304; ProcessName=MJ; wsMB=124.87; pmMB=84.09; cpuSec=1.297}"
+                                                                                      ]
+                                                                    },
+                                                                    {
+                                                                        "run":  4,
+                                                                        "processCount":  4,
+                                                                        "wsMB":  331.68,
+                                                                        "pmMB":  253.73,
+                                                                        "cpuDeltaPctSingleCore":  2.86,
+                                                                        "processes":  [
+                                                                                          "@{Id=7176; ProcessName=MJ; wsMB=61.88; pmMB=24.34; cpuSec=0.156}",
+                                                                                          "@{Id=10052; ProcessName=MJ; wsMB=101.74; pmMB=81.53; cpuSec=1.328}",
+                                                                                          "@{Id=10872; ProcessName=MJ; wsMB=119.4; pmMB=135.64; cpuSec=5.422}",
+                                                                                          "@{Id=16708; ProcessName=MJ; wsMB=48.66; pmMB=12.22; cpuSec=0.25}"
+                                                                                      ]
+                                                                    },
+                                                                    {
+                                                                        "run":  5,
+                                                                        "processCount":  4,
+                                                                        "wsMB":  398.88,
+                                                                        "pmMB":  251.08,
+                                                                        "cpuDeltaPctSingleCore":  0.6,
+                                                                        "processes":  [
+                                                                                          "@{Id=12720; ProcessName=MJ; wsMB=148.15; pmMB=132.82; cpuSec=16.328}",
+                                                                                          "@{Id=15408; ProcessName=MJ; wsMB=123.2; pmMB=81.46; cpuSec=1.703}",
+                                                                                          "@{Id=36196; ProcessName=MJ; wsMB=51.57; pmMB=11.46; cpuSec=0.156}",
+                                                                                          "@{Id=36420; ProcessName=MJ; wsMB=75.96; pmMB=25.34; cpuSec=0.141}"
+                                                                                      ]
+                                                                    }
+                                                                ],
+                                                       "medianWsMB":  403.87,
+                                                       "worstWsMB":  534.81,
+                                                       "medianPmMB":  253.86,
+                                                       "worstPmMB":  320.94,
+                                                       "medianCpuPct":  2.86,
+                                                       "worstCpuPct":  43.73
+                                                   }
+                                               ],
+                  "bar_plus_dashboard":  [
+                                             "MODE=dashboard RUN=1 procs=5 wsMB=540.44 pmMB=368.1 cpuPct=21.93",
+                                             "MODE=dashboard RUN=2 procs=5 wsMB=543.23 pmMB=367.84 cpuPct=21.3",
+                                             "MODE=dashboard RUN=3 procs=5 wsMB=542.31 pmMB=369.29 cpuPct=21.95",
+                                             "MODE=dashboard RUN=4 procs=5 wsMB=542.04 pmMB=366.39 cpuPct=22.4",
+                                             "MODE=dashboard RUN=5 procs=5 wsMB=544.47 pmMB=367.81 cpuPct=23.1",
+                                             {
+                                                 "runs":  [
+                                                              {
+                                                                  "run":  1,
+                                                                  "processCount":  5,
+                                                                  "wsMB":  540.44,
+                                                                  "pmMB":  368.1,
+                                                                  "cpuDeltaPctSingleCore":  21.93,
+                                                                  "processes":  [
+                                                                                    "@{Id=12512; ProcessName=MJ; wsMB=51.79; pmMB=11.63; cpuSec=0.156}",
+                                                                                    "@{Id=13508; ProcessName=MJ; wsMB=180.98; pmMB=206.61; cpuSec=22.938}",
+                                                                                    "@{Id=22144; ProcessName=MJ; wsMB=122.83; pmMB=82.12; cpuSec=1.578}",
+                                                                                    "@{Id=33816; ProcessName=MJ; wsMB=108.37; pmMB=41.71; cpuSec=7.031}",
+                                                                                    "@{Id=34808; ProcessName=MJ; wsMB=76.47; pmMB=26.03; cpuSec=0.141}"
+                                                                                ]
+                                                              },
+                                                              {
+                                                                  "run":  2,
+                                                                  "processCount":  5,
+                                                                  "wsMB":  543.23,
+                                                                  "pmMB":  367.84,
+                                                                  "cpuDeltaPctSingleCore":  21.3,
+                                                                  "processes":  [
+                                                                                    "@{Id=22280; ProcessName=MJ; wsMB=51.81; pmMB=11.74; cpuSec=0.109}",
+                                                                                    "@{Id=24768; ProcessName=MJ; wsMB=123; pmMB=82.1; cpuSec=1.438}",
+                                                                                    "@{Id=26664; ProcessName=MJ; wsMB=109.37; pmMB=41.62; cpuSec=7.047}",
+                                                                                    "@{Id=28092; ProcessName=MJ; wsMB=76.67; pmMB=25.07; cpuSec=0.188}",
+                                                                                    "@{Id=35496; ProcessName=MJ; wsMB=182.38; pmMB=207.31; cpuSec=22.438}"
+                                                                                ]
+                                                              },
+                                                              {
+                                                                  "run":  3,
+                                                                  "processCount":  5,
+                                                                  "wsMB":  542.31,
+                                                                  "pmMB":  369.29,
+                                                                  "cpuDeltaPctSingleCore":  21.95,
+                                                                  "processes":  [
+                                                                                    "@{Id=2328; ProcessName=MJ; wsMB=181.81; pmMB=208.14; cpuSec=22.281}",
+                                                                                    "@{Id=8924; ProcessName=MJ; wsMB=51.61; pmMB=11.48; cpuSec=0.078}",
+                                                                                    "@{Id=9284; ProcessName=MJ; wsMB=109.23; pmMB=40.71; cpuSec=6.281}",
+                                                                                    "@{Id=24676; ProcessName=MJ; wsMB=76.84; pmMB=26.19; cpuSec=0.219}",
+                                                                                    "@{Id=24912; ProcessName=MJ; wsMB=122.82; pmMB=82.77; cpuSec=1.344}"
+                                                                                ]
+                                                              },
+                                                              {
+                                                                  "run":  4,
+                                                                  "processCount":  5,
+                                                                  "wsMB":  542.04,
+                                                                  "pmMB":  366.39,
+                                                                  "cpuDeltaPctSingleCore":  22.4,
+                                                                  "processes":  [
+                                                                                    "@{Id=8920; ProcessName=MJ; wsMB=109.07; pmMB=39.81; cpuSec=6.953}",
+                                                                                    "@{Id=13504; ProcessName=MJ; wsMB=180.71; pmMB=208.05; cpuSec=22.141}",
+                                                                                    "@{Id=13592; ProcessName=MJ; wsMB=51.64; pmMB=11.48; cpuSec=0.125}",
+                                                                                    "@{Id=18116; ProcessName=MJ; wsMB=77.6; pmMB=25.16; cpuSec=0.203}",
+                                                                                    "@{Id=35676; ProcessName=MJ; wsMB=123.02; pmMB=81.89; cpuSec=1.359}"
+                                                                                ]
+                                                              },
+                                                              {
+                                                                  "run":  5,
+                                                                  "processCount":  5,
+                                                                  "wsMB":  544.47,
+                                                                  "pmMB":  367.81,
+                                                                  "cpuDeltaPctSingleCore":  23.1,
+                                                                  "processes":  [
+                                                                                    "@{Id=7464; ProcessName=MJ; wsMB=122.71; pmMB=81.42; cpuSec=1.234}",
+                                                                                    "@{Id=16800; ProcessName=MJ; wsMB=51.59; pmMB=11.45; cpuSec=0.094}",
+                                                                                    "@{Id=28444; ProcessName=MJ; wsMB=180.12; pmMB=207.38; cpuSec=22.328}",
+                                                                                    "@{Id=30156; ProcessName=MJ; wsMB=109.59; pmMB=39.92; cpuSec=7.5}",
+                                                                                    "@{Id=33060; ProcessName=MJ; wsMB=80.46; pmMB=27.64; cpuSec=0.188}"
+                                                                                ]
+                                                              }
+                                                          ],
+                                                 "medianWsMB":  542.31,
+                                                 "worstWsMB":  544.47,
+                                                 "medianPmMB":  367.84,
+                                                 "worstPmMB":  369.29,
+                                                 "medianCpuPct":  21.95,
+                                                 "worstCpuPct":  23.1
+                                             }
+                                         ]
+              }
+}

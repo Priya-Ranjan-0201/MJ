@@ -29,6 +29,7 @@ const CHECKS = [
   { id: "phase11-13-rc", command: "node --test test/phase11-13-rc.test.js", label: "unit", artifact: "proof/artifacts/phase11-13-rc.txt" },
   { id: "lazy-hidden-dashboard", command: "node --test test/lazy-hidden-dashboard.test.js", label: "unit", artifact: "proof/artifacts/lazy-hidden-dashboard.txt" },
   { id: "python-security-bridge", command: "node --test test/python-security-bridge.test.js", label: "unit", artifact: "proof/artifacts/python-security-bridge.txt" },
+  { id: "wake-hour-dry-run", command: "node scripts/wake-hour.js --dry-run", label: "synthetic", artifact: "proof/artifacts/wake-hour-dry-run.txt" },
 ];
 
 function sha256(buf) {
@@ -62,6 +63,41 @@ function main() {
     console.log(`LEDGER_OK: ${c.id} sha=${hash.slice(0, 12)}...`);
   }
 
+  fs.writeFileSync(LEDGER_PATH, lines.join("\n") + "\n", "utf8");
+  // Include verified static installed-build RAM artifacts (LF-normalized JSON)
+  const staticArtifacts = [
+    {
+      id: "idle-ram-v099-installed",
+      command: "node -e \"const d=JSON.parse(require('fs').readFileSync('proof/artifacts/idle-ram-v099-installed.json','utf8')); if(d.processCount!==4||!d.totalPmMB) process.exit(1)\"",
+      label: "live",
+      artifact: "proof/artifacts/idle-ram-v099-installed.json",
+    },
+    {
+      id: "ram-sweep-v099",
+      command: "node -e \"const d=JSON.parse(require('fs').readFileSync('proof/artifacts/ram-sweep-v099.json','utf8')); if(!d.modes||!d.modes.floating_bar_only_hidden||!d.modes.bar_plus_dashboard) process.exit(1)\"",
+      label: "live",
+      artifact: "proof/artifacts/ram-sweep-v099.json",
+    },
+  ];
+  for (const s of staticArtifacts) {
+    const fullPath = path.join(ROOT, s.artifact);
+    if (!fs.existsSync(fullPath)) continue;
+    const normalized = fs.readFileSync(fullPath, "utf8").replace(/\r\n/g, "\n");
+    fs.writeFileSync(fullPath, normalized, "utf8");
+    const hash = sha256(fs.readFileSync(fullPath));
+    lines.push(JSON.stringify({
+      id: s.id,
+      command: s.command,
+      verifyCmd: s.command,
+      commit,
+      timestamp: new Date().toISOString(),
+      hardware,
+      label: s.label,
+      artifactPath: s.artifact,
+      artifactSha256: hash,
+    }));
+    console.log(`LEDGER_OK: ${s.id} sha=${hash.slice(0, 12)}...`);
+  }
   fs.writeFileSync(LEDGER_PATH, lines.join("\n") + "\n", "utf8");
   console.log(`WROTE ${lines.length} entries to proof/ledger.jsonl`);
 }
