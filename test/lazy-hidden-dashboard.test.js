@@ -23,13 +23,13 @@ describe("Lazy dashboard on --hidden start", () => {
     assert.match(hiddenBlock, /ensureDashboardLoaded\(\)/);
   });
 
-  it("keeps the floating bar visible on --hidden launch without loading dashboard renderer", () => {
+  it("keeps only the single floating pill bar on --hidden launch without dashboard or duplicate orbWin", () => {
     const fnBlock = MJ_JS.slice(
       MJ_JS.indexOf("function showFloatingBarOnHidden()"),
       MJ_JS.indexOf("if (!isHiddenLaunch)"),
     );
     assert.match(fnBlock, /w\.hide\(\)/);
-    assert.match(fnBlock, /ensureOrbWin\(\)/);
+    assert.doesNotMatch(fnBlock, /ensureOrbWin\(\)/);
     assert.doesNotMatch(fnBlock, /ensureDashboardLoaded/);
     assert.doesNotMatch(fnBlock, /w\.loadFile/);
   });
