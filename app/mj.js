@@ -681,6 +681,7 @@ function start(adapter) {
       transparent: true,
       alwaysOnTop: true,
       resizable: false,
+      movable: !loadMainSettings().barLocked,
       skipTaskbar: true,
       hasShadow: false,
       backgroundColor: "#00000000",
@@ -1451,6 +1452,7 @@ function start(adapter) {
       focusable: false,
       alwaysOnTop: true,
       resizable: false,
+      movable: !loadMainSettings().barLocked,
       skipTaskbar: true,
       hasShadow: false,
       webPreferences: {
@@ -2013,6 +2015,9 @@ function start(adapter) {
     if (op === "barSetLocked") {
       const locked = Boolean(payload.locked);
       saveMainSettings({ barLocked: locked });
+      if (orbWin && !orbWin.isDestroyed() && typeof orbWin.setMovable === "function") {
+        orbWin.setMovable(!locked);
+      }
       return { ok: true, locked: getBarPos().setLocked(locked) };
     }
     if (op === "barResetPosition") {
