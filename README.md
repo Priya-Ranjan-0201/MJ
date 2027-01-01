@@ -251,11 +251,11 @@ Get-FileHash .\MJ-Windows-Setup.exe -Algorithm SHA256
 
 ### Verification Status
 - **Verified Automated Gates:** `ruff check src/mj tests` (`0` findings), `pytest` (`128 passed`), `node --test test/python-security-bridge.test.js` (`7 passed`), unsafe-primitive scan (`0` code hits in `src/mj/`), example-config secret scan (`0` hits)
-- **Latest Local Windows Build (`v0.9.8-beta`, slim single app — unsigned build):**
-  | Artifact | Size | Built (Local) | SHA-256 |
-  |---|---:|---|---|
-  | `MJ-0.9.8-beta-win-x64-Setup.exe` | **139.17 MB** (`145,932,974` B) | `2027-01-01` | `FEFD54A8F18622D1CB2F85E977A04A2D1B22B8911C20F8DBBF7DEAA5F12FF82A` |
-  | `MJ.exe` (installed folder: `349.96 MB`) | `349.96 MB` | `2027-01-01` | `12BF0982A52ACD6E21F0FF416F032CF5E1200C24C01182809634E83D11D77C41` |
+- **Authoritative `v0.9.8-beta` GitHub Release (CI build — Windows Authenticode `NotSigned`, SmartScreen warning expected; Sigstore `.sig`/`.pem` attached):**
+  | Artifact | Size | Exact SHA-256 |
+  |---|---:|---|
+  | `MJ-0.9.8-beta-win-x64-Setup.exe` | **113.73 MB** (`119,253,545` B) | `711f1859c3ad44d896bfacac54549b27049a9380c1360fdf4ba0c49c9515d17a` |
+  | `MJ-0.9.8-beta-win-x64.zip` | **141.73 MB** (`148,617,399` B) | `a3b878ae89258709f647f766b38773e1eef578a7d75e1765f9abf2f30fbf8169` |
   *(For the published `v0.9.7-beta` release binaries, verify against `SHA256SUMS.txt` on the release page.)*
 - **Remaining Human-Blocked Gates (before `v1.0.0-rc`):** 4-hour idle soak test (`node scripts/soak-4h.js`), `@axe-core/playwright` A11y sweep, real-speech/spoof benchmarks (re-record `enroll-1.wav` + 30 WER clips + licensed datasets), third-party security audit, and `≥ 1` external contributor PR
 
