@@ -1,12 +1,12 @@
 ▶ Python Security Bridge (v3.0)
-  ✔ accepts loopback-only http URLs (1.8846ms)
-  ✔ rejects non-loopback hosts, non-http schemes, embedded credentials, and control chars (0.363ms)
-  ✔ rejects shell metacharacters and non-string entries in arg arrays (0.3369ms)
-  ✔ validates mj.* module namespace strictly (0.1659ms)
-  ✔ spawns Python with shell: false and explicit argument arrays (1.0311ms)
-  ✔ hard-stops TIER_2 without exact boolean true and returns amber #F59E0B confirmation card (1.4236ms)
-  ✔ triggers kill switch and clears pending confirmations and active processes (0.2205ms)
-✔ Python Security Bridge (v3.0) (6.9547ms)
+  ✔ accepts loopback-only http URLs (1.594ms)
+  ✔ rejects non-loopback hosts, non-http schemes, embedded credentials, and control chars (0.2694ms)
+  ✔ rejects shell metacharacters and non-string entries in arg arrays (0.3341ms)
+  ✔ validates mj.* module namespace strictly (0.1694ms)
+  ✔ spawns Python with shell: false and explicit argument arrays (0.9321ms)
+  ✔ hard-stops TIER_2 without exact boolean true and returns amber #F59E0B confirmation card (1.4987ms)
+  ✔ triggers kill switch and clears pending confirmations and active processes (0.2877ms)
+✔ Python Security Bridge (v3.0) (6.4181ms)
 ℹ tests 7
 ℹ suites 1
 ℹ pass 7
@@ -14,4 +14,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 110.3344
+ℹ duration_ms 120.2739

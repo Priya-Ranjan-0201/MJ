@@ -556,7 +556,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 .mj-orb-sm .mj-orb-label { font-size: 14px; }
 
-.mj-orb[data-state="idle"] .mj-orb-halo { animation: orbBreathe 3.4s ease-in-out infinite; }
+.mj-orb[data-state="idle"] .mj-orb-halo { animation: none; opacity: 0.78; transform: scale(1); }
 .mj-orb[data-state="listening"] .mj-orb-ring { border-color: var(--ok); animation: orbPing 1.2s ease-out infinite; }
 .mj-orb[data-state="listening"] .mj-orb-core {
   background: radial-gradient(circle at 32% 28%, #8DF0B6 0%, #1F9D55 58%, #0E582E 100%);

@@ -1,0 +1,14 @@
+▶ Idle CPU regression guards
+  ✔ keeps SVG displacement filter url(#mj-liquid-lens) out of backdrop-filter (0.8572ms)
+  ✔ defines pause rules for unfocused window, data-anim=off, and data-anim=reduced (0.2584ms)
+  ✔ does not run an infinite idle orb breathing animation (0.231ms)
+  ✔ replaces per-second clock interval with minute-aligned updates and exposes animation/battery controls (0.1535ms)
+✔ Idle CPU regression guards (2.7966ms)
+ℹ tests 4
+ℹ suites 1
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 110.375

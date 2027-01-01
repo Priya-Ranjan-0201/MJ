@@ -30,6 +30,7 @@ const CHECKS = [
   { id: "lazy-hidden-dashboard", command: "node --test test/lazy-hidden-dashboard.test.js", label: "unit", artifact: "proof/artifacts/lazy-hidden-dashboard.txt" },
   { id: "python-security-bridge", command: "node --test test/python-security-bridge.test.js", label: "unit", artifact: "proof/artifacts/python-security-bridge.txt" },
   { id: "wake-hour-dry-run", command: "node scripts/wake-hour.js --dry-run", label: "synthetic", artifact: "proof/artifacts/wake-hour-dry-run.txt" },
+  { id: "idle-cpu-guards", command: "node --test test/idle-cpu-guards.test.js", label: "unit", artifact: "proof/artifacts/idle-cpu-guards.txt" },
 ];
 
 function sha256(buf) {

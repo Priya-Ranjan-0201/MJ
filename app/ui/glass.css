@@ -199,16 +199,39 @@
   pointer-events: none;
 }
 
-/* ── Tier A Hero Optical Refraction Surface ──────────────────────────────── */
+/* ── Tier A Hero Optical Refraction Surface (GPU-friendly: no per-frame SVG displacementMap) ── */
 :root[data-glass="full"] .mj-glass-hero {
   position: relative;
   background-color: var(--glass-bg);
   background-image: var(--glass-sheen), var(--glass-noise);
-  backdrop-filter: var(--glass-blur) saturate(var(--glass-saturate)) brightness(var(--glass-brightness)) url(#mj-liquid-lens);
+  backdrop-filter: var(--glass-blur) saturate(var(--glass-saturate)) brightness(var(--glass-brightness));
   -webkit-backdrop-filter: var(--glass-blur) saturate(var(--glass-saturate)) brightness(var(--glass-brightness));
   border: 1px solid transparent;
   border-radius: var(--radius-glass-lg);
   box-shadow: var(--glass-highlight), var(--glass-shadow);
+  contain: layout style paint;
+}
+
+/* ── Idle CPU / Battery-saver / Reduced & Off animation modes ─────────────── */
+body.mj-unfocused *,
+body.mj-unfocused *::before,
+body.mj-unfocused *::after {
+  animation-play-state: paused !important;
+}
+
+:root[data-anim="off"] *,
+:root[data-anim="off"] *::before,
+:root[data-anim="off"] *::after {
+  animation: none !important;
+  transition-duration: 0.01ms !important;
+}
+
+:root[data-anim="reduced"] *,
+:root[data-anim="reduced"] *::before,
+:root[data-anim="reduced"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 120ms !important;
 }
 
 /* Ambient in-window backdrop fallback when OS acrylic/mica is unavailable */
