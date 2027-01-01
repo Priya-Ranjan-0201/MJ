@@ -25,11 +25,52 @@
 
   let clockTimer = null;
 
+  // Global idle/focus/visibility + animation mode + battery saver controller
+  function applyAnimMode() {
+    let mode = "full";
+    try { mode = localStorage.getItem("mj-animations") || "full"; } catch {}
+    const saver = (() => { try { return localStorage.getItem("mj-battery-saver") !== "off"; } catch { return true; } })();
+    if (saver && window.__mjOnBattery && mode === "full") mode = "reduced";
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches && mode === "full") {
+      mode = "reduced";
+    }
+    document.documentElement.dataset.anim = mode;
+  }
+
+  function syncFocusClass() {
+    const idle = document.hidden || (typeof document.hasFocus === "function" && !document.hasFocus());
+    document.body?.classList.toggle("mj-unfocused", idle);
+  }
+
+  if (typeof window !== "undefined" && typeof document !== "undefined") {
+    applyAnimMode();
+    document.addEventListener("visibilitychange", syncFocusClass);
+    window.addEventListener("focus", syncFocusClass);
+    window.addEventListener("blur", syncFocusClass);
+    if (navigator.getBattery) {
+      navigator.getBattery().then((bat) => {
+        const update = () => {
+          window.__mjOnBattery = !bat.charging;
+          applyAnimMode();
+        };
+        update();
+        bat.addEventListener("chargingchange", update);
+      }).catch(() => {});
+    }
+    window.mjSetAnimations = (mode) => {
+      try { localStorage.setItem("mj-animations", mode); } catch {}
+      applyAnimMode();
+    };
+    window.mjSetBatterySaver = (on) => {
+      try { localStorage.setItem("mj-battery-saver", on ? "on" : "off"); } catch {}
+      applyAnimMode();
+    };
+  }
+
   function buildClockAndNowRow(ctx) {
     const { state, runAction, setTab, Toast } = ctx;
     const now = new Date();
     const hhmm = now.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
-    const sec = String(now.getSeconds()).padStart(2, "0");
     const dateStr = now.toLocaleDateString("en-US", {
       weekday: "long",
       month: "long",
@@ -37,19 +78,24 @@
     });
 
     const timeEl = el("span", { class: "mj-lg-time-main", text: hhmm });
-    const secEl = el("small", { class: "mj-lg-time-sec", text: sec });
+    const secEl = el("small", { class: "mj-lg-time-sec", text: "" });
 
-    if (clockTimer) clearInterval(clockTimer);
-    clockTimer = setInterval(() => {
+    function refreshClock() {
       if (!document.body.contains(timeEl)) {
-        clearInterval(clockTimer);
-        clockTimer = null;
+        if (clockTimer) { clearTimeout(clockTimer); clockTimer = null; }
         return;
       }
-      const d = new Date();
-      timeEl.textContent = d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
-      secEl.textContent = String(d.getSeconds()).padStart(2, "0");
-    }, 1000);
+      if (!document.hidden) {
+        const d = new Date();
+        timeEl.textContent = d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+      }
+      // Minute-aligned tick avoids per-second repaints over frosted glass cards.
+      const msToNextMinute = 60_000 - (Date.now() % 60_000) + 50;
+      clockTimer = setTimeout(refreshClock, msToNextMinute);
+    }
+
+    if (clockTimer) clearTimeout(clockTimer);
+    clockTimer = setTimeout(refreshClock, 60_000 - (Date.now() % 60_000) + 50);
 
     const lastEntry = state.history?.[0] || { text: "Ready for your command", time: "Just now" };
     const isListening = state.orbState === "listening";

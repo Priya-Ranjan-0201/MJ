@@ -19,3 +19,8 @@
 - **Anonymous check of `v0.9.8-beta`:** Returned `draft: false, prerelease: false`, published `2027-01-01T11:55:08Z`. Workflow `53132715582` completed with `release`, `mac`, `windows`, and `publish` all `success`. Left `v0.9.8-beta` completely untouched.
 - **Release type:** Publishing `v0.9.9-beta` explicitly as a **pre-release** (`prerelease: true`, `draft: false`) after the CI workflow finishes uploading verified assets.
 - **Voice-flow 60-min acoustic test:** Marked `BLOCKED` (no unattended speaker-into-mic rig); claim kept out of README.
+
+## 2027-01-01 — Idle CPU Fix (`fix/idle-cpu`)
+- **Root causes profiled (`proof/artifacts/cpu-profile.md`):** (1) `url(#mj-liquid-lens)` SVG `<feDisplacementMap>` inside `backdrop-filter` on `.mj-glass-hero`, (2) infinite `orbBreathe` animation in `styles.css`, (3) `setInterval(..., 1000)` clock DOM mutations inside a `.mj-glass` card in `liquid-widgets.js`, (4) missing `body.mj-unfocused` / `data-anim="off|reduced"` pause hooks.
+- **Fixes:** Removed `url(#mj-liquid-lens)` from `backdrop-filter`, stopped idle `orbBreathe` animation, switched clock to a minute-aligned timer that skips hidden tabs, added `mjSetAnimations(full|reduced|off)` and `mjSetBatterySaver(on|off)` with `navigator.getBattery()` listener, and added regression test `test/idle-cpu-guards.test.js`.
+- **Colour rule:** Zero hues added or modified (`test/glass-color-baseline.test.js` 3/3 PASS).

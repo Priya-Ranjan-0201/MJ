@@ -1,8 +1,8 @@
 ▶ Glass UI colour baseline preservation
-  ✔ matches colors-baseline.json SHA-256 (30.3786ms)
-  ✔ keeps every baseline colour token unchanged across core palette files (9.7095ms)
-  ✔ adds zero new hues in app/ui/glass.css (2.4113ms)
-✔ Glass UI colour baseline preservation (43.653ms)
+  ✔ matches colors-baseline.json SHA-256 (4.8728ms)
+  ✔ keeps every baseline colour token unchanged across core palette files (9.7217ms)
+  ✔ adds zero new hues in app/ui/glass.css (2.1079ms)
+✔ Glass UI colour baseline preservation (18.887ms)
 ℹ tests 3
 ℹ suites 1
 ℹ pass 3
@@ -10,4 +10,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 143.265
+ℹ duration_ms 132.795
