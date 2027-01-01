@@ -1,4 +1,4 @@
-const { BrowserWindow, ipcMain, app, shell, safeStorage } = require("electron");
+const { BrowserWindow, ipcMain, app, shell, safeStorage, Menu } = require("electron");
 const path = require("node:path"),
   fs = require("node:fs"),
   { promisify } = require("node:util"),
@@ -338,7 +338,7 @@ function start(adapter) {
     wakeSensitivity: "normal",
     startAtLogin: false,
     keepInTray: true,
-    barLocked: true,
+    barLocked: false,
     glassMode: "full",
   };
   let mainSettingsCache = null;
@@ -695,6 +695,47 @@ function start(adapter) {
     orbWin.removeMenu();
     orbWin.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
     orbWin.webContents.on("will-navigate", (ev) => ev.preventDefault());
+    orbWin.webContents.on("context-menu", () => {
+      if (!orbWin || orbWin.isDestroyed()) return;
+      const locked = Boolean(loadMainSettings().barLocked);
+      const menu = Menu.buildFromTemplate([
+        {
+          label: locked ? "Unlock to move" : "Lock here",
+          click: () => {
+            const nextLocked = !locked;
+            saveMainSettings({ barLocked: nextLocked });
+            getBarPos().setLocked(nextLocked);
+            if (orbWin && !orbWin.isDestroyed() && typeof orbWin.setMovable === "function") {
+              orbWin.setMovable(!nextLocked);
+            }
+            if (nextLocked && orbWin && !orbWin.isDestroyed()) {
+              persistOrbPositionNow(orbWin, width, height);
+            }
+          },
+        },
+        {
+          label: "Reset position",
+          click: () => {
+            getBarPos().resetPosition(getMappedDisplays());
+            if (orbWin && !orbWin.isDestroyed()) {
+              const b = resolveOrbBounds(width, height);
+              applyingOrbBounds = true;
+              orbWin.setBounds(b);
+              setTimeout(() => { applyingOrbBounds = false; }, 120);
+            }
+          },
+        },
+        { type: "separator" },
+        {
+          label: "Settings",
+          click: () => {
+            show();
+            notify("open_settings", "settings");
+          },
+        },
+      ]);
+      menu.popup({ window: orbWin });
+    });
     orbWin.on("moved", () => {
       if (applyingOrbBounds || !orbWin || orbWin.isDestroyed()) return;
       if (orbMoveTimer) clearTimeout(orbMoveTimer);
