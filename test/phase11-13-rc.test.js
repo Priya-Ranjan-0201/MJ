@@ -58,8 +58,10 @@ describe("Phase 13: Tamper-Evident MMR Consent Ledger (R7-R10, R12)", () => {
     assert.equal(proof.auditPath.length, 4); // log2(16) = 4
     assert.equal(verifyInclusion(proof, anchor.root), true);
 
-    // Flip 1 character in leaf hash -> proof MUST fail
-    const tampered = { ...proof, leafHash: "0" + proof.leafHash.slice(1) };
+    // Flip 1 character in leaf hash (always distinct from the original char) -> proof MUST fail
+    const flippedFirst = proof.leafHash[0] === "0" ? "1" : "0";
+    const tampered = { ...proof, leafHash: flippedFirst + proof.leafHash.slice(1) };
+    assert.notEqual(tampered.leafHash, proof.leafHash);
     assert.equal(verifyInclusion(tampered, anchor.root), false);
   });
 });
