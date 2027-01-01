@@ -28,7 +28,7 @@
     wakeSensitivity: localStorage.getItem("mj.wakeSensitivity") || "normal",
     startAtLogin: localStorage.getItem("mj.startAtLogin") === "true",
     keepInTray: localStorage.getItem("mj.keepInTray") !== "false",
-    barLocked: localStorage.getItem("mj.barLocked") !== "false",
+    barLocked: localStorage.getItem("mj.barLocked") === "true",
     wakePaused: false,
     orbState: "idle",
     actMode: localStorage.getItem("mj.actMode") || "act",
@@ -800,7 +800,7 @@
         iconName: "float",
         body: el("div", { class: "mj-stack" }, [
           el("div", { class: "mj-set-row" }, [
-            el("div", { class: "mj-set-copy" }, [el("b", { text: "Lock position" }), el("small", { text: "Prevents accidental movement across DPI or monitor changes." })]),
+            el("div", { class: "mj-set-copy" }, [el("b", { text: "Lock position" }), el("small", { text: "Default OFF until placed. Right-click the floating bar anytime for Unlock / Lock here / Reset / Settings." })]),
             Toggle({
               checked: state.barLocked,
               ariaLabel: "Lock floating bar position",
