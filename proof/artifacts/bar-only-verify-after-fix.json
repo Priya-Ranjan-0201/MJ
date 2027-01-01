@@ -1,0 +1,220 @@
+{
+    "timestamp":  "2027-01-01T14:36:12.3115048Z",
+    "commit":  "c326ffd",
+    "mode":  "floating_bar_only_hidden_post_cpu_fix",
+    "exe":  "C:\\Users\\PRIYE RANJAN\\AppData\\Local\\Programs\\mj-voice-agent\\MJ.exe",
+    "medianWsMB":  534.41,
+    "worstWsMB":  537.63,
+    "medianPmMB":  321.07,
+    "worstPmMB":  323.87,
+    "medianCpuPct":  37.16,
+    "worstCpuPct":  39.56,
+    "runs":  [
+                 {
+                     "run":  1,
+                     "processCount":  4,
+                     "wsMB":  405.81,
+                     "pmMB":  252.35,
+                     "cpuDeltaPctSingleCore":  12.11,
+                     "processes":  [
+                                       {
+                                           "pid":  5812,
+                                           "type":  "main",
+                                           "wsMB":  125,
+                                           "pmMB":  80.8,
+                                           "cpuSec":  3.828
+                                       },
+                                       {
+                                           "pid":  13060,
+                                           "type":  "renderer",
+                                           "wsMB":  75.38,
+                                           "pmMB":  25.31,
+                                           "cpuSec":  0.141
+                                       },
+                                       {
+                                           "pid":  19964,
+                                           "type":  "gpu-process",
+                                           "wsMB":  153.75,
+                                           "pmMB":  134.75,
+                                           "cpuSec":  27.891
+                                       },
+                                       {
+                                           "pid":  30108,
+                                           "type":  "utility",
+                                           "wsMB":  51.68,
+                                           "pmMB":  11.5,
+                                           "cpuSec":  0.125
+                                       }
+                                   ]
+                 },
+                 {
+                     "run":  2,
+                     "processCount":  4,
+                     "wsMB":  400.42,
+                     "pmMB":  253.75,
+                     "cpuDeltaPctSingleCore":  0.23,
+                     "processes":  [
+                                       {
+                                           "pid":  13504,
+                                           "type":  "renderer",
+                                           "wsMB":  78.43,
+                                           "pmMB":  26.93,
+                                           "cpuSec":  0.125
+                                       },
+                                       {
+                                           "pid":  26664,
+                                           "type":  "utility",
+                                           "wsMB":  51.64,
+                                           "pmMB":  11.52,
+                                           "cpuSec":  0.078
+                                       },
+                                       {
+                                           "pid":  31344,
+                                           "type":  "main",
+                                           "wsMB":  123.55,
+                                           "pmMB":  80.86,
+                                           "cpuSec":  1.906
+                                       },
+                                       {
+                                           "pid":  32972,
+                                           "type":  "gpu-process",
+                                           "wsMB":  146.8,
+                                           "pmMB":  134.45,
+                                           "cpuSec":  13.656
+                                       }
+                                   ]
+                 },
+                 {
+                     "run":  3,
+                     "processCount":  5,
+                     "wsMB":  537.63,
+                     "pmMB":  322.63,
+                     "cpuDeltaPctSingleCore":  37.16,
+                     "processes":  [
+                                       {
+                                           "pid":  3512,
+                                           "type":  "gpu-process",
+                                           "wsMB":  152.18,
+                                           "pmMB":  135,
+                                           "cpuSec":  35.094
+                                       },
+                                       {
+                                           "pid":  20068,
+                                           "type":  "renderer",
+                                           "wsMB":  132.6,
+                                           "pmMB":  70.02,
+                                           "cpuSec":  11.203
+                                       },
+                                       {
+                                           "pid":  23608,
+                                           "type":  "renderer",
+                                           "wsMB":  75.42,
+                                           "pmMB":  24.28,
+                                           "cpuSec":  0.125
+                                       },
+                                       {
+                                           "pid":  26344,
+                                           "type":  "utility",
+                                           "wsMB":  51.89,
+                                           "pmMB":  11.79,
+                                           "cpuSec":  0.062
+                                       },
+                                       {
+                                           "pid":  28132,
+                                           "type":  "main",
+                                           "wsMB":  125.54,
+                                           "pmMB":  81.55,
+                                           "cpuSec":  1.594
+                                       }
+                                   ]
+                 },
+                 {
+                     "run":  4,
+                     "processCount":  5,
+                     "wsMB":  534.41,
+                     "pmMB":  321.07,
+                     "cpuDeltaPctSingleCore":  39.56,
+                     "processes":  [
+                                       {
+                                           "pid":  12936,
+                                           "type":  "utility",
+                                           "wsMB":  51.64,
+                                           "pmMB":  11.49,
+                                           "cpuSec":  0.125
+                                       },
+                                       {
+                                           "pid":  13236,
+                                           "type":  "main",
+                                           "wsMB":  123.27,
+                                           "pmMB":  81.14,
+                                           "cpuSec":  1.859
+                                       },
+                                       {
+                                           "pid":  14588,
+                                           "type":  "gpu-process",
+                                           "wsMB":  151.3,
+                                           "pmMB":  133.96,
+                                           "cpuSec":  36.656
+                                       },
+                                       {
+                                           "pid":  19816,
+                                           "type":  "renderer",
+                                           "wsMB":  132.8,
+                                           "pmMB":  69.21,
+                                           "cpuSec":  11.375
+                                       },
+                                       {
+                                           "pid":  21412,
+                                           "type":  "renderer",
+                                           "wsMB":  75.39,
+                                           "pmMB":  25.27,
+                                           "cpuSec":  0.141
+                                       }
+                                   ]
+                 },
+                 {
+                     "run":  5,
+                     "processCount":  5,
+                     "wsMB":  535.91,
+                     "pmMB":  323.87,
+                     "cpuDeltaPctSingleCore":  37.27,
+                     "processes":  [
+                                       {
+                                           "pid":  18800,
+                                           "type":  "utility",
+                                           "wsMB":  51.74,
+                                           "pmMB":  11.62,
+                                           "cpuSec":  0.109
+                                       },
+                                       {
+                                           "pid":  22208,
+                                           "type":  "renderer",
+                                           "wsMB":  134.26,
+                                           "pmMB":  71.07,
+                                           "cpuSec":  10.906
+                                       },
+                                       {
+                                           "pid":  23816,
+                                           "type":  "main",
+                                           "wsMB":  123.38,
+                                           "pmMB":  82.02,
+                                           "cpuSec":  1.766
+                                       },
+                                       {
+                                           "pid":  26440,
+                                           "type":  "renderer",
+                                           "wsMB":  75.44,
+                                           "pmMB":  24.32,
+                                           "cpuSec":  0.172
+                                       },
+                                       {
+                                           "pid":  36336,
+                                           "type":  "gpu-process",
+                                           "wsMB":  151.09,
+                                           "pmMB":  134.82,
+                                           "cpuSec":  35.016
+                                       }
+                                   ]
+                 }
+             ]
+}
