@@ -1,0 +1,13 @@
+▶ Lazy dashboard on --hidden start
+  ✔ guards dashboard ui/index.html loading behind ensureDashboardLoaded() (0.7076ms)
+  ✔ loads the dashboard only when show() is invoked or on non-hidden launch (0.222ms)
+  ✔ keeps the floating bar visible on --hidden launch without loading dashboard renderer (0.1319ms)
+✔ Lazy dashboard on --hidden start (1.952ms)
+ℹ tests 3
+ℹ suites 1
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 91.1072

@@ -1,0 +1,16 @@
+{
+  "label": "math-harness",
+  "totalActions": 40,
+  "displays": [
+    "primary-100",
+    "primary-125",
+    "primary-150",
+    "primary-200",
+    "left-125"
+  ],
+  "maxErrorPx": 0.4667,
+  "meanErrorPx": 0.1935,
+  "overOnePxCount": 0,
+  "overOnePx": [],
+  "pass": true
+}
