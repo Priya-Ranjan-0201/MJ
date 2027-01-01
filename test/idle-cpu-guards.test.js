@@ -35,4 +35,10 @@ describe("Idle CPU regression guards", () => {
     assert.match(WIDGETS_JS, /Cycle Animations: Full \/ Reduced \/ Off/);
     assert.match(WIDGETS_JS, /Auto-reduce animations on battery power/);
   });
+
+  it("pauses floating orb Canvas 2D rAF loop while orb state is idle", () => {
+    const ORB_HUD_JS = fs.readFileSync(path.join(UI, "orb-hud.js"), "utf8");
+    assert.match(ORB_HUD_JS, /state !== "idle"/);
+    assert.match(ORB_HUD_JS, /if \(state === "idle"\) stopLoop\(\);/);
+  });
 });

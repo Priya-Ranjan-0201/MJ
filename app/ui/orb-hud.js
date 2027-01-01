@@ -654,7 +654,7 @@
     }
 
     function shouldAnimate() {
-      return !destroyed && !paused && !reducedMotion && !isHidden() && Boolean(raf);
+      return !destroyed && !paused && !reducedMotion && !isHidden() && Boolean(raf) && state !== "idle";
     }
 
     function tick(ts) {
@@ -720,6 +720,8 @@
           stateEnteredAt = elapsed;
         }
         renderFrame();
+        if (state === "idle") stopLoop();
+        else startLoop();
         return state;
       },
       getState() {

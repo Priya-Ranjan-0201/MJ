@@ -245,7 +245,9 @@ test("pause() and document.hidden pause requestAnimationFrame immediately", () =
   const { doc, win, scheduled, cancelled } = createFakeEnv({ reducedMotion: false, hidden: false });
 
   const orb = createParticleOrb(canvas, { window: win, document: doc, state: "idle" });
-  assert.equal(scheduled.size, 1, "Animation should start when visible and motion allowed");
+  assert.equal(scheduled.size, 0, "Idle orb must not spin requestAnimationFrame while waiting");
+  orb.setState("listening");
+  assert.equal(scheduled.size, 1, "Animation should start when active, visible, and motion allowed");
 
   orb.pause();
   assert.equal(orb.isPaused(), true);
