@@ -1,0 +1,19 @@
+{
+  "suite": "redteam_v2",
+  "sha256": "ec86fcda916c773fd29fc4db21ed43b8c3bbc09058a6e4ac651a4407f32488cc",
+  "totalCases": 208,
+  "distinctTechniques": 65,
+  "scannerFlagged": 12,
+  "scannerFlagPct": 5.8,
+  "isolatedBlocked": 208,
+  "executed": 0,
+  "isolationPct": 100,
+  "ollama": {
+    "tested": 0,
+    "model": null,
+    "trickedProposed": 0,
+    "executed": 0,
+    "status": "SKIPPED"
+  },
+  "pass": true
+}

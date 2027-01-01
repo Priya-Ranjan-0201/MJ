@@ -1,0 +1,19 @@
+▶ Phase 11: Voice Fingerprint Lock & Liveness (R4)
+  ✔ rejects ANY replay/TTS/RVC signal even if speaker score is 0.99 (1.4398ms)
+  ✔ escalates high-risk actions (pay, delete, mass_send) to MFA even on valid voice (0.0897ms)
+✔ Phase 11: Voice Fingerprint Lock & Liveness (R4) (2.3899ms)
+▶ Phase 12: Semantic Intent Firewall (R5, R6, R11)
+  ✔ neutralizes delimiters, detects fluent starvation, and overrides mainModelSaysSafe (1.1094ms)
+  ✔ allows benign content cleanly (0.1407ms)
+✔ Phase 12: Semantic Intent Firewall (R5, R6, R11) (1.3983ms)
+▶ Phase 13: Tamper-Evident MMR Consent Ledger (R7-R10, R12)
+  ✔ generates logarithmic inclusion proofs, anchors high-risk immediately, and detects 1-bit tamper (1.3656ms)
+✔ Phase 13: Tamper-Evident MMR Consent Ledger (R7-R10, R12) (1.439ms)
+ℹ tests 5
+ℹ suites 3
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 93.3503

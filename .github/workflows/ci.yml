@@ -44,6 +44,9 @@ jobs:
       - name: License compliance scan
         run: node scripts/check-licenses.js
 
+      - name: Verify proof ledger integrity
+        run: node scripts/verify-ledger.js
+
       - name: Build palette & brand assets
         run: npm run build
 

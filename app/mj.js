@@ -1672,8 +1672,16 @@ function start(adapter) {
     p.on("error", () => end());
     setTimeout(() => end(), 20000).unref();
   }
+  let dashboardLoaded = false;
+  function ensureDashboardLoaded() {
+    if (!dashboardLoaded && !w.isDestroyed()) {
+      dashboardLoaded = true;
+      w.loadFile(path.join(__dirname, "ui", "index.html"));
+    }
+  }
   function show() {
     if (!w.isDestroyed()) {
+      ensureDashboardLoaded();
       w.restore();
       w.show();
       w.focus();
@@ -2145,35 +2153,42 @@ function start(adapter) {
     app.quit();
   });
   const isHiddenLaunch = process.argv.includes("--hidden") || Boolean(adapter.hidden);
-  w.once("ready-to-show", () => {
-    if (!isHiddenLaunch) {
+  function showFloatingBarOnHidden() {
+    // On Windows sign-in / --hidden launch, keep the full dashboard unloaded (no dashboard
+    // renderer process) and show ONLY the floating orb/bar at the user's saved position.
+    if (!w.isDestroyed()) w.hide();
+    try {
+      const floating = ensureOrbWin();
+      const b = resolveOrbBounds(600, 150);
+      applyingOrbBounds = true;
+      floating.setBounds({ x: b.x, y: b.y, width: b.width, height: b.height });
+      setTimeout(() => { applyingOrbBounds = false; }, 120);
+      floating.showInactive();
+    } catch {}
+  }
+  if (!isHiddenLaunch) {
+    w.once("ready-to-show", () => {
       show();
-    } else {
-      // On Windows sign-in / --hidden launch, keep the full dashboard completely hidden
-      // and show ONLY the floating orb/bar at the user's saved position.
-      if (!w.isDestroyed()) w.hide();
-      try {
-        const floating = ensureOrbWin();
-        const b = resolveOrbBounds(600, 150);
-        applyingOrbBounds = true;
-        floating.setBounds({ x: b.x, y: b.y, width: b.width, height: b.height });
-        setTimeout(() => { applyingOrbBounds = false; }, 120);
-        floating.showInactive();
-      } catch {}
-    }
-    // Auto-start wake-word listening ("Hey MJ" / "Mishu") without requiring a click.
+      if (loadMainSettings().listenMode === "wake") {
+        setTimeout(() => {
+          if (!w.isDestroyed() && wakeState === "off") {
+            try { enableWake(false); } catch {}
+          }
+        }, 1200);
+      }
+      notify("ready", "Windows controller ready");
+    });
+    ensureDashboardLoaded();
+  } else {
+    showFloatingBarOnHidden();
     if (loadMainSettings().listenMode === "wake") {
       setTimeout(() => {
         if (!w.isDestroyed() && wakeState === "off") {
-          try {
-            enableWake(false);
-          } catch {}
+          try { enableWake(false); } catch {}
         }
       }, 1200);
     }
-    notify("ready", "Windows controller ready");
-  });
-  w.loadFile(path.join(__dirname, "ui", "index.html"));
+  }
   const occupied = () =>
     !!(openingPage || lab || dictation || pending || speaker);
   return {
