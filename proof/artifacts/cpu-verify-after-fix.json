@@ -1,0 +1,95 @@
+{
+    "timestamp":  "2027-01-01T14:24:15.5645122Z",
+    "commit":  "b7df468",
+    "installer":  "MJ-0.9.9-beta-win-x64-Setup.exe",
+    "installerSizeMB":  120.9,
+    "installerSha256":  "BDA6F4EE15C3FC876F0700CBD3E317DB78B18945E4B3CEBD8445A1D18A4D1779",
+    "floating_bar_only_hidden":  {
+                                     "mode":  "floating_bar_only_hidden",
+                                     "processCount":  5,
+                                     "wsMB":  545.02,
+                                     "pmMB":  338.63,
+                                     "cpuDeltaPctSingleCore":  38.9,
+                                     "processes":  [
+                                                       {
+                                                           "Id":  9648,
+                                                           "ProcessName":  "MJ",
+                                                           "wsMB":  75.95,
+                                                           "pmMB":  24.26,
+                                                           "cpuSec":  0.172
+                                                       },
+                                                       {
+                                                           "Id":  11388,
+                                                           "ProcessName":  "MJ",
+                                                           "wsMB":  154.32,
+                                                           "pmMB":  149.55,
+                                                           "cpuSec":  36.156
+                                                       },
+                                                       {
+                                                           "Id":  17604,
+                                                           "ProcessName":  "MJ",
+                                                           "wsMB":  125.93,
+                                                           "pmMB":  82,
+                                                           "cpuSec":  1.859
+                                                       },
+                                                       {
+                                                           "Id":  21188,
+                                                           "ProcessName":  "MJ",
+                                                           "wsMB":  137.14,
+                                                           "pmMB":  71.29,
+                                                           "cpuSec":  11.109
+                                                       },
+                                                       {
+                                                           "Id":  27296,
+                                                           "ProcessName":  "MJ",
+                                                           "wsMB":  51.68,
+                                                           "pmMB":  11.53,
+                                                           "cpuSec":  0.109
+                                                       }
+                                                   ]
+                                 },
+    "bar_plus_dashboard":  {
+                               "mode":  "bar_plus_dashboard",
+                               "processCount":  5,
+                               "wsMB":  567.69,
+                               "pmMB":  390,
+                               "cpuDeltaPctSingleCore":  4.95,
+                               "processes":  [
+                                                 {
+                                                     "Id":  6992,
+                                                     "ProcessName":  "MJ",
+                                                     "wsMB":  51.74,
+                                                     "pmMB":  11.57,
+                                                     "cpuSec":  0.219
+                                                 },
+                                                 {
+                                                     "Id":  11200,
+                                                     "ProcessName":  "MJ",
+                                                     "wsMB":  191.03,
+                                                     "pmMB":  220.18,
+                                                     "cpuSec":  6.297
+                                                 },
+                                                 {
+                                                     "Id":  17952,
+                                                     "ProcessName":  "MJ",
+                                                     "wsMB":  112.57,
+                                                     "pmMB":  43.61,
+                                                     "cpuSec":  1.438
+                                                 },
+                                                 {
+                                                     "Id":  25624,
+                                                     "ProcessName":  "MJ",
+                                                     "wsMB":  86.03,
+                                                     "pmMB":  32.11,
+                                                     "cpuSec":  1.094
+                                                 },
+                                                 {
+                                                     "Id":  30588,
+                                                     "ProcessName":  "MJ",
+                                                     "wsMB":  126.32,
+                                                     "pmMB":  82.53,
+                                                     "cpuSec":  3
+                                                 }
+                                             ]
+                           }
+}

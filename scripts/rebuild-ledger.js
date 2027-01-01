@@ -79,6 +79,12 @@ function main() {
       label: "live",
       artifact: "proof/artifacts/ram-sweep-v099.json",
     },
+    {
+      id: "cpu-verify-after-fix",
+      command: "node -e \"const d=JSON.parse(require('fs').readFileSync('proof/artifacts/cpu-verify-after-fix.json','utf8')); if(!d.bar_plus_dashboard||d.bar_plus_dashboard.cpuDeltaPctSingleCore>5) process.exit(1)\"",
+      label: "live",
+      artifact: "proof/artifacts/cpu-verify-after-fix.json",
+    },
   ];
   for (const s of staticArtifacts) {
     const fullPath = path.join(ROOT, s.artifact);

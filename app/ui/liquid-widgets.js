@@ -265,8 +265,27 @@
       el("div", { class: "mj-lg-cc-bottom" }, [
         el("button", { type: "button", class: "mj-glass-tile", onClick: () => runAction("voice") }, [el("strong", { text: "Listen" })]),
         el("button", { type: "button", class: "mj-glass-tile", onClick: () => runAction("stop") }, [el("strong", { text: "Stop" })]),
-        el("button", { type: "button", class: "mj-glass-tile", onClick: () => runAction("undo") }, [el("strong", { text: "Undo" })]),
-        el("button", { type: "button", class: "mj-glass-tile", onClick: () => runAction("demo") }, [el("strong", { text: "Demo" })]),
+        el("button", {
+          type: "button",
+          class: `mj-glass-tile ${(document.documentElement.dataset.anim || "full") !== "full" ? "is-on" : ""}`,
+          title: "Cycle Animations: Full / Reduced / Off",
+          onClick: () => {
+            const cur = (() => { try { return localStorage.getItem("mj-animations") || "full"; } catch { return "full"; } })();
+            const next = cur === "full" ? "reduced" : cur === "reduced" ? "off" : "full";
+            window.mjSetAnimations?.(next);
+            render();
+          },
+        }, [el("strong", { text: "Motion" }), el("small", { text: (() => { try { return (localStorage.getItem("mj-animations") || "full"); } catch { return "full"; } })() })]),
+        el("button", {
+          type: "button",
+          class: `mj-glass-tile ${(() => { try { return localStorage.getItem("mj-battery-saver") !== "off"; } catch { return true; } })() ? "is-on" : ""}`,
+          title: "Auto-reduce animations on battery power",
+          onClick: () => {
+            const on = (() => { try { return localStorage.getItem("mj-battery-saver") !== "off"; } catch { return true; } })();
+            window.mjSetBatterySaver?.(!on);
+            render();
+          },
+        }, [el("strong", { text: "Battery" }), el("small", { text: (() => { try { return localStorage.getItem("mj-battery-saver") !== "off" ? "Saver" : "Std"; } catch { return "Saver"; } })() })]),
       ]),
     ]);
   }
