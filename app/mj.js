@@ -2155,16 +2155,12 @@ function start(adapter) {
   const isHiddenLaunch = process.argv.includes("--hidden") || Boolean(adapter.hidden);
   function showFloatingBarOnHidden() {
     // On Windows sign-in / --hidden launch, keep the full dashboard unloaded (no dashboard
-    // renderer process) and show ONLY the floating orb/bar at the user's saved position.
+    // renderer process) and do NOT spawn the duplicate orbWin rectangle; the sleek floating
+    // "Ask MJ..." pill bar (app/main.js bar.html) is the single floating surface.
     if (!w.isDestroyed()) w.hide();
-    try {
-      const floating = ensureOrbWin();
-      const b = resolveOrbBounds(600, 150);
-      applyingOrbBounds = true;
-      floating.setBounds({ x: b.x, y: b.y, width: b.width, height: b.height });
-      setTimeout(() => { applyingOrbBounds = false; }, 120);
-      floating.showInactive();
-    } catch {}
+    if (orbWin && !orbWin.isDestroyed()) {
+      try { orbWin.hide(); } catch {}
+    }
   }
   if (!isHiddenLaunch) {
     w.once("ready-to-show", () => {
