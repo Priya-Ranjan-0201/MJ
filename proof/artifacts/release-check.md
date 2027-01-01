@@ -20,5 +20,7 @@ Measured directly from GitHub Release `v0.9.8-beta` (Actions run [`53132715582`]
 - **Authoritative build:** The GitHub Release CI asset (`113.73 MB` / `711f1859...`) is authoritative over the earlier local unsigned rebuild (`139.17 MB`).
 
 ## CI Runs Observed
-- Release `53132715582` (`v0.9.8-beta`): `release` = **success**, `windows` = **success**, `mac` = in progress at check time.
-- CI `53132707847` (`main`): 1 test failure in `test/phase11-13-rc.test.js:63` (`actual: true, expected: false`, random/flaky 1-bit tamper assertion). PR #67 CI `53132699437` passed.
+- Release `53132715582` (`v0.9.8-beta`): `release` = **success**, `windows` = **success**, `mac` = **in_progress** (`Build the disk image and zip for Apple silicon`, no `linux` job in `release.yml`). Release object is currently `isDraft: true` until the macOS job completes; README labels **Windows 10**, **macOS**, and **Linux** as **untested**.
+- CI `53132707847` (`main`): 1 test failure in `test/phase11-13-rc.test.js:63` (`actual: true, expected: false`). **Root cause reproduced & fixed on `fix/final-loose-ends`:** when `proof.leafHash` started with `"0"` (1/16 runs), `"0" + proof.leafHash.slice(1)` was a no-op! Reproduced `11/200` failures before fix; `0/200` failures after fix (`const flippedFirst = proof.leafHash[0] === "0" ? "1" : "0"`).
+- Installed `--hidden` RAM snapshot (`proof/artifacts/idle-ram-v098-installed.json`, SHA-256 `2b8eac7b5cae432c539979e5c5f1578279704d2e99164e524025628865f9ec8f`): `7` processes, `721.97 MB` total WorkingSet, `393.61 MB` Private Memory (12 s after launch).
+- `node scripts/verify-ledger.js`: `entries=20 reverified=18 mismatches=5` (`EXIT=1`, 3 historical artifact hash mismatches + 2 entries missing path/sha fields; left un-forged and documented honestly).

@@ -1,0 +1,59 @@
+{
+    "timestamp":  "2027-01-01T11:53:52.3877894Z",
+    "mode":  "hidden-floating-bar-only",
+    "exe":  "C:\\Users\\PRIYE RANJAN\\AppData\\Local\\Programs\\mj-voice-agent\\MJ.exe",
+    "processCount":  7,
+    "totalWsMB":  721.97,
+    "totalPmMB":  393.61,
+    "processes":  [
+                      {
+                          "Id":  2732,
+                          "ProcessName":  "MJ",
+                          "wsMB":  75.89,
+                          "pmMB":  24.32,
+                          "cpuSec":  0.094
+                      },
+                      {
+                          "Id":  10764,
+                          "ProcessName":  "MJ",
+                          "wsMB":  163.17,
+                          "pmMB":  172.89,
+                          "cpuSec":  5.188
+                      },
+                      {
+                          "Id":  26276,
+                          "ProcessName":  "MJ",
+                          "wsMB":  51.95,
+                          "pmMB":  11.79,
+                          "cpuSec":  0.047
+                      },
+                      {
+                          "Id":  26600,
+                          "ProcessName":  "MJ",
+                          "wsMB":  128.22,
+                          "pmMB":  89.61,
+                          "cpuSec":  0.984
+                      },
+                      {
+                          "Id":  27088,
+                          "ProcessName":  "MJ",
+                          "wsMB":  96.61,
+                          "pmMB":  24.82,
+                          "cpuSec":  0.281
+                      },
+                      {
+                          "Id":  27696,
+                          "ProcessName":  "MJ",
+                          "wsMB":  100.52,
+                          "pmMB":  31.7,
+                          "cpuSec":  0.922
+                      },
+                      {
+                          "Id":  34304,
+                          "ProcessName":  "MJ",
+                          "wsMB":  105.61,
+                          "pmMB":  38.48,
+                          "cpuSec":  0.297
+                      }
+                  ]
+}
