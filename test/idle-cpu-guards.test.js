@@ -32,5 +32,7 @@ describe("Idle CPU regression guards", () => {
     assert.match(WIDGETS_JS, /window\.mjSetAnimations/);
     assert.match(WIDGETS_JS, /window\.mjSetBatterySaver/);
     assert.match(WIDGETS_JS, /navigator\.getBattery/);
+    assert.match(WIDGETS_JS, /Cycle Animations: Full \/ Reduced \/ Off/);
+    assert.match(WIDGETS_JS, /Auto-reduce animations on battery power/);
   });
 });
