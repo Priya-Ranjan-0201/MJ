@@ -161,7 +161,7 @@ function start(adapter) {
       process.env;
     const child = (listener = spawn(
       path.join(SystemRoot, "System32/WindowsPowerShell/v1.0/powershell.exe"),
-      ["-NoProfile", "-NonInteractive", "-File", script("wake.ps1")],
+      ["-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-File", script("wake.ps1")],
       {
         env: { SystemRoot, APPDATA, LOCALAPPDATA, USERPROFILE, TEMP, PATH },
         windowsHide: true,
@@ -1452,7 +1452,7 @@ function start(adapter) {
       process.env;
     const p = (speaker = spawn(
       path.join(SystemRoot, "System32/WindowsPowerShell/v1.0/powershell.exe"),
-      ["-NoProfile", "-NonInteractive", "-File", script("speak.ps1")],
+      ["-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-File", script("speak.ps1")],
       {
         env: { SystemRoot, APPDATA, LOCALAPPDATA, USERPROFILE, TEMP, PATH },
         windowsHide: true,
@@ -1624,7 +1624,7 @@ function start(adapter) {
       process.env;
     const p = (dictation = spawn(
       path.join(SystemRoot, "System32/WindowsPowerShell/v1.0/powershell.exe"),
-      ["-NoProfile", "-NonInteractive", "-File", script("dictate.ps1")],
+      ["-NoProfile", "-NonInteractive", "-WindowStyle", "Hidden", "-File", script("dictate.ps1")],
       {
         env: { SystemRoot, APPDATA, LOCALAPPDATA, USERPROFILE, TEMP, PATH },
         windowsHide: true,
